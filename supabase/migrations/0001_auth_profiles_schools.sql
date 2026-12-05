@@ -1,5 +1,4 @@
 -- Ruang Pintar V5 — Skema Awal Auth, Sekolah, dan Profil Pengguna
--- Jalankan SQL ini di Supabase Dashboard -> SQL Editor
 
 create extension if not exists pgcrypto;
 
@@ -39,6 +38,7 @@ create index if not exists profiles_school_id_idx
 create or replace function public.handle_profiles_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.updated_at = now();
@@ -55,6 +55,10 @@ create trigger set_profiles_updated_at
 alter table public.schools enable row level security;
 alter table public.profiles enable row level security;
 
+grant select on public.schools to anon, authenticated;
+grant insert on public.schools to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+
 -- Kebijakan RLS: public.schools
 drop policy if exists "Schools dapat dicari saat registrasi" on public.schools;
 create policy "Schools dapat dicari saat registrasi"
@@ -68,7 +72,7 @@ create policy "Pengguna terautentikasi dapat membuat sekolah"
   on public.schools
   for insert
   to authenticated
-  with check (auth.uid() = created_by);
+  with check ((select auth.uid()) = created_by);
 
 -- Kebijakan RLS: public.profiles
 drop policy if exists "Pengguna hanya dapat melihat profil sendiri" on public.profiles;
@@ -76,19 +80,19 @@ create policy "Pengguna hanya dapat melihat profil sendiri"
   on public.profiles
   for select
   to authenticated
-  using (auth.uid() = id);
+  using ((select auth.uid()) = id);
 
 drop policy if exists "Pengguna hanya dapat membuat profil sendiri" on public.profiles;
 create policy "Pengguna hanya dapat membuat profil sendiri"
   on public.profiles
   for insert
   to authenticated
-  with check (auth.uid() = id);
+  with check ((select auth.uid()) = id);
 
 drop policy if exists "Pengguna hanya dapat memperbarui profil sendiri" on public.profiles;
 create policy "Pengguna hanya dapat memperbarui profil sendiri"
   on public.profiles
   for update
   to authenticated
-  using (auth.uid() = id)
-  with check (auth.uid() = id);
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
