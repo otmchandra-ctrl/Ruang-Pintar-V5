@@ -1,0 +1,87 @@
+import { redirect } from "next/navigation";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  ensureProfileFromAuthUser,
+  type UserProfileWithSchool,
+} from "@/lib/auth/profile-service";
+import { calculateTrialStatus } from "@/lib/auth/onboarding";
+import type { ShellUser } from "@/components/shell/navigation";
+import type { ClassSummaryRow, StudentSummaryRow } from "@/lib/teacher/classes";
+
+export interface WorkspaceSessionContext {
+  user: ShellUser;
+  profile: UserProfileWithSchool;
+}
+
+/**
+ * Loads authenticated user & profile for workspace pages, redirecting if unauthenticated or incomplete.
+ */
+export async function requireWorkspaceContext(): Promise<WorkspaceSessionContext> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    redirect("/masuk");
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/masuk");
+  }
+
+  const profile = await ensureProfileFromAuthUser(supabase, user);
+  if (!profile) {
+    redirect("/lengkapi-profil");
+  }
+
+  const trialStatus = calculateTrialStatus(profile.trial_ends_at);
+  const schoolName = profile.school
+    ? `${profile.school.nama} (${profile.school.jenjang})`
+    : null;
+
+  return {
+    profile,
+    user: {
+      id: profile.id,
+      email: profile.email,
+      nama_lengkap: profile.nama_lengkap,
+      role: profile.role,
+      teacher_mode: profile.teacher_mode,
+      school_name: schoolName,
+      trial_days_remaining: trialStatus.daysRemaining,
+      is_trial_active: trialStatus.isActive,
+    },
+  };
+}
+
+/**
+ * Fetches classes and students owned by the authenticated teacher under RLS.
+ */
+export async function fetchTeacherClassesAndStudents(teacherId: string): Promise<{
+  classes: ClassSummaryRow[];
+  students: StudentSummaryRow[];
+}> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return { classes: [], students: [] };
+  }
+
+  const [classesRes, studentsRes] = await Promise.all([
+    supabase
+      .from("classes")
+      .select("id, nama_kelas, mata_pelajaran, tingkat, tahun_ajaran, created_at")
+      .eq("teacher_id", teacherId)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("students")
+      .select("id, class_id, nama_lengkap, nisn, jenis_kelamin, created_at")
+      .eq("teacher_id", teacherId)
+      .order("nama_lengkap", { ascending: true }),
+  ]);
+
+  return {
+    classes: (classesRes.data || []) as ClassSummaryRow[],
+    students: (studentsRes.data || []) as StudentSummaryRow[],
+  };
+}

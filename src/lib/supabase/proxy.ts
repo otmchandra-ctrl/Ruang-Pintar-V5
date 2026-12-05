@@ -2,7 +2,22 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "./env";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/lengkapi-profil"];
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/lengkapi-profil",
+  "/kelas-saya",
+  "/data-siswa",
+  "/profil",
+  "/materi",
+  "/presensi-kelas",
+  "/sesi-pembelajaran",
+  "/penilaian",
+  "/cbt-ujian",
+  "/pengumuman",
+  "/jadwal-saya",
+  "/kalender-akademik",
+  "/bantuan",
+];
 
 /**
  * Refreshes Supabase auth cookies and gates protected routes before rendering.

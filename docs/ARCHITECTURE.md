@@ -31,7 +31,9 @@
   - `/login`, `/register`, `/forgot-password` — Redirect rute kompatibilitas ke `/masuk`, `/daftar`, `/lupa-sandi`.
 - **Rute Terproteksi:**
   - `/lengkapi-profil` (`src/app/lengkapi-profil/page.tsx`) — Menuntaskan peran & sekolah untuk pengguna Google baru.
-  - `/dashboard` (`src/app/dashboard/page.tsx`) — Dashboard awal guru/wali murid (info akun, sekolah, status Trial 30 Hari, tombol keluar).
+  - `/dashboard` (`src/app/dashboard/page.tsx`) — Workspace terpadu dengan `AcademicShell`, `TeacherDashboard` (Teaching Command Center), dan `GuardianDashboard`.
+  - `/kelas-saya` & `/data-siswa` — Manajemen kelas/rombel dan daftar siswa nyata guru di Supabase.
+  - `/profil`, `/api/auth/logout`, serta halaman modul terarah (`/materi`, `/presensi-kelas`, `/sesi-pembelajaran`, `/penilaian`, `/cbt-ujian`, `/pengumuman`, `/jadwal-saya`, `/kalender-akademik`, `/bantuan`).
 
 ## 3. Alur Data & Autentikasi
 1. **Login / Daftar dengan Google:**
@@ -47,9 +49,11 @@
 3. **Graceful Degradation saat Env Belum Terpasang:**
    - Bila `NEXT_PUBLIC_SUPABASE_URL` atau `NEXT_PUBLIC_SUPABASE_ANON_KEY` belum disetel, landing page (`/`) tetap berjalan normal (`user = null`) dan halaman auth menampilkan pesan konfigurasi yang jelas tanpa crash 500.
 
-## 4. Skema Database (`supabase/migrations/0001_auth_profiles_schools.sql`)
+## 4. Skema Database (`supabase/migrations/`)
 - **`public.schools`**: `id (uuid PK)`, `nama (text)`, `jenjang (SD|SMP|SMA|SMK|UMUM)`, `npsn (text nullable)`, `lokasi (text nullable)`, `created_by (uuid nullable -> auth.users)`, `created_at (timestamptz)`.
 - **`public.profiles`**: `id (uuid PK -> auth.users.id)`, `email (text)`, `nama_lengkap (text)`, `role (TEACHER|GUARDIAN)`, `teacher_mode (TRIAL|JOIN nullable)`, `school_id (uuid nullable -> public.schools.id)`, `trial_starts_at (timestamptz nullable)`, `trial_ends_at (timestamptz nullable)`, `created_at (timestamptz)`, `updated_at (timestamptz)`.
+- **`public.classes`**: `id (uuid PK)`, `teacher_id (uuid -> auth.users.id)`, `school_id (uuid nullable -> public.schools.id)`, `nama_kelas (text)`, `mata_pelajaran (text)`, `tingkat (text nullable)`, `tahun_ajaran (text)`, `created_at (timestamptz)`, `updated_at (timestamptz)`.
+- **`public.students`**: `id (uuid PK)`, `class_id (uuid -> public.classes.id)`, `teacher_id (uuid -> auth.users.id)`, `nama_lengkap (text)`, `nisn (text nullable)`, `jenis_kelamin (L|P nullable)`, `created_at (timestamptz)`.
 
 ## 5. Variabel Lingkungan (`Environment Variables`)
 - `NEXT_PUBLIC_SUPABASE_URL` — URL project Supabase (wajib untuk auth & DB aktif).

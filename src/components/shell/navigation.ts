@@ -1,0 +1,145 @@
+export type ShellRole = "TEACHER" | "GUARDIAN";
+
+export interface ShellUser {
+  id: string;
+  email: string;
+  nama_lengkap: string;
+  role: ShellRole;
+  teacher_mode: "TRIAL" | "JOIN" | null;
+  school_name: string | null;
+  trial_days_remaining: number;
+  is_trial_active: boolean;
+}
+
+export interface NavItem {
+  id: string;
+  title: string;
+  href: string;
+  iconName: string;
+  roles: ShellRole[];
+  badge?: string;
+}
+
+export interface NavGroup {
+  id: string;
+  title: string;
+  items: NavItem[];
+}
+
+export interface BreadcrumbItem {
+  label: string;
+  href: string;
+  isCurrent?: boolean;
+}
+
+export const NAVIGATION_GROUPS: NavGroup[] = [
+  {
+    id: "main",
+    title: "Menu Utama",
+    items: [
+      {
+        id: "dashboard",
+        title: "Dashboard",
+        href: "/dashboard",
+        iconName: "LayoutDashboard",
+        roles: ["TEACHER", "GUARDIAN"],
+      },
+      {
+        id: "guardian-announcements",
+        title: "Pengumuman",
+        href: "/pengumuman",
+        iconName: "Megaphone",
+        roles: ["GUARDIAN"],
+      },
+    ],
+  },
+  {
+    id: "teacher-ops",
+    title: "Akademik & Pengajaran",
+    items: [
+      {
+        id: "teacher-classes",
+        title: "Kelas Saya",
+        href: "/kelas-saya",
+        iconName: "School",
+        roles: ["TEACHER"],
+      },
+      {
+        id: "teacher-students",
+        title: "Data Siswa",
+        href: "/data-siswa",
+        iconName: "UserSquare2",
+        roles: ["TEACHER"],
+      },
+      {
+        id: "teacher-materials",
+        title: "Materi Pembelajaran",
+        href: "/materi",
+        iconName: "BookOpen",
+        roles: ["TEACHER"],
+      },
+      {
+        id: "teacher-attendance",
+        title: "Presensi & Jurnal",
+        href: "/presensi-kelas",
+        iconName: "UserCheck",
+        roles: ["TEACHER"],
+      },
+      {
+        id: "teacher-sessions",
+        title: "Pembelajaran & Tugas",
+        href: "/sesi-pembelajaran",
+        iconName: "PlayCircle",
+        roles: ["TEACHER"],
+      },
+      {
+        id: "teacher-grades",
+        title: "Buku Nilai & Rapor",
+        href: "/penilaian",
+        iconName: "GraduationCap",
+        roles: ["TEACHER"],
+      },
+      {
+        id: "teacher-cbt",
+        title: "CBT & Bank Soal",
+        href: "/cbt-ujian",
+        iconName: "FileCheck",
+        roles: ["TEACHER"],
+      },
+    ],
+  },
+  {
+    id: "teacher-comm",
+    title: "Komunikasi & Agenda",
+    items: [
+      {
+        id: "teacher-schedule",
+        title: "Jadwal Mengajar",
+        href: "/jadwal-saya",
+        iconName: "Calendar",
+        roles: ["TEACHER"],
+      },
+      {
+        id: "teacher-announcements",
+        title: "Pesan & Pengumuman",
+        href: "/pengumuman",
+        iconName: "Megaphone",
+        roles: ["TEACHER"],
+      },
+      {
+        id: "teacher-calendar",
+        title: "Kalender Akademik",
+        href: "/kalender-akademik",
+        iconName: "CalendarDays",
+        roles: ["TEACHER"],
+      },
+    ],
+  },
+];
+
+export function getFilteredNavigation(role: ShellRole): NavGroup[] {
+  return NAVIGATION_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => item.roles.includes(role)),
+  })).filter((group) => group.items.length > 0);
+}

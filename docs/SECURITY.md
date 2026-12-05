@@ -25,6 +25,7 @@
 | Pengguna Terautentikasi | `public.profiles` | Select / Insert / Update | Diizinkan **hanya untuk baris miliknya sendiri** (`auth.uid() = id`) |
 | Pengguna Terautentikasi | `public.schools` | Insert | Diizinkan **hanya jika** `auth.uid() = created_by` |
 | Pengguna Terautentikasi | `public.schools` | Update / Delete | **Ditolak** di tahap ini (sampai peran Admin Sekolah diaktifkan) |
+| Guru Terautentikasi | `public.classes`, `public.students` | Select / Insert / Update / Delete | Diizinkan **hanya untuk baris miliknya sendiri** (`(select auth.uid()) = teacher_id` serta verifikasi kepemilikan `class_id` saat insert siswa) |
 
 ## 3. Ancaman Utama & Mitigasi
 - **Open Redirect pada `/auth/callback` (`?next=...`):**

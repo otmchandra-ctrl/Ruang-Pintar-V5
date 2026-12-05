@@ -29,11 +29,12 @@ Landing page Ruang Pintar V5 sudah tersedia dan online di Vercel, tetapi alur ma
 - **FR-03:** Redirect kompatibilitas dari `/login` → `/masuk`, `/register` → `/daftar`, dan `/forgot-password` → `/lupa-sandi` dengan meneruskan query string yang relevan.
 - **FR-04:** Alur pemulihan kata sandi di `/lupa-sandi` dan pengaturan kata sandi baru di `/atur-ulang-sandi` melalui Supabase Auth.
 - **FR-05:** Alur *Progressive Onboarding* di `/lengkapi-profil` bagi pengguna Google baru (atau akun tanpa profil di database) untuk memilih peran dan sekolah sebelum masuk `/dashboard`.
-- **FR-06:** Halaman `/dashboard` terproteksi yang menampilkan nama pengguna, email, peran, nama & jenjang sekolah, sisa masa Trial 30 Hari (untuk Guru), serta tombol Keluar.
-- **FR-07:** Sinkronisasi header landing page (`/`) agar menampilkan CTA menuju `/dashboard` dan tombol Keluar ketika pengguna sudah login.
+- **FR-06:** Halaman `/dashboard` terproteksi dengan **AcademicShell** (Sidebar biru gradien, Topbar, ThemeSwitcher siang/malam/otomatis, Mobile Drawer & Bottom Nav) dan **Teaching Command Center** untuk peran Guru (Hero Greeting + maskot astronot, status Trial 30 Hari, 5 kartu KPI nyata dari kelas & siswa, grafik ketuntasan penilaian, rekap presensi Donut Gauge, serta timeline rail kelas) serta tampilan portal untuk Wali Murid.
+- **FR-07:** Halaman `/kelas-saya` dan `/data-siswa` terhubung ke PostgreSQL Supabase (`public.classes` & `public.students`) agar guru dapat membuat/menghapus kelas dan menambah/menghapus siswa, sekaligus halaman `/profil` dan rute modul tahap berikutnya tanpa tautan 404.
+- **FR-08:** Sinkronisasi header landing page (`/`) agar menampilkan CTA menuju `/dashboard` dan tombol Keluar ketika pengguna sudah login.
 
 ## 4. Non-Goals (Di Luar Ruang Lingkup Tahap Ini)
-- Modul CBT Ujian, Leger Rapor Kurikulum Merdeka, Presensi Vision AI, dan manajemen kelas/rombel penuh (dikerjakan pada tahap berikutnya setelah auth stabil).
+- Modul detail CBT Ujian, Leger Rapor Kurikulum Merdeka, Presensi Vision AI, dan Jadwal/Kalender penuh (menu tersedia sebagai placeholder terarah untuk tahap berikutnya).
 - Pembayaran otomatis / gateway berlangganan berbayar.
 - Login menggunakan username tanpa email (Supabase Auth berbasis email & OAuth; catatan kompatibilitas dicatat di `TBD`).
 

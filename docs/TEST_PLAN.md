@@ -16,14 +16,15 @@ Jalur dengan observable behavior dan risiko regresi tinggi yang dilindungi denga
 2. **Seam `validatePasswordStrength` & `validateRegisterInput` (`src/lib/auth/validation.ts`):** Memastikan aturan kata sandi kuat (min. 8 karakter, huruf besar, huruf kecil, angka, simbol), kecocokan konfirmasi sandi, serta kelengkapan data peran `TEACHER` / `GUARDIAN`.
 3. **Seam `calculateTrialStatus` & `buildProfileInsertPayload` (`src/lib/auth/onboarding.ts`):** Memastikan kalkulasi masa trial 30 hari, status aktif/kedaluwarsa, serta bentuk payload profil untuk `TEACHER (TRIAL|JOIN)` dan `GUARDIAN`.
 4. **Seam `buildCompatRedirectUrl` (`src/lib/auth/validation.ts`):** Memastikan `/login`, `/register`, dan `/forgot-password` mempertahankan query string secara aman saat redirect ke `/masuk`, `/daftar`, `/lupa-sandi`.
+5. **Seam `validateClassInput`, `validateStudentInput` & `computeTeacherDashboardMetrics` (`src/lib/teacher/classes.ts`):** Memastikan validasi form kelas/siswa serta agregasi metrik KPI Dashboard Guru (`totalRombel`, `uniqueMapelsCount`, `totalSiswaBinaan`, `totalJamMinggu`).
 
 *Pengecualian TDD:* Styling Tailwind, layout *frosted glass*, dan salin aset ilustrasi statis tidak dipaksakan unit test komponen UI; diverifikasi melalui typecheck, `eslint`, build Next.js, dan inspeksi visual/kode.
 
 ## 2. Daftar Pemeriksaan & Bukti (`VERIFY`)
-- Unit Test (`node --test src/lib/auth/*.test.ts`): **PASS** (13/13 lulus across 6 suites; RED awal gagal dengan `ERR_MODULE_NOT_FOUND` sebelum modul dibuat, kemudian GREEN 13/13 setelah implementasi).
-- Typecheck (`npx tsc --noEmit`): **PASS** (exit code 0, tanpa error).
+- Unit Test (`node --test src/lib/auth/*.test.ts src/lib/teacher/*.test.ts`): **PASS** (20/20 lulus across 9 suites; meliputi 13 test modul auth/onboarding dan 7 test modul kelas/siswa/KPI guru dengan siklus RED → GREEN).
+- Typecheck (`npx next typegen; npx tsc --noEmit`): **PASS** (exit code 0, tanpa error).
 - Lint (`npm run lint`): **PASS** (exit code 0, tanpa error/warning).
-- Production Build (`npm run build`): **PASS** (exit code 0; TypeScript selesai dalam 6.9s, seluruh 14 halaman statis/PPR dan `ƒ Proxy (Middleware)` berhasil dibangun).
+- Production Build (`npm run build`): **PASS** (exit code 0; TypeScript selesai dalam 17.0s, seluruh 27 halaman statis/PPR dan `ƒ Proxy (Middleware)` berhasil dibangun).
 
 ## 3. Risiko Tersisa (*Residual Risk*)
 - Uji coba alur **Google OAuth live** dan **penulisan baris nyata ke Supabase PostgreSQL** bergantung pada env vars Supabase & Google Cloud yang hanya dimiliki pemilik proyek (`TBD` setelah handoff).

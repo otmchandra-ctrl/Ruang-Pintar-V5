@@ -1,0 +1,44 @@
+"use client";
+
+import Link from "next/link";
+import { Clock, ShieldCheck } from "lucide-react";
+
+export interface TeacherTrialPillProps {
+  teacherMode: "TRIAL" | "JOIN" | null;
+  isTrialActive: boolean;
+  daysRemaining: number;
+}
+
+export function TeacherTrialPill({
+  teacherMode,
+  isTrialActive,
+  daysRemaining,
+}: TeacherTrialPillProps) {
+  if (teacherMode === "JOIN") {
+    return (
+      <div
+        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-bold border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs"
+        title="Terhubung ke sekolah mitra"
+      >
+        <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+        <span>Sekolah Terhubung</span>
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      href="/#biaya"
+      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50/90 hover:bg-blue-100/90 dark:bg-blue-950/50 dark:hover:bg-blue-900/60 text-[#2563EB] dark:text-blue-400 text-xs font-mono font-bold border border-blue-200/80 dark:border-blue-800/60 shadow-2xs transition-all group"
+      title="Status masa coba gratis 30 hari"
+    >
+      <Clock className="h-3.5 w-3.5 group-hover:rotate-12 transition-transform" />
+      <span>
+        {isTrialActive ? `Uji Coba: ${daysRemaining} Hari` : "Masa Trial Berakhir"}
+      </span>
+      <span className="hidden sm:inline text-[10px] text-blue-500/80 dark:text-blue-400/80 font-normal">
+        (Upgrade)
+      </span>
+    </Link>
+  );
+}

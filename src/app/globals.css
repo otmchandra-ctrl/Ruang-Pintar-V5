@@ -1,11 +1,21 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
   --accent: #2563eb;
   --muted: #475569;
   --border-subtle: rgba(226, 232, 240, 0.8);
+}
+
+.dark {
+  --background: #090d16;
+  --foreground: #f1f5f9;
+  --accent: #3b82f6;
+  --muted: #94a3b8;
+  --border-subtle: rgba(30, 41, 59, 0.85);
 }
 
 @theme inline {
@@ -253,4 +263,13 @@ h4,
   .animate-mockup-sway {
     animation: none;
   }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

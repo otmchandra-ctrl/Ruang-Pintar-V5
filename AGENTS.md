@@ -34,6 +34,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 | [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | `active` | Strategi TDD, public seams, bukti pengujian & build |
 | [docs/specs/done/auth-supabase-google.md](docs/specs/done/auth-supabase-google.md) | `done` | Acceptance criteria fitur auth & dashboard awal |
 | [docs/plans/done/auth-supabase-google.md](docs/plans/done/auth-supabase-google.md) | `done` | Urutan tugas dan verifikasi fitur selesai |
+| [docs/specs/done/teacher-dashboard-cockpit.md](docs/specs/done/teacher-dashboard-cockpit.md) | `done` | Acceptance criteria Dashboard Guru, kelas & siswa |
+| [docs/plans/done/teacher-dashboard-cockpit.md](docs/plans/done/teacher-dashboard-cockpit.md) | `done` | Urutan tugas dan verifikasi Dashboard Guru selesai |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | `active` | Panduan setup Supabase, Google OAuth, Vercel, dan rollback |
 
 ## Required Reading by Task Type
@@ -68,4 +70,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - `npm run lint` — Jalankan ESLint
 - `npx tsc --noEmit` — Pemeriksaan tipe TypeScript
 - `npm run build` — Production build Next.js
-- `node --test src/lib/auth/*.test.ts` — Jalankan unit test modul auth/onboarding
+- `node --test src/lib/auth/*.test.ts src/lib/teacher/*.test.ts` — Jalankan seluruh unit test auth, onboarding, dan modul guru
