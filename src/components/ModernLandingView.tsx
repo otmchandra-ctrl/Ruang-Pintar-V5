@@ -13,7 +13,6 @@ import {
   School,
   FileSpreadsheet,
   MessageCircle,
-  LogOut,
   LogIn,
   LayoutDashboard,
   Check,
@@ -27,6 +26,7 @@ import {
   ArrowUp,
 } from "lucide-react";
 import { AnimatedCounter } from "@/components/motion/animated-counter";
+import { SignOutButton } from "@/components/auth/SignOutButton";
 import {
   motion,
   AnimatePresence,
@@ -488,19 +488,17 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
             {user ? (
               <div className="flex items-center gap-2">
                 <Link
-                  href="/masuk"
+                  href="/dashboard"
                   className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-slate-900 hover:bg-black text-white px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold shadow-md transition-all hover:scale-105 active:scale-95 font-century"
                 >
                   <LayoutDashboard className="size-3.5 sm:size-4" />
                   <span>Dashboard Saya</span>
                 </Link>
-                <Link
-                  href="/masuk"
-                  className="hidden sm:inline-flex size-9 sm:size-10 items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-600 transition-colors"
-                  title="Keluar"
-                >
-                  <LogOut className="size-4" />
-                </Link>
+                <SignOutButton
+                  iconOnly
+                  label="Keluar"
+                  className="hidden sm:inline-flex size-9 sm:size-10 items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-600 transition-colors cursor-pointer"
+                />
               </div>
             ) : (
               <>
@@ -525,7 +523,7 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
                 </div>
 
                 <Link
-                  href="/masuk?paket=trial"
+                  href="/daftar?paket=trial"
                   className="inline-flex items-center justify-center rounded-full bg-slate-900 hover:bg-black text-white px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold shadow-md shadow-slate-900/15 transition-all hover:scale-102 active:scale-95 font-century whitespace-nowrap"
                 >
                   <span className="sm:hidden">Coba Gratis</span>
@@ -704,7 +702,7 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
                     className="flex"
                   >
                     <Link
-                      href="/masuk?paket=trial"
+                      href="/daftar?paket=trial"
                       className="w-full inline-flex items-center justify-center gap-2.5 rounded-full bg-slate-900 hover:bg-black text-white px-8 py-4 text-base font-bold shadow-xl shadow-slate-900/15 transition-colors font-century whitespace-nowrap"
                     >
                       <span>Coba Gratis 30 Hari</span>
@@ -1566,7 +1564,7 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
 
                 <div className="mt-8">
                   <Link
-                    href="/masuk?paket=trial"
+                    href="/daftar?paket=trial"
                     className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-slate-900 hover:bg-black text-white py-3.5 text-sm font-bold shadow-sm transition-all font-century whitespace-nowrap"
                   >
                     <span>Daftar Coba Gratis Sekarang</span>
@@ -1632,7 +1630,7 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
 
                 <div className="mt-8">
                   <Link
-                    href="/masuk?paket=pro"
+                    href="/daftar?paket=pro"
                     className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white py-3.5 text-sm font-bold shadow-md shadow-blue-500/25 transition-all font-century whitespace-nowrap"
                   >
                     <span>Mulai dengan Guru Pro</span>
@@ -1833,7 +1831,7 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
                 </li>
                 <li>
                   <Link
-                    href="/masuk?paket=trial"
+                    href="/daftar?paket=trial"
                     className="hover:text-white transition-colors"
                   >
                     Daftar Coba Gratis

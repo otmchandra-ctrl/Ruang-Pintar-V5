@@ -15,3 +15,57 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+---
+
+## Project Identity & Current Phase
+
+- **Project:** `ruang-pintar-v5` (Application — School Digital Platform: Ruang Pintar)
+- **Current Phase:** `TEST` selesai (`BUILD` + verifikasi lokal lulus); siap menuju `DEPLOY` setelah env vars Supabase/Google dipasang dan ada otorisasi eksplisit pengguna.
+- **Default Language:** Bahasa Indonesia
+
+## Documentation Map & Source Responsibility
+
+| Dokumen | Status | Tanggung Jawab Sumber Utama |
+| --- | --- | --- |
+| [docs/PRD.md](docs/PRD.md) | `active` | Tujuan produk, peran pengguna, kebutuhan fungsional, non-goals |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | `active` | Struktur modul, alur Supabase Auth & OAuth, skema DB, env vars |
+| [docs/SECURITY.md](docs/SECURITY.md) | `active` | Kontrol sesi, kebijakan RLS, matriks otorisasi, mitigasi ancaman |
+| [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | `active` | Strategi TDD, public seams, bukti pengujian & build |
+| [docs/specs/done/auth-supabase-google.md](docs/specs/done/auth-supabase-google.md) | `done` | Acceptance criteria fitur auth & dashboard awal |
+| [docs/plans/done/auth-supabase-google.md](docs/plans/done/auth-supabase-google.md) | `done` | Urutan tugas dan verifikasi fitur selesai |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | `active` | Panduan setup Supabase, Google OAuth, Vercel, dan rollback |
+
+## Required Reading by Task Type
+
+- **Produk / Acceptance:** [docs/PRD.md](docs/PRD.md) dan spec aktif terkait.
+- **Arsitektur / Database / Integrasi:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), `node_modules/next/dist/docs/`, dan `supabase/migrations/`.
+- **Keamanan / Auth / RLS:** [docs/SECURITY.md](docs/SECURITY.md).
+- **Testing / Verifikasi:** [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
+
+## Non-Negotiables
+
+- Jangan pernah menulis atau meng-commit secret/kredensial (`.env.local`, service role key, Google client secret) ke repositori atau dokumen.
+- Seluruh akses ke `public.profiles` wajib dilindungi oleh PostgreSQL Row Level Security (`auth.uid() = id`).
+- Parameter redirect `next` wajib disanitasi terhadap open redirect sebelum redirect dijalankan.
+- Aplikasi harus tetap dapat dirender dengan aman di `/` dan `/masuk` meskipun env vars Supabase belum disetel (`graceful degradation`).
+
+## Lifecycle & Verification
+
+- Patuhi alur `PLAN → ARCHITECTURE → BUILD → TEST → DEPLOY`.
+- Fitur perilaku & auth menggunakan loop `SPEC → PLAN → IMPLEMENT (RED → GREEN) → REVIEW → VERIFY → DONE`.
+- Tidak ada status `DONE` tanpa bukti verifikasi (`node --test`, `tsc --noEmit`, `npm run lint`, `npm run build`).
+- `DEPLOY` membutuhkan otorisasi eksplisit dari pengguna.
+
+## Conflict Handling
+
+- Precedence: (1) Permintaan eksplisit terbaru dari pengguna → (2) Spec/plan aktif → (3) Dokumen canonical (`PRD`, `ARCHITECTURE`, `SECURITY`) → (4) Kode & konfigurasi yang berjalan.
+- Bila ada perbedaan antara implementasi dan dokumen canonical, laporkan secara eksplisit dan sinkronkan dokumen terkait setelah keputusan diterima.
+
+## Canonical Commands
+
+- `npm run dev` — Jalankan server pengembangan Next.js
+- `npm run lint` — Jalankan ESLint
+- `npx tsc --noEmit` — Pemeriksaan tipe TypeScript
+- `npm run build` — Production build Next.js
+- `node --test src/lib/auth/*.test.ts` — Jalankan unit test modul auth/onboarding
