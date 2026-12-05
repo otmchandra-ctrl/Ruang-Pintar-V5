@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, PanelLeftClose, PanelLeft, Search, ChevronRight } from "lucide-react";
 import { UserMenu } from "./user-menu";
 import { ThemeSwitcher } from "./theme-switcher";
@@ -16,14 +16,46 @@ export interface TopbarProps {
   onToggleSidebar?: () => void;
 }
 
+const ROUTE_TITLES: Record<string, string> = {
+  "/dashboard": "Dashboard",
+  "/kelas-saya": "Kelas Saya",
+  "/data-siswa": "Data Siswa",
+  "/materi": "Materi Pembelajaran",
+  "/presensi-kelas": "Presensi & Jurnal",
+  "/sesi-pembelajaran": "Pembelajaran & Tugas",
+  "/penilaian": "Buku Nilai & Rapor",
+  "/cbt-ujian": "CBT & Bank Soal",
+  "/jadwal-saya": "Jadwal Mengajar",
+  "/pengumuman": "Pesan & Pengumuman",
+  "/kalender-akademik": "Kalender Akademik",
+  "/profil": "Profil Saya",
+  "/bantuan": "Pusat Bantuan",
+};
+
+function resolveBreadcrumbs(pathname: string): BreadcrumbItem[] {
+  if (pathname === "/dashboard") {
+    return [{ label: "Dashboard", href: "/dashboard", isCurrent: true }];
+  }
+  const title = ROUTE_TITLES[pathname];
+  if (!title) {
+    return [{ label: "Dashboard", href: "/dashboard", isCurrent: true }];
+  }
+  return [
+    { label: "Dashboard", href: "/dashboard" },
+    { label: title, href: pathname, isCurrent: true },
+  ];
+}
+
 export function Topbar({
   user,
-  breadcrumbItems = [{ label: "Dashboard", href: "/dashboard", isCurrent: true }],
+  breadcrumbItems,
   onOpenMobileDrawer,
   isSidebarCollapsed = false,
   onToggleSidebar,
 }: TopbarProps) {
   const router = useRouter();
+  const pathname = usePathname();
+  const resolvedBreadcrumbs = breadcrumbItems ?? resolveBreadcrumbs(pathname);
 
   return (
     <header className="sticky top-0 z-40 flex h-20 w-full items-center justify-between bg-[#F8FAFC]/85 dark:bg-[#090D16]/85 backdrop-blur-xl px-4 sm:px-6 lg:px-8 border-b border-slate-200/50 dark:border-white/5 transition-colors duration-200">
@@ -54,9 +86,9 @@ export function Topbar({
         )}
 
         <div className="hidden md:flex items-center pl-1 max-w-sm lg:max-w-md xl:max-w-lg truncate">
-          {breadcrumbItems.length > 1 ? (
+          {resolvedBreadcrumbs.length > 1 ? (
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm">
-              {breadcrumbItems.map((item, idx) => (
+              {resolvedBreadcrumbs.map((item, idx) => (
                 <React.Fragment key={item.href}>
                   {idx > 0 && <ChevronRight className="h-3.5 w-3.5 text-slate-400" />}
                   {item.isCurrent ? (
@@ -76,7 +108,7 @@ export function Topbar({
             </nav>
           ) : (
             <span className="text-base font-bold tracking-tight text-slate-800 dark:text-slate-100">
-              {breadcrumbItems[0]?.label || "Dashboard"}
+              {resolvedBreadcrumbs[0]?.label || "Dashboard"}
             </span>
           )}
         </div>

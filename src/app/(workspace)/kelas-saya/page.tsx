@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { AcademicShell } from "@/components/shell/academic-shell";
 import { ClassesManager } from "@/components/teacher/ClassesManager";
+import { WorkspaceContentSkeleton } from "@/components/shell/workspace-skeleton";
 import {
   requireWorkspaceContext,
   fetchTeacherClassesAndStudents,
@@ -24,21 +24,13 @@ async function KelasSayaContent({
   const { classes, students } = await fetchTeacherClassesAndStudents(user.id);
 
   return (
-    <AcademicShell
-      user={user}
-      breadcrumbItems={[
-        { label: "Dashboard", href: "/dashboard" },
-        { label: "Kelas Saya", href: "/kelas-saya", isCurrent: true },
-      ]}
-    >
-      <ClassesManager
-        teacherId={user.id}
-        schoolId={profile.school_id}
-        initialClasses={classes}
-        initialStudents={students}
-        initialQuery={params.q || ""}
-      />
-    </AcademicShell>
+    <ClassesManager
+      teacherId={user.id}
+      schoolId={profile.school_id}
+      initialClasses={classes}
+      initialStudents={students}
+      initialQuery={params.q || ""}
+    />
   );
 }
 
@@ -48,13 +40,7 @@ export default function KelasSayaPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-[100dvh] items-center justify-center bg-[#F8FAFC] text-sm text-slate-600">
-          Memuat daftar kelas...
-        </div>
-      }
-    >
+    <Suspense fallback={<WorkspaceContentSkeleton />}>
       <KelasSayaContent searchParams={searchParams} />
     </Suspense>
   );

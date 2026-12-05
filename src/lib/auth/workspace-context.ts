@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -14,9 +15,9 @@ export interface WorkspaceSessionContext {
 }
 
 /**
- * Loads authenticated user & profile for workspace pages, redirecting if unauthenticated or incomplete.
+ * Loads authenticated user & profile for workspace pages, deduplicated per request via React.cache.
  */
-export async function requireWorkspaceContext(): Promise<WorkspaceSessionContext> {
+export const requireWorkspaceContext = cache(async (): Promise<WorkspaceSessionContext> => {
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
     redirect("/masuk");
@@ -53,7 +54,7 @@ export async function requireWorkspaceContext(): Promise<WorkspaceSessionContext
       is_trial_active: trialStatus.isActive,
     },
   };
-}
+});
 
 /**
  * Fetches classes and students owned by the authenticated teacher under RLS.
