@@ -1,15 +1,37 @@
 import type { Metadata } from "next";
-import { ModulePlaceholderPage } from "@/components/shell/module-coming-soon";
+import { GradesWorkspace } from "@/components/teacher/GradesWorkspace";
+import {
+  fetchTeacherClassesAndStudents,
+  fetchTeacherGradesData,
+  requireWorkspaceContext,
+} from "@/lib/auth/workspace-context";
+import { getTodayJakartaDateString } from "@/lib/teacher/attendance";
 
-export const metadata: Metadata = { title: "Buku Nilai & Rapor — Ruang Pintar" };
+export const metadata: Metadata = {
+  title: "Buku Nilai & Leger — Ruang Pintar",
+  description: "Input nilai formatif/sumatif dan ekspor leger Kurikulum Merdeka.",
+};
 
-export default function PenilaianPage() {
+export default async function PenilaianPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ classId?: string }>;
+}) {
+  const [params, { user }] = await Promise.all([searchParams, requireWorkspaceContext()]);
+
+  const [{ classes, students }, { assessments, gradeEntries }] = await Promise.all([
+    fetchTeacherClassesAndStudents(user.id),
+    fetchTeacherGradesData(user.id),
+  ]);
+
   return (
-    <ModulePlaceholderPage
-      title="Buku Nilai & Leger Kurikulum Merdeka"
-      description="Modul penilaian formatif, sumatif, dan rekap leger rapor otomatis akan terhubung langsung dengan daftar kelas dan siswa Anda."
-      breadcrumbLabel="Buku Nilai & Rapor"
-      href="/penilaian"
+    <GradesWorkspace
+      classes={classes}
+      students={students}
+      initialAssessments={assessments}
+      initialEntries={gradeEntries}
+      initialClassId={params.classId ?? null}
+      todayDateStr={getTodayJakartaDateString()}
     />
   );
 }

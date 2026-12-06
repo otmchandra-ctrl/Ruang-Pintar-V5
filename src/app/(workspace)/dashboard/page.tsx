@@ -6,9 +6,11 @@ import {
   fetchTeacherClassesAndStudents,
   fetchTeacherSchedules,
   fetchTeacherAttendanceData,
+  fetchTeacherGradesData,
 } from "@/lib/auth/workspace-context";
 import { computeTeacherDashboardMetrics } from "@/lib/teacher/classes";
 import { getTodayJakartaDateString } from "@/lib/teacher/attendance";
+import { computeClassPerformanceSummary } from "@/lib/teacher/grades";
 
 export const metadata: Metadata = {
   title: "Dashboard — Ruang Pintar",
@@ -22,12 +24,23 @@ export default async function DashboardPage() {
     return <GuardianDashboard user={user} />;
   }
 
-  const [{ classes, students }, schedules, { sessions, records }] = await Promise.all([
+  const [
+    { classes, students },
+    schedules,
+    { sessions, records },
+    { assessments, gradeEntries },
+  ] = await Promise.all([
     fetchTeacherClassesAndStudents(user.id),
     fetchTeacherSchedules(user.id),
     fetchTeacherAttendanceData(user.id),
+    fetchTeacherGradesData(user.id),
   ]);
-  const metrics = computeTeacherDashboardMetrics(classes, students);
+  const baseMetrics = computeTeacherDashboardMetrics(classes, students);
+  const perfSummary = computeClassPerformanceSummary(classes, assessments, gradeEntries, students);
+  const metrics = {
+    ...baseMetrics,
+    totalTugasPerluDiperiksa: perfSummary.pendingGradingCount,
+  };
 
   return (
     <TeacherDashboard
@@ -36,6 +49,8 @@ export default async function DashboardPage() {
       schedules={schedules}
       attendanceSessions={sessions}
       attendanceRecords={records}
+      assessments={assessments}
+      gradeEntries={gradeEntries}
       todayDateStr={getTodayJakartaDateString()}
       metrics={metrics}
     />

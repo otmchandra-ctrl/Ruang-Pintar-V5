@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
+  Award,
   BookOpen,
   Calendar,
   ClipboardCheck,
@@ -45,6 +46,9 @@ export interface ClassHubDetailProps {
   classSchedules: TeachingScheduleRow[];
   initialSessions: TeachingSessionRow[];
   initialRecords: AttendanceRecordRow[];
+  materialsCount?: number;
+  assessmentsCount?: number;
+  classAverageScore?: number | null;
   initialTab?: ClassHubTab;
   todayDateStr: string;
 }
@@ -56,6 +60,9 @@ export function ClassHubDetail({
   classSchedules,
   initialSessions,
   initialRecords,
+  materialsCount = 0,
+  assessmentsCount = 0,
+  classAverageScore = null,
   initialTab = "RINGKASAN",
   todayDateStr,
 }: ClassHubDetailProps) {
@@ -171,6 +178,23 @@ export function ClassHubDetail({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
+          <Link
+            href={`/materi?classId=${classItem.id}`}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-blue-400 text-slate-700 dark:text-slate-200 px-3.5 py-2.5 text-xs font-bold shadow-2xs"
+          >
+            <BookOpen className="size-4 text-blue-600" />
+            <span>Materi ({materialsCount})</span>
+          </Link>
+          <Link
+            href={`/penilaian?classId=${classItem.id}`}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-blue-400 text-slate-700 dark:text-slate-200 px-3.5 py-2.5 text-xs font-bold shadow-2xs"
+          >
+            <Award className="size-4 text-blue-600" />
+            <span>
+              Nilai ({assessmentsCount}
+              {classAverageScore !== null ? ` • ${classAverageScore.toFixed(1)}` : ""})
+            </span>
+          </Link>
           <button
             type="button"
             onClick={() => setActiveTab("PRESENSI")}

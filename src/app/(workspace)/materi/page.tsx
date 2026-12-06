@@ -1,15 +1,33 @@
 import type { Metadata } from "next";
-import { ModulePlaceholderPage } from "@/components/shell/module-coming-soon";
+import { MaterialsWorkspace } from "@/components/teacher/MaterialsWorkspace";
+import {
+  fetchTeacherClassesAndStudents,
+  fetchTeacherMaterials,
+  requireWorkspaceContext,
+} from "@/lib/auth/workspace-context";
 
-export const metadata: Metadata = { title: "Materi Pembelajaran — Ruang Pintar" };
+export const metadata: Metadata = {
+  title: "Materi Pembelajaran — Ruang Pintar",
+  description: "Kelola modul ajar, slide, LKPD, dan tautan belajar per kelas.",
+};
 
-export default function MateriPage() {
+export default async function MateriPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ classId?: string }>;
+}) {
+  const [params, { user }] = await Promise.all([searchParams, requireWorkspaceContext()]);
+
+  const [{ classes }, materials] = await Promise.all([
+    fetchTeacherClassesAndStudents(user.id),
+    fetchTeacherMaterials(user.id),
+  ]);
+
   return (
-    <ModulePlaceholderPage
-      title="Materi & Perangkat Ajar"
-      description="Modul pengelolaan silabus, bahan ajar, dan modul Kurikulum Merdeka sedang disiapkan untuk tahap rilis berikutnya. Anda sudah dapat menyiapkan daftar kelas dan siswa di Kelas Saya."
-      breadcrumbLabel="Materi Pembelajaran"
-      href="/materi"
+    <MaterialsWorkspace
+      classes={classes}
+      initialMaterials={materials}
+      initialClassId={params.classId ?? null}
     />
   );
 }

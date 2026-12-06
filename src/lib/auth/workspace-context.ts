@@ -10,6 +10,8 @@ import type { ShellUser } from "@/components/shell/navigation";
 import type { ClassSummaryRow, StudentSummaryRow } from "@/lib/teacher/classes";
 import type { TeachingScheduleRow } from "@/lib/teacher/schedules";
 import type { AttendanceRecordRow, TeachingSessionRow } from "@/lib/teacher/attendance";
+import type { LearningMaterialRow } from "@/lib/teacher/materials";
+import type { AssessmentRow, GradeEntryRow } from "@/lib/teacher/grades";
 
 export interface WorkspaceSessionContext {
   user: ShellUser;
@@ -145,5 +147,63 @@ export async function fetchTeacherAttendanceData(teacherId: string): Promise<{
   return {
     sessions: (sessionsRes.data || []) as TeachingSessionRow[],
     records: (recordsRes.data || []) as AttendanceRecordRow[],
+  };
+}
+
+/**
+ * Fetches learning materials owned by the authenticated teacher under RLS.
+ */
+export async function fetchTeacherMaterials(
+  teacherId: string
+): Promise<LearningMaterialRow[]> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return [];
+  }
+
+  const { data } = await supabase
+    .from("learning_materials")
+    .select("id, class_id, judul, bab_topik, tipe, tautan_url, ringkasan, status, created_at")
+    .eq("teacher_id", teacherId)
+    .order("created_at", { ascending: false });
+
+  return (data || []) as LearningMaterialRow[];
+}
+
+/**
+ * Fetches assessments and student grade entries owned by the authenticated teacher under RLS.
+ */
+export async function fetchTeacherGradesData(teacherId: string): Promise<{
+  assessments: AssessmentRow[];
+  gradeEntries: GradeEntryRow[];
+}> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return { assessments: [], gradeEntries: [] };
+  }
+
+  const [assessmentsRes, entriesRes] = await Promise.all([
+    supabase
+      .from("assessments")
+      .select("id, class_id, judul, kategori, tanggal, bobot, kkm, status, catatan, created_at")
+      .eq("teacher_id", teacherId)
+      .order("tanggal", { ascending: false })
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("grade_entries")
+      .select("id, assessment_id, class_id, student_id, nilai, catatan, created_at")
+      .eq("teacher_id", teacherId),
+  ]);
+
+  const rawEntries = (entriesRes.data || []) as Array<
+    Omit<GradeEntryRow, "nilai"> & { nilai: number | string | null }
+  >;
+
+  return {
+    assessments: (assessmentsRes.data || []) as AssessmentRow[],
+    gradeEntries: rawEntries.map((entry) => ({
+      ...entry,
+      nilai: entry.nilai === null || entry.nilai === undefined ? null : Number(entry.nilai),
+    })),
   };
 }

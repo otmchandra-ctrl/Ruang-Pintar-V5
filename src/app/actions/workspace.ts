@@ -14,12 +14,28 @@ import {
   type AttendanceStatus,
   type TeachingSessionRow,
 } from "@/lib/teacher/attendance";
+import {
+  validateMaterialInput,
+  type LearningMaterialRow,
+  type MaterialStatus,
+  type MaterialType,
+} from "@/lib/teacher/materials";
+import {
+  parseScoreInput,
+  validateAssessmentInput,
+  type AssessmentCategory,
+  type AssessmentRow,
+  type AssessmentStatus,
+  type GradeEntryRow,
+} from "@/lib/teacher/grades";
 
 const WORKSPACE_PATHS = [
   "/dashboard",
   "/kelas-saya",
   "/jadwal-saya",
   "/presensi-kelas",
+  "/materi",
+  "/penilaian",
   "/data-siswa",
   "/profil",
 ] as const;
@@ -379,4 +395,331 @@ export async function deleteAttendanceSessionAction(
 
   revalidateAllWorkspacePaths();
   return { ok: true, error: null };
+}
+
+async function getActionSupabaseAndUser() {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return { supabase: null, user: null, error: "Layanan Supabase belum dikonfigurasi." };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return {
+      supabase: null,
+      user: null,
+      error: "Sesi Anda telah berakhir. Silakan masuk ulang.",
+    };
+  }
+
+  return { supabase, user, error: null };
+}
+
+export interface SaveMaterialPayload {
+  materialId?: string | null;
+  classId: string;
+  judul: string;
+  babTopik?: string | null;
+  tipe: MaterialType;
+  tautanUrl?: string | null;
+  ringkasan?: string | null;
+  status: MaterialStatus;
+}
+
+/**
+ * Creates or updates a teacher's learning material entry under RLS.
+ */
+export async function saveMaterialAction(payload: SaveMaterialPayload): Promise<{
+  ok: boolean;
+  error: string | null;
+  material?: LearningMaterialRow | null;
+}> {
+  const check = validateMaterialInput({
+    classId: payload.classId,
+    judul: payload.judul,
+    babTopik: payload.babTopik,
+    tipe: payload.tipe,
+    tautanUrl: payload.tautanUrl,
+    ringkasan: payload.ringkasan,
+    status: payload.status,
+  });
+
+  if (!check.valid) {
+    return { ok: false, error: check.error || "Data materi belum valid." };
+  }
+
+  const auth = await getActionSupabaseAndUser();
+  if (!auth.supabase || !auth.user) {
+    return { ok: false, error: auth.error };
+  }
+
+  const fields = {
+    teacher_id: auth.user.id,
+    class_id: payload.classId,
+    judul: payload.judul.trim(),
+    bab_topik: payload.babTopik?.trim() || null,
+    tipe: payload.tipe,
+    tautan_url: payload.tautanUrl?.trim() || null,
+    ringkasan: payload.ringkasan?.trim() || null,
+    status: payload.status,
+  };
+
+  if (payload.materialId) {
+    const { data, error } = await auth.supabase
+      .from("learning_materials")
+      .update(fields)
+      .eq("id", payload.materialId)
+      .eq("teacher_id", auth.user.id)
+      .select("id, class_id, judul, bab_topik, tipe, tautan_url, ringkasan, status, created_at")
+      .single();
+
+    if (error || !data) {
+      return { ok: false, error: error?.message || "Gagal memperbarui materi." };
+    }
+
+    revalidateAllWorkspacePaths();
+    return { ok: true, error: null, material: data as LearningMaterialRow };
+  }
+
+  const { data, error } = await auth.supabase
+    .from("learning_materials")
+    .insert(fields)
+    .select("id, class_id, judul, bab_topik, tipe, tautan_url, ringkasan, status, created_at")
+    .single();
+
+  if (error || !data) {
+    return { ok: false, error: error?.message || "Gagal menyimpan materi." };
+  }
+
+  revalidateAllWorkspacePaths();
+  return { ok: true, error: null, material: data as LearningMaterialRow };
+}
+
+/**
+ * Toggles a learning material between DRAFT and TERPUBLIKASI under RLS.
+ */
+export async function toggleMaterialStatusAction(
+  materialId: string,
+  nextStatus: MaterialStatus
+): Promise<{ ok: boolean; error: string | null }> {
+  const auth = await getActionSupabaseAndUser();
+  if (!auth.supabase || !auth.user) {
+    return { ok: false, error: auth.error };
+  }
+
+  const { error } = await auth.supabase
+    .from("learning_materials")
+    .update({ status: nextStatus })
+    .eq("id", materialId)
+    .eq("teacher_id", auth.user.id);
+
+  if (error) {
+    return { ok: false, error: error.message || "Gagal mengubah status materi." };
+  }
+
+  revalidateAllWorkspacePaths();
+  return { ok: true, error: null };
+}
+
+/**
+ * Deletes a teacher's learning material under RLS.
+ */
+export async function deleteMaterialAction(
+  materialId: string
+): Promise<{ ok: boolean; error: string | null }> {
+  const auth = await getActionSupabaseAndUser();
+  if (!auth.supabase || !auth.user) {
+    return { ok: false, error: auth.error };
+  }
+
+  const { error } = await auth.supabase
+    .from("learning_materials")
+    .delete()
+    .eq("id", materialId)
+    .eq("teacher_id", auth.user.id);
+
+  if (error) {
+    return { ok: false, error: error.message || "Gagal menghapus materi." };
+  }
+
+  revalidateAllWorkspacePaths();
+  return { ok: true, error: null };
+}
+
+export interface SaveAssessmentPayload {
+  assessmentId?: string | null;
+  classId: string;
+  judul: string;
+  kategori: AssessmentCategory;
+  tanggal: string;
+  bobot: number;
+  kkm: number;
+  status: AssessmentStatus;
+  catatan?: string | null;
+}
+
+/**
+ * Creates or updates an assessment column in a class gradebook under RLS.
+ */
+export async function saveAssessmentAction(payload: SaveAssessmentPayload): Promise<{
+  ok: boolean;
+  error: string | null;
+  assessment?: AssessmentRow | null;
+}> {
+  const check = validateAssessmentInput({
+    classId: payload.classId,
+    judul: payload.judul,
+    kategori: payload.kategori,
+    tanggal: payload.tanggal,
+    bobot: payload.bobot,
+    kkm: payload.kkm,
+    status: payload.status,
+  });
+
+  if (!check.valid) {
+    return { ok: false, error: check.error || "Data penilaian belum valid." };
+  }
+
+  const auth = await getActionSupabaseAndUser();
+  if (!auth.supabase || !auth.user) {
+    return { ok: false, error: auth.error };
+  }
+
+  const fields = {
+    teacher_id: auth.user.id,
+    class_id: payload.classId,
+    judul: payload.judul.trim(),
+    kategori: payload.kategori,
+    tanggal: payload.tanggal,
+    bobot: payload.bobot,
+    kkm: payload.kkm,
+    status: payload.status,
+    catatan: payload.catatan?.trim() || null,
+  };
+
+  if (payload.assessmentId) {
+    const { data, error } = await auth.supabase
+      .from("assessments")
+      .update(fields)
+      .eq("id", payload.assessmentId)
+      .eq("teacher_id", auth.user.id)
+      .select("id, class_id, judul, kategori, tanggal, bobot, kkm, status, catatan, created_at")
+      .single();
+
+    if (error || !data) {
+      return { ok: false, error: error?.message || "Gagal memperbarui penilaian." };
+    }
+
+    revalidateAllWorkspacePaths();
+    return { ok: true, error: null, assessment: data as AssessmentRow };
+  }
+
+  const { data, error } = await auth.supabase
+    .from("assessments")
+    .insert(fields)
+    .select("id, class_id, judul, kategori, tanggal, bobot, kkm, status, catatan, created_at")
+    .single();
+
+  if (error || !data) {
+    return { ok: false, error: error?.message || "Gagal membuat penilaian." };
+  }
+
+  revalidateAllWorkspacePaths();
+  return { ok: true, error: null, assessment: data as AssessmentRow };
+}
+
+/**
+ * Deletes an assessment and its cascaded grade entries under RLS.
+ */
+export async function deleteAssessmentAction(
+  assessmentId: string
+): Promise<{ ok: boolean; error: string | null }> {
+  const auth = await getActionSupabaseAndUser();
+  if (!auth.supabase || !auth.user) {
+    return { ok: false, error: auth.error };
+  }
+
+  const { error } = await auth.supabase
+    .from("assessments")
+    .delete()
+    .eq("id", assessmentId)
+    .eq("teacher_id", auth.user.id);
+
+  if (error) {
+    return { ok: false, error: error.message || "Gagal menghapus penilaian." };
+  }
+
+  revalidateAllWorkspacePaths();
+  return { ok: true, error: null };
+}
+
+/**
+ * Batch-upserts student scores for an assessment (validating 0..100 or null per entry) under RLS.
+ */
+export async function saveGradeBatchAction(payload: {
+  assessmentId: string;
+  classId: string;
+  entries: Array<{ studentId: string; rawScore: string | number | null; catatan?: string | null }>;
+}): Promise<{ ok: boolean; error: string | null; records?: GradeEntryRow[] }> {
+  if (!payload.assessmentId || !payload.classId) {
+    return { ok: false, error: "Penilaian dan kelas wajib dipilih." };
+  }
+
+  const normalizedRows: Array<{
+    assessment_id: string;
+    class_id: string;
+    student_id: string;
+    nilai: number | null;
+    catatan: string | null;
+  }> = [];
+
+  for (const item of payload.entries) {
+    const parsed = parseScoreInput(item.rawScore);
+    if (!parsed.valid) {
+      return { ok: false, error: parsed.error || "Terdapat nilai di luar rentang 0–100." };
+    }
+    normalizedRows.push({
+      assessment_id: payload.assessmentId,
+      class_id: payload.classId,
+      student_id: item.studentId,
+      nilai: parsed.value,
+      catatan: item.catatan?.trim() || null,
+    });
+  }
+
+  const auth = await getActionSupabaseAndUser();
+  if (!auth.supabase || !auth.user) {
+    return { ok: false, error: auth.error };
+  }
+
+  if (normalizedRows.length === 0) {
+    return { ok: true, error: null, records: [] };
+  }
+
+  const upsertPayload = normalizedRows.map((row) => ({
+    ...row,
+    teacher_id: auth.user!.id,
+  }));
+
+  const { data, error } = await auth.supabase
+    .from("grade_entries")
+    .upsert(upsertPayload, { onConflict: "assessment_id,student_id" })
+    .select("id, assessment_id, class_id, student_id, nilai, catatan, created_at");
+
+  if (error) {
+    return { ok: false, error: error.message || "Gagal menyimpan daftar nilai siswa." };
+  }
+
+  const records = ((data || []) as Array<
+    Omit<GradeEntryRow, "nilai"> & { nilai: number | string | null }
+  >).map((r) => ({
+    ...r,
+    nilai: r.nilai === null || r.nilai === undefined ? null : Number(r.nilai),
+  }));
+
+  revalidateAllWorkspacePaths();
+  return { ok: true, error: null, records };
 }

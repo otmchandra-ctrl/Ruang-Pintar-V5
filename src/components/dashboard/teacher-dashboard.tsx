@@ -14,6 +14,11 @@ import {
   type AttendanceRecordRow,
   type TeachingSessionRow,
 } from "@/lib/teacher/attendance";
+import {
+  computeClassPerformanceSummary,
+  type AssessmentRow,
+  type GradeEntryRow,
+} from "@/lib/teacher/grades";
 import { TeacherTrialPill } from "./cockpit/teacher-trial-pill";
 import { TeacherHeroActions } from "./cockpit/teacher-hero-actions";
 import { TeacherKpiGrid } from "./cockpit/teacher-kpi-grid";
@@ -28,6 +33,8 @@ export interface TeacherDashboardProps {
   schedules?: TeachingScheduleRow[];
   attendanceSessions?: TeachingSessionRow[];
   attendanceRecords?: AttendanceRecordRow[];
+  assessments?: AssessmentRow[];
+  gradeEntries?: GradeEntryRow[];
   todayDateStr?: string;
   metrics: TeacherDashboardMetrics;
 }
@@ -38,6 +45,8 @@ export function TeacherDashboard({
   schedules = [],
   attendanceSessions = [],
   attendanceRecords = [],
+  assessments = [],
+  gradeEntries = [],
   todayDateStr,
   metrics,
 }: TeacherDashboardProps) {
@@ -52,6 +61,11 @@ export function TeacherDashboard({
     attendanceSessions,
     attendanceRecords,
     todayDateStr
+  );
+  const performanceSummary = computeClassPerformanceSummary(
+    classes,
+    assessments,
+    gradeEntries
   );
 
   const heroDescription = (() => {
@@ -176,7 +190,10 @@ export function TeacherDashboard({
 
             {/* Dual-Metric Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
-              <PerformanceBarChart />
+              <PerformanceBarChart
+                items={performanceSummary.chartItems}
+                averageScore={performanceSummary.overallAverageScore}
+              />
               <TeacherAttendanceCard
                 hasSessionsToday={attendanceSummary.hasSessionsToday}
                 totalSessionsToday={attendanceSummary.totalSessionsToday}
