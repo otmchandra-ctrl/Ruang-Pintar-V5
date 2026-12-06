@@ -7,6 +7,10 @@ export interface ShellUser {
   role: ShellRole;
   teacher_mode: "TRIAL" | "JOIN" | null;
   school_name: string | null;
+  school_raw_name?: string | null;
+  school_jenjang?: "SD" | "SMP" | "SMA" | "SMK" | "UMUM" | null;
+  avatar_id?: string | null;
+  onboarding_completed_at?: string | null;
   trial_days_remaining: number;
   is_trial_active: boolean;
 }

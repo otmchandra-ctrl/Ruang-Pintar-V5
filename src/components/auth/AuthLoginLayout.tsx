@@ -25,7 +25,7 @@ export function AuthLoginLayout({
   topAction = { href: "/daftar?paket=trial", label: "Coba Gratis" },
 }: AuthLoginLayoutProps) {
   return (
-    <div className="relative isolate min-h-[100dvh] w-full overflow-hidden bg-[#E7EEFA] text-[#0F172A]">
+    <div className="relative isolate flex flex-col min-h-[100dvh] w-full overflow-x-hidden bg-[#E7EEFA] text-[#0F172A]">
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <div className="hidden lg:block absolute inset-0">
           <img
@@ -47,7 +47,7 @@ export function AuthLoginLayout({
         </div>
       </div>
 
-      <header className="absolute top-0 inset-x-0 z-30 flex items-center justify-between p-6 sm:p-8 lg:px-12 lg:py-8">
+      <header className="relative z-30 flex w-full shrink-0 items-center justify-between px-5 py-4 sm:px-8 sm:py-5 lg:px-12 lg:py-5">
         <Link
           href="/"
           prefetch={false}
@@ -87,7 +87,7 @@ export function AuthLoginLayout({
       </header>
 
       <main
-        className={`relative z-10 min-h-[100dvh] w-full flex flex-col justify-between pt-20 sm:pt-24 lg:grid lg:grid-rows-1 lg:pt-0 ${
+        className={`relative z-10 flex-1 w-full flex flex-col justify-start lg:justify-center lg:grid lg:grid-rows-1 pt-1 pb-8 lg:py-4 ${
           wideForm
             ? "lg:grid-cols-[minmax(0,1.1fr)_minmax(460px,530px)] xl:grid-cols-[minmax(0,1.2fr)_minmax(480px,550px)]"
             : "lg:grid-cols-[minmax(0,1.08fr)_minmax(440px,520px)] xl:grid-cols-[minmax(0,1.15fr)_minmax(450px,500px)]"
@@ -96,7 +96,7 @@ export function AuthLoginLayout({
         <div className="hidden lg:block pointer-events-none" aria-hidden="true" />
 
         <section
-          className={`relative z-10 flex w-full flex-col justify-start lg:justify-center items-center lg:items-start px-5 sm:px-8 pt-3 pb-10 lg:py-6 ${
+          className={`relative z-10 flex w-full flex-col justify-start lg:justify-center items-center lg:items-start px-5 sm:px-8 pt-2 pb-6 lg:py-2 ${
             wideForm ? "lg:px-6 xl:px-8" : "lg:pl-4 lg:pr-14 xl:pr-20 2xl:pr-28"
           }`}
         >

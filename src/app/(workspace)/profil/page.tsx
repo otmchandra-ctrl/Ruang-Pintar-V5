@@ -16,6 +16,7 @@ export default async function ProfilPage() {
         userId={user.id}
         email={user.email}
         initialName={user.nama_lengkap}
+        initialAvatarId={user.avatar_id}
         roleLabel={user.role === "TEACHER" ? "Guru Mandiri" : "Wali Murid"}
         schoolLabel={user.school_name || "Ruang Kelas Mandiri"}
       />

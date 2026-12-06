@@ -9,6 +9,7 @@ import { TeacherKpiGrid } from "./cockpit/teacher-kpi-grid";
 import { PerformanceBarChart } from "./cockpit/performance-bar-chart";
 import { TeacherAttendanceCard } from "./cockpit/teacher-attendance-card";
 import { TeachingTimelineRail } from "./cockpit/teaching-timeline-rail";
+import { TeacherOnboardingGate } from "./teacher-onboarding-modal";
 
 export interface TeacherDashboardProps {
   user: ShellUser;
@@ -34,6 +35,7 @@ export function TeacherDashboard({
 
   return (
     <div className="w-full">
+      <TeacherOnboardingGate user={user} classesCount={classes.length} />
       <div className="space-y-4 sm:space-y-5 pb-10 w-full max-w-7xl mx-auto">
         {/* Mobile Quick Actions Bar (<768px) */}
         <div className="md:hidden rounded-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-white/80 dark:border-white/15 p-3 shadow-xs space-y-2">

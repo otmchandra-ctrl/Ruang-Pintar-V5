@@ -1,0 +1,94 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import {
+  AVATAR_PRESETS,
+  getAvatarPreset,
+  getGradeLevelsByJenjang,
+  shouldShowTeacherOnboarding,
+  validateOnboardingWizardPayload,
+} from "./onboarding-wizard.ts";
+
+describe("onboarding-wizard helpers", () => {
+  it("menyediakan 6 preset avatar astronot dan fallback aman ke kapten-kosmik", () => {
+    assert.equal(AVATAR_PRESETS.length, 6);
+    assert.equal(getAvatarPreset("profesor-nebula").name, "Profesor Nebula");
+    assert.equal(getAvatarPreset("tidak-ada").id, "kapten-kosmik");
+    assert.equal(getAvatarPreset(null).id, "kapten-kosmik");
+  });
+
+  it("mengembalikan tingkat kelas dinamis sesuai jenjang SD, SMP, SMA/SMK, dan UMUM", () => {
+    assert.deepEqual(getGradeLevelsByJenjang("SD"), ["1", "2", "3", "4", "5", "6"]);
+    assert.deepEqual(getGradeLevelsByJenjang("SMP"), ["7", "8", "9"]);
+    assert.deepEqual(getGradeLevelsByJenjang("SMA"), ["X", "XI", "XII"]);
+    assert.deepEqual(getGradeLevelsByJenjang("SMK"), ["X", "XI", "XII"]);
+    assert.equal(getGradeLevelsByJenjang("UMUM").length, 12);
+  });
+
+  it("hanya menampilkan modal onboarding untuk guru baru tanpa kelas dan belum selesai onboarding", () => {
+    assert.equal(
+      shouldShowTeacherOnboarding({
+        role: "TEACHER",
+        onboardingCompletedAt: null,
+        classesCount: 0,
+      }),
+      true
+    );
+    assert.equal(
+      shouldShowTeacherOnboarding({
+        role: "TEACHER",
+        onboardingCompletedAt: "2026-12-06T00:00:00Z",
+        classesCount: 0,
+      }),
+      false
+    );
+    assert.equal(
+      shouldShowTeacherOnboarding({
+        role: "TEACHER",
+        onboardingCompletedAt: null,
+        classesCount: 1,
+      }),
+      false
+    );
+    assert.equal(
+      shouldShowTeacherOnboarding({
+        role: "GUARDIAN",
+        onboardingCompletedAt: null,
+        classesCount: 0,
+      }),
+      false
+    );
+  });
+
+  it("memvalidasi payload wizard onboarding 3 langkah secara akurat", () => {
+    const badSchool = validateOnboardingWizardPayload({
+      avatarId: "kapten-kosmik",
+      teachingPlaceName: "A",
+      jenjang: "SMP",
+      mataPelajaran: "Matematika",
+      namaKelas: "7A",
+      tingkat: "7",
+    });
+    assert.equal(badSchool.valid, false);
+
+    const badSubject = validateOnboardingWizardPayload({
+      avatarId: "kapten-kosmik",
+      teachingPlaceName: "SMPN 1 Nusantara",
+      jenjang: "SMP",
+      mataPelajaran: "",
+      namaKelas: "7A",
+      tingkat: "7",
+    });
+    assert.equal(badSubject.valid, false);
+
+    const validResult = validateOnboardingWizardPayload({
+      avatarId: "profesor-nebula",
+      teachingPlaceName: "SMPN 1 Nusantara",
+      jenjang: "SMP",
+      mataPelajaran: "Matematika",
+      namaKelas: "7A",
+      tingkat: "7",
+    });
+    assert.equal(validResult.valid, true);
+    assert.equal(validResult.error, null);
+  });
+});

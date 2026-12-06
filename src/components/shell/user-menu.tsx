@@ -6,6 +6,7 @@ import Link from "next/link";
 import { User, Power, KeyRound, ChevronDown, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { ShellUser } from "./navigation";
+import { getAvatarPreset } from "@/lib/teacher/onboarding-wizard";
 
 const emptySubscribe = () => () => {};
 
@@ -58,6 +59,8 @@ export function UserMenu({ user }: { user: ShellUser }) {
       .join("")
       .toUpperCase() || user.email.slice(0, 2).toUpperCase();
 
+  const avatar = getAvatarPreset(user.avatar_id);
+
   return (
     <div className="relative shrink-0" ref={menuRef}>
       <button
@@ -68,8 +71,15 @@ export function UserMenu({ user }: { user: ShellUser }) {
         aria-label="Menu Pengguna"
         className="flex items-center gap-2 sm:gap-2.5 min-h-[44px] p-1 sm:p-1.5 sm:pl-2 sm:pr-2.5 rounded-2xl hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
       >
-        <div className="flex h-8 w-8 sm:h-8.5 sm:w-8.5 items-center justify-center rounded-full bg-gradient-to-tr from-[#1D4ED8] to-[#3B82F6] text-white text-xs font-extrabold shadow-xs overflow-hidden shrink-0 ring-1 ring-slate-200 dark:ring-slate-700">
-          {initials}
+        <div
+          title={avatar.name}
+          className={`flex h-8 w-8 sm:h-8.5 sm:w-8.5 items-center justify-center rounded-full bg-gradient-to-br ${avatar.bgGradient} text-white text-sm shadow-xs overflow-hidden shrink-0 ring-1 ring-slate-200 dark:ring-slate-700`}
+        >
+          {user.avatar_id ? (
+            <span aria-hidden="true">{avatar.symbol}</span>
+          ) : (
+            <span className="text-xs font-extrabold">{initials}</span>
+          )}
         </div>
         <div className="hidden sm:flex flex-col text-left">
           <span className="text-xs font-bold text-slate-800 dark:text-slate-200 leading-tight max-w-[140px] truncate">
@@ -89,8 +99,14 @@ export function UserMenu({ user }: { user: ShellUser }) {
       {isOpen && (
         <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] origin-top-right rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl p-1.5 shadow-2xl border border-slate-200/80 dark:border-slate-800 z-50">
           <div className="p-3 border-b border-slate-100 dark:border-slate-800 mb-1 flex items-center gap-2.5">
-            <div className="size-10 rounded-full bg-gradient-to-tr from-[#1D4ED8] to-[#3B82F6] text-white text-xs font-extrabold flex items-center justify-center shrink-0 ring-1 ring-slate-200 dark:ring-slate-700">
-              {initials}
+            <div
+              className={`size-10 rounded-full bg-gradient-to-br ${avatar.bgGradient} text-white text-base flex items-center justify-center shrink-0 ring-1 ring-slate-200 dark:ring-slate-700`}
+            >
+              {user.avatar_id ? (
+                <span aria-hidden="true">{avatar.symbol}</span>
+              ) : (
+                <span className="text-xs font-extrabold">{initials}</span>
+              )}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between mb-0.5">

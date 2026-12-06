@@ -17,6 +17,8 @@ export interface UserProfileWithSchool {
   role: OnboardingRole;
   teacher_mode: OnboardingTeacherMode | null;
   school_id: string | null;
+  avatar_id: string | null;
+  onboarding_completed_at: string | null;
   trial_starts_at: string | null;
   trial_ends_at: string | null;
   school: SchoolRecord | null;
@@ -50,7 +52,7 @@ export async function fetchUserProfile(
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "id, email, nama_lengkap, role, teacher_mode, school_id, trial_starts_at, trial_ends_at, school:schools(id, nama, jenjang, npsn, lokasi)"
+      "id, email, nama_lengkap, role, teacher_mode, school_id, avatar_id, onboarding_completed_at, trial_starts_at, trial_ends_at, school:schools(id, nama, jenjang, npsn, lokasi)"
     )
     .eq("id", userId)
     .maybeSingle();
@@ -66,6 +68,8 @@ export async function fetchUserProfile(
     role: data.role,
     teacher_mode: data.teacher_mode,
     school_id: data.school_id,
+    avatar_id: data.avatar_id ?? null,
+    onboarding_completed_at: data.onboarding_completed_at ?? null,
     trial_starts_at: data.trial_starts_at,
     trial_ends_at: data.trial_ends_at,
     school: normalizeSchoolRelation(data.school as SchoolRecord | SchoolRecord[] | null),

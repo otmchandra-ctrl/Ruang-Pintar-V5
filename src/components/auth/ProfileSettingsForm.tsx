@@ -7,11 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { revalidateWorkspaceRoutes } from "@/app/actions/workspace";
+import { AVATAR_PRESETS, getAvatarPreset } from "@/lib/teacher/onboarding-wizard";
 
 export interface ProfileSettingsFormProps {
   userId: string;
   email: string;
   initialName: string;
+  initialAvatarId?: string | null;
   roleLabel: string;
   schoolLabel: string;
 }
@@ -20,11 +22,13 @@ export function ProfileSettingsForm({
   userId,
   email,
   initialName,
+  initialAvatarId,
   roleLabel,
   schoolLabel,
 }: ProfileSettingsFormProps) {
   const router = useRouter();
   const [namaLengkap, setNamaLengkap] = React.useState(initialName);
+  const [avatarId, setAvatarId] = React.useState(getAvatarPreset(initialAvatarId).id);
   const [isPending, setIsPending] = React.useState(false);
   const [saved, setSaved] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -46,7 +50,7 @@ export function ProfileSettingsForm({
     try {
       const { error: updateError } = await supabase
         .from("profiles")
-        .update({ nama_lengkap: namaLengkap.trim() })
+        .update({ nama_lengkap: namaLengkap.trim(), avatar_id: avatarId })
         .eq("id", userId);
 
       if (updateError) {
@@ -89,7 +93,45 @@ export function ProfileSettingsForm({
         </div>
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-4">
+        <div>
+          <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-2">
+            Avatar Astronot
+          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {AVATAR_PRESETS.map((preset) => {
+              const selected = preset.id === avatarId;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setAvatarId(preset.id)}
+                  className={`flex items-center gap-2.5 rounded-xl border p-2 text-left transition-all cursor-pointer ${
+                    selected
+                      ? `ring-2 ${preset.ringClass}`
+                      : "border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${preset.bgGradient} text-base shadow-xs`}
+                  >
+                    {preset.symbol}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold text-slate-900 dark:text-white leading-tight">
+                      {preset.name}
+                    </span>
+                    <span className="block text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
+                      {preset.subtitle}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div>
           <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
             Nama Lengkap &amp; Gelar
