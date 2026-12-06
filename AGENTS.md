@@ -21,13 +21,14 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Project Identity & Current Phase
 
 - **Project:** `ruang-pintar-v5` (Application — School Digital Platform: Ruang Pintar)
-- **Current Phase:** `TEST` selesai (`BUILD` + verifikasi lokal lulus); siap menuju `DEPLOY` setelah env vars Supabase/Google dipasang dan ada otorisasi eksplisit pengguna.
-- **Default Language:** Bahasa Indonesia
+- **Current Phase:** Fase 1, Fase 2, Penyatuan Kelas & Siswa, serta Presensi Mobile-First **LIVE (`READY`)** di Vercel; siap berlanjut ke Fase 3 (`/sesi-pembelajaran`, `/cbt-ujian`, `/kalender-akademik`, `/pengumuman`).
+- **Default Language:** Bahasa Indonesia (sederhana, minimal jargon teknis)
 
 ## Documentation Map & Source Responsibility
 
 | Dokumen | Status | Tanggung Jawab Sumber Utama |
 | --- | --- | --- |
+| [docs/HANDOFF_SESSION.md](docs/HANDOFF_SESSION.md) | `active` | **Memori percakapan lintas-perangkat**, keputusan UX, status fitur live, daftar migrasi DB, dan roadmap fase berikutnya |
 | [docs/PRD.md](docs/PRD.md) | `active` | Tujuan produk, peran pengguna, kebutuhan fungsional, non-goals |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | `active` | Struktur modul, alur Supabase Auth & OAuth, skema DB, env vars |
 | [docs/SECURITY.md](docs/SECURITY.md) | `active` | Kontrol sesi, kebijakan RLS, matriks otorisasi, mitigasi ancaman |
@@ -40,6 +41,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Required Reading by Task Type
 
+- **Konteks Percakapan & Handoff Lintas-Laptop (Baca Pertama di Sesi Baru):** [docs/HANDOFF_SESSION.md](docs/HANDOFF_SESSION.md).
 - **Produk / Acceptance:** [docs/PRD.md](docs/PRD.md) dan spec aktif terkait.
 - **Arsitektur / Database / Integrasi:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), `node_modules/next/dist/docs/`, dan `supabase/migrations/`.
 - **Keamanan / Auth / RLS:** [docs/SECURITY.md](docs/SECURITY.md).
