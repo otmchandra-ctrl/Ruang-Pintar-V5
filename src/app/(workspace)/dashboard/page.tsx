@@ -1,8 +1,6 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { TeacherDashboard } from "@/components/dashboard/teacher-dashboard";
 import { GuardianDashboard } from "@/components/dashboard/guardian-dashboard";
-import { WorkspaceContentSkeleton } from "@/components/shell/workspace-skeleton";
 import {
   requireWorkspaceContext,
   fetchTeacherClassesAndStudents,
@@ -14,7 +12,7 @@ export const metadata: Metadata = {
   description: "Portal operasional dan pembelajaran Ruang Pintar.",
 };
 
-async function DashboardContent() {
+export default async function DashboardPage() {
   const { user } = await requireWorkspaceContext();
 
   if (user.role === "GUARDIAN") {
@@ -25,12 +23,4 @@ async function DashboardContent() {
   const metrics = computeTeacherDashboardMetrics(classes, students);
 
   return <TeacherDashboard user={user} classes={classes} metrics={metrics} />;
-}
-
-export default function DashboardPage() {
-  return (
-    <Suspense fallback={<WorkspaceContentSkeleton />}>
-      <DashboardContent />
-    </Suspense>
-  );
 }

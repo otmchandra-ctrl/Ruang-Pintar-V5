@@ -1,8 +1,6 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Users, School } from "lucide-react";
-import { WorkspaceContentSkeleton } from "@/components/shell/workspace-skeleton";
 import {
   requireWorkspaceContext,
   fetchTeacherClassesAndStudents,
@@ -13,7 +11,7 @@ export const metadata: Metadata = {
   description: "Direktori seluruh siswa pada kelas yang Anda ampu.",
 };
 
-async function DataSiswaContent() {
+export default async function DataSiswaPage() {
   const { user } = await requireWorkspaceContext();
   const { classes, students } = await fetchTeacherClassesAndStudents(user.id);
   const classMap = new Map(classes.map((c) => [c.id, c]));
@@ -94,13 +92,5 @@ async function DataSiswaContent() {
         </div>
       )}
     </div>
-  );
-}
-
-export default function DataSiswaPage() {
-  return (
-    <Suspense fallback={<WorkspaceContentSkeleton />}>
-      <DataSiswaContent />
-    </Suspense>
   );
 }

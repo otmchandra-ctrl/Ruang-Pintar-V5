@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { revalidateWorkspaceRoutes } from "@/app/actions/workspace";
 import {
   validateClassInput,
   validateStudentInput,
@@ -123,6 +124,7 @@ export function ClassesManager({
       setNamaKelas("");
       setMataPelajaran("");
       setTingkat("");
+      await revalidateWorkspaceRoutes();
       router.refresh();
     } finally {
       setIsCreatingClass(false);
@@ -153,6 +155,7 @@ export function ClassesManager({
       return next;
     });
     setStudents((prev) => prev.filter((s) => s.class_id !== classId));
+    await revalidateWorkspaceRoutes();
     router.refresh();
   };
 
@@ -196,6 +199,7 @@ export function ClassesManager({
       setStudents((prev) => [...prev, data as StudentSummaryRow]);
       setStudentName("");
       setStudentNisn("");
+      await revalidateWorkspaceRoutes();
       router.refresh();
     } finally {
       setIsAddingStudent(false);
@@ -219,6 +223,7 @@ export function ClassesManager({
     }
 
     setStudents((prev) => prev.filter((s) => s.id !== studentId));
+    await revalidateWorkspaceRoutes();
     router.refresh();
   };
 

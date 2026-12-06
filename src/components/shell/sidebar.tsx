@@ -63,6 +63,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
       >
         <Link
           href="/dashboard"
+          prefetch={true}
           className="flex items-center gap-3 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-xl"
           aria-label="Beranda Ruang Pintar"
         >
@@ -112,6 +113,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
                   <div key={item.id} className="relative group">
                     <Link
                       href={item.href}
+                      prefetch={true}
                       className={`flex items-center transition-all duration-150 min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
                         isActive
                           ? isCollapsed
@@ -189,6 +191,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
       <div className="p-2 sm:p-3 border-t border-white/10 flex flex-col gap-0.5 flex-shrink-0">
         <Link
           href="/profil"
+          prefetch={true}
           aria-label="Profil Saya"
           title="Profil Saya"
           className={`flex items-center gap-3 rounded-xl text-xs font-medium text-blue-100/90 hover:bg-white/10 hover:text-white transition-colors min-h-[40px] ${
@@ -203,6 +206,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
 
         <Link
           href="/bantuan"
+          prefetch={true}
           aria-label="Pusat Bantuan"
           title="Pusat Bantuan"
           className={`flex items-center gap-3 rounded-xl text-xs font-medium text-blue-100/85 hover:bg-white/10 hover:text-white transition-colors min-h-[40px] ${

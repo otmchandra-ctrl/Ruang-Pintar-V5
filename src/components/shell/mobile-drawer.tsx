@@ -120,6 +120,7 @@ export function MobileDrawer({ isOpen, onClose, userRole }: MobileDrawerProps) {
                     <Link
                       key={item.id}
                       href={item.href}
+                      prefetch={true}
                       onClick={onClose}
                       className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
                         isActive

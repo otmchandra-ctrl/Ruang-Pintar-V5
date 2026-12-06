@@ -1,7 +1,5 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ProfileSettingsForm } from "@/components/auth/ProfileSettingsForm";
-import { WorkspaceContentSkeleton } from "@/components/shell/workspace-skeleton";
 import { requireWorkspaceContext } from "@/lib/auth/workspace-context";
 
 export const metadata: Metadata = {
@@ -9,7 +7,7 @@ export const metadata: Metadata = {
   description: "Pengaturan profil pengguna Ruang Pintar.",
 };
 
-async function ProfilContent() {
+export default async function ProfilPage() {
   const { user } = await requireWorkspaceContext();
 
   return (
@@ -22,13 +20,5 @@ async function ProfilContent() {
         schoolLabel={user.school_name || "Ruang Kelas Mandiri"}
       />
     </div>
-  );
-}
-
-export default function ProfilPage() {
-  return (
-    <Suspense fallback={<WorkspaceContentSkeleton />}>
-      <ProfilContent />
-    </Suspense>
   );
 }

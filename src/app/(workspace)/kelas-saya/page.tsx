@@ -1,7 +1,5 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ClassesManager } from "@/components/teacher/ClassesManager";
-import { WorkspaceContentSkeleton } from "@/components/shell/workspace-skeleton";
 import {
   requireWorkspaceContext,
   fetchTeacherClassesAndStudents,
@@ -12,7 +10,7 @@ export const metadata: Metadata = {
   description: "Kelola kelas, mata pelajaran, dan daftar siswa Anda.",
 };
 
-async function KelasSayaContent({
+export default async function KelasSayaPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string }>;
@@ -31,17 +29,5 @@ async function KelasSayaContent({
       initialStudents={students}
       initialQuery={params.q || ""}
     />
-  );
-}
-
-export default function KelasSayaPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string }>;
-}) {
-  return (
-    <Suspense fallback={<WorkspaceContentSkeleton />}>
-      <KelasSayaContent searchParams={searchParams} />
-    </Suspense>
   );
 }

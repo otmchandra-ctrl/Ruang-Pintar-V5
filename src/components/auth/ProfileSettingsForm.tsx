@@ -6,6 +6,7 @@ import { CheckCircle2, Save } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { revalidateWorkspaceRoutes } from "@/app/actions/workspace";
 
 export interface ProfileSettingsFormProps {
   userId: string;
@@ -54,6 +55,7 @@ export function ProfileSettingsForm({
       }
 
       setSaved(true);
+      await revalidateWorkspaceRoutes();
       router.refresh();
     } finally {
       setIsPending(false);

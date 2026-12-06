@@ -59,6 +59,7 @@ export function MobileBottomNav({
           <Link
             key={item.id}
             href={item.href}
+            prefetch={true}
             aria-current={isActive ? "page" : undefined}
             className={`flex flex-1 flex-col items-center justify-center py-1 px-1 rounded-xl min-h-[48px] transition-colors ${
               isActive
