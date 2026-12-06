@@ -9,6 +9,7 @@ import { calculateTrialStatus } from "@/lib/auth/onboarding";
 import type { ShellUser } from "@/components/shell/navigation";
 import type { ClassSummaryRow, StudentSummaryRow } from "@/lib/teacher/classes";
 import type { TeachingScheduleRow } from "@/lib/teacher/schedules";
+import type { AttendanceRecordRow, TeachingSessionRow } from "@/lib/teacher/attendance";
 
 export interface WorkspaceSessionContext {
   user: ShellUser;
@@ -112,4 +113,37 @@ export async function fetchTeacherSchedules(
     .order("jam_mulai", { ascending: true });
 
   return (data || []) as TeachingScheduleRow[];
+}
+
+/**
+ * Fetches teaching sessions (KBM & journal) and attendance records owned by the teacher.
+ */
+export async function fetchTeacherAttendanceData(teacherId: string): Promise<{
+  sessions: TeachingSessionRow[];
+  records: AttendanceRecordRow[];
+}> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return { sessions: [], records: [] };
+  }
+
+  const [sessionsRes, recordsRes] = await Promise.all([
+    supabase
+      .from("teaching_sessions")
+      .select(
+        "id, class_id, schedule_id, tanggal, jam_mulai, jam_selesai, topik_jurnal, catatan, status, created_at"
+      )
+      .eq("teacher_id", teacherId)
+      .order("tanggal", { ascending: false })
+      .order("jam_mulai", { ascending: false }),
+    supabase
+      .from("attendance_records")
+      .select("id, session_id, class_id, student_id, status, catatan, created_at")
+      .eq("teacher_id", teacherId),
+  ]);
+
+  return {
+    sessions: (sessionsRes.data || []) as TeachingSessionRow[],
+    records: (recordsRes.data || []) as AttendanceRecordRow[],
+  };
 }

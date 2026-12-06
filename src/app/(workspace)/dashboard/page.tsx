@@ -5,8 +5,10 @@ import {
   requireWorkspaceContext,
   fetchTeacherClassesAndStudents,
   fetchTeacherSchedules,
+  fetchTeacherAttendanceData,
 } from "@/lib/auth/workspace-context";
 import { computeTeacherDashboardMetrics } from "@/lib/teacher/classes";
+import { getTodayJakartaDateString } from "@/lib/teacher/attendance";
 
 export const metadata: Metadata = {
   title: "Dashboard — Ruang Pintar",
@@ -20,9 +22,10 @@ export default async function DashboardPage() {
     return <GuardianDashboard user={user} />;
   }
 
-  const [{ classes, students }, schedules] = await Promise.all([
+  const [{ classes, students }, schedules, { sessions, records }] = await Promise.all([
     fetchTeacherClassesAndStudents(user.id),
     fetchTeacherSchedules(user.id),
+    fetchTeacherAttendanceData(user.id),
   ]);
   const metrics = computeTeacherDashboardMetrics(classes, students);
 
@@ -31,6 +34,9 @@ export default async function DashboardPage() {
       user={user}
       classes={classes}
       schedules={schedules}
+      attendanceSessions={sessions}
+      attendanceRecords={records}
+      todayDateStr={getTodayJakartaDateString()}
       metrics={metrics}
     />
   );

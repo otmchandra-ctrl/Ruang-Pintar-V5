@@ -9,6 +9,11 @@ import {
   getTimelineSummary,
   type TeachingScheduleRow,
 } from "@/lib/teacher/schedules";
+import {
+  computeAttendanceDashboardSummary,
+  type AttendanceRecordRow,
+  type TeachingSessionRow,
+} from "@/lib/teacher/attendance";
 import { TeacherTrialPill } from "./cockpit/teacher-trial-pill";
 import { TeacherHeroActions } from "./cockpit/teacher-hero-actions";
 import { TeacherKpiGrid } from "./cockpit/teacher-kpi-grid";
@@ -21,6 +26,9 @@ export interface TeacherDashboardProps {
   user: ShellUser;
   classes: ClassSummaryRow[];
   schedules?: TeachingScheduleRow[];
+  attendanceSessions?: TeachingSessionRow[];
+  attendanceRecords?: AttendanceRecordRow[];
+  todayDateStr?: string;
   metrics: TeacherDashboardMetrics;
 }
 
@@ -28,6 +36,9 @@ export function TeacherDashboard({
   user,
   classes,
   schedules = [],
+  attendanceSessions = [],
+  attendanceRecords = [],
+  todayDateStr,
   metrics,
 }: TeacherDashboardProps) {
   const schoolDisplay =
@@ -37,6 +48,11 @@ export function TeacherDashboard({
       : "Belum terhubung ke sekolah");
 
   const timelineSummary = getTimelineSummary(schedules, classes);
+  const attendanceSummary = computeAttendanceDashboardSummary(
+    attendanceSessions,
+    attendanceRecords,
+    todayDateStr
+  );
 
   const heroDescription = (() => {
     if (timelineSummary.todayBlocks.length > 0 && timelineSummary.activeHeroBlock) {
@@ -161,7 +177,14 @@ export function TeacherDashboard({
             {/* Dual-Metric Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
               <PerformanceBarChart />
-              <TeacherAttendanceCard rombelOptions={rombelOptions} />
+              <TeacherAttendanceCard
+                hasSessionsToday={attendanceSummary.hasSessionsToday}
+                totalSessionsToday={attendanceSummary.totalSessionsToday}
+                completedSessionsToday={attendanceSummary.completedSessionsToday}
+                completedJournalsCount={attendanceSummary.completedJournalsCount}
+                rombelOptions={rombelOptions}
+                presensiRecords={attendanceSummary.todayPresensiItems}
+              />
             </div>
           </div>
 

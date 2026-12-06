@@ -78,7 +78,7 @@ export function DonutGauge({
         </span>
       </div>
 
-      <span className="mt-2 text-[11px] font-semibold text-slate-600 dark:text-slate-400 line-clamp-1 max-w-[90px] text-center">
+      <span className="mt-2 text-[11px] font-semibold text-slate-600 dark:text-slate-400 leading-tight text-center">
         {label}
       </span>
     </motion.div>

@@ -1,9 +1,11 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
+  ArrowUpRight,
   BookOpen,
   Loader2,
   Pencil,
@@ -532,10 +534,19 @@ export function ClassesManager({
                     Siswa Kelas {activeClass.nama_kelas}
                   </h2>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-bold text-slate-700 dark:text-slate-300">
-                  <Users className="size-3.5 text-blue-600" />
-                  {studentsInActiveClass.length} Siswa
-                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-bold text-slate-700 dark:text-slate-300">
+                    <Users className="size-3.5 text-blue-600" />
+                    {studentsInActiveClass.length} Siswa
+                  </span>
+                  <Link
+                    href={`/kelas-saya/${activeClass.id}`}
+                    className="inline-flex items-center gap-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 text-xs font-bold shadow-xs transition-colors"
+                  >
+                    <span>Buka Kelas</span>
+                    <ArrowUpRight className="size-3.5" />
+                  </Link>
+                </div>
               </div>
 
               <form onSubmit={handleAddStudent} className="space-y-3">

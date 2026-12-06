@@ -198,7 +198,7 @@ export function TeacherAttendanceCard({
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-2 pt-4 border-t border-slate-100 dark:border-slate-800 mt-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-4 border-t border-slate-100 dark:border-slate-800 mt-4">
         <DonutGauge
           percentage={totalPresensi > 0 ? hadirPercent : 0}
           displayValue={totalPresensi > 0 ? `${hadirPercent}%` : "-"}

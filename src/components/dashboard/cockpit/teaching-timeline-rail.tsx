@@ -101,17 +101,17 @@ export function TeachingTimelineRail({
 
                 <div className="pt-2 border-t border-white/20 flex items-center justify-between gap-2">
                   <Link
-                    href="/kelas-saya"
+                    href={`/kelas-saya/${activeHero.class_id}`}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold text-xs transition-all border border-white/20"
                   >
-                    <span>Kelola Kelas</span>
+                    <span>Masuk Kelas</span>
                     <ChevronRight className="h-3.5 w-3.5" />
                   </Link>
                   <Link
-                    href="/jadwal-saya"
+                    href={`/presensi-kelas?classId=${activeHero.class_id}`}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-blue-50 text-[#2563EB] font-bold text-xs shadow-sm transition-all"
                   >
-                    <span>Atur Jadwal</span>
+                    <span>Presensi Sesi</span>
                   </Link>
                 </div>
               </div>
