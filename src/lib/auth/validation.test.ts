@@ -5,6 +5,7 @@ import {
   validatePasswordStrength,
   validateRegisterInput,
   buildCompatRedirectUrl,
+  formatAuthErrorMessage,
 } from "./validation.ts";
 
 describe("sanitizeRedirectPath", () => {
@@ -112,6 +113,27 @@ describe("buildCompatRedirectUrl", () => {
     assert.equal(
       buildCompatRedirectUrl("/masuk", { error: ["google_failed", "ignored"] }),
       "/masuk?error=google_failed"
+    );
+  });
+});
+
+describe("formatAuthErrorMessage", () => {
+  it("menerjemahkan pesan error umum Supabase ke Bahasa Indonesia", () => {
+    assert.match(
+      formatAuthErrorMessage("email rate limit exceeded"),
+      /batas pengiriman email/i
+    );
+    assert.match(
+      formatAuthErrorMessage('Email address "foo@example.com" is invalid'),
+      /email tidak valid atau tidak dapat digunakan/i
+    );
+    assert.match(
+      formatAuthErrorMessage("User already registered"),
+      /sudah terdaftar/i
+    );
+    assert.match(
+      formatAuthErrorMessage("Invalid login credentials"),
+      /Email atau kata sandi salah/i
     );
   });
 });

@@ -22,7 +22,7 @@ Jalur dengan observable behavior dan risiko regresi tinggi yang dilindungi denga
 *Pengecualian TDD:* Styling Tailwind, layout *frosted glass*, dan salin aset ilustrasi statis tidak dipaksakan unit test komponen UI; diverifikasi melalui typecheck, `eslint`, build Next.js, dan inspeksi visual/kode.
 
 ## 2. Daftar Pemeriksaan & Bukti (`VERIFY`)
-- Unit Test (`node --test src/lib/auth/*.test.ts src/lib/teacher/*.test.ts`): **PASS** (24/24 lulus across 10 suites dengan siklus RED → GREEN).
+- Unit Test (`node --test src/lib/auth/*.test.ts src/lib/teacher/*.test.ts`): **PASS** (25/25 lulus across 11 suites dengan siklus RED → GREEN, termasuk `formatAuthErrorMessage`).
 - Typecheck (`npx next typegen; npx tsc --noEmit`): **PASS** (exit code 0, tanpa error).
 - Lint (`npm run lint`): **PASS** (exit code 0, tanpa error/warning).
 - Production Build (`npm run build`): **PASS** (exit code 0; seluruh 27 rute berhasil dibangun).

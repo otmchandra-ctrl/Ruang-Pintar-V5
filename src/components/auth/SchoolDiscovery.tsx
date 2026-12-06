@@ -130,7 +130,7 @@ export function SchoolDiscovery({ selectedChoice, onSelect }: SchoolDiscoveryPro
       )}
 
       {hasSearched && schools.length > 0 && (
-        <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        <ul className="max-h-[200px] overflow-y-auto divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
           {schools.map((school) => {
             const isSelected = selectedChoice?.schoolId === school.id;
             return (

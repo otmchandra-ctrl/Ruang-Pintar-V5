@@ -10,6 +10,7 @@ import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 import { RoleSchoolSelector } from "@/components/auth/RoleSchoolSelector";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
+  formatAuthErrorMessage,
   validateRegisterInput,
   type SchoolChoiceInput,
   type TeacherMode,
@@ -95,11 +96,7 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
       });
 
       if (error) {
-        setErrorMessage(
-          error.message.includes("already registered")
-            ? "Email ini sudah terdaftar. Silakan masuk atau gunakan Google Login."
-            : error.message || "Pendaftaran gagal. Periksa kembali data Anda."
-        );
+        setErrorMessage(formatAuthErrorMessage(error.message));
         setIsPending(false);
         return;
       }

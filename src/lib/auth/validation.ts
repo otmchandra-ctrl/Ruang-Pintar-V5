@@ -137,3 +137,49 @@ export function buildCompatRedirectUrl(
   const qs = params.toString();
   return qs ? `${targetPath}?${qs}` : targetPath;
 }
+
+/**
+ * Translates common English Supabase Auth error messages into friendly Indonesian copy.
+ */
+export function formatAuthErrorMessage(
+  rawMessage: string | null | undefined,
+  fallback = "Pendaftaran gagal. Periksa kembali data Anda."
+): string {
+  const msg = (rawMessage || "").trim();
+  if (!msg) return fallback;
+
+  const lower = msg.toLowerCase();
+
+  if (lower.includes("rate limit") || lower.includes("too many requests")) {
+    return "Batas pengiriman email sementara tercapai. Tunggu beberapa menit atau gunakan Daftar Cepat dengan Google.";
+  }
+
+  if (lower.includes("already registered") || lower.includes("already been registered")) {
+    return "Email ini sudah terdaftar. Silakan masuk atau gunakan Google Login.";
+  }
+
+  if (lower.includes("invalid login credentials")) {
+    return "Email atau kata sandi salah.";
+  }
+
+  if (lower.includes("email not confirmed")) {
+    return "Email Anda belum diverifikasi. Cek kotak masuk atau folder spam email Anda.";
+  }
+
+  if (
+    lower.includes("email address") &&
+    (lower.includes("invalid") || lower.includes("not authorized"))
+  ) {
+    return "Alamat email tidak valid atau tidak dapat digunakan. Gunakan alamat email aktif (seperti Gmail/sekolah).";
+  }
+
+  if (lower.includes("unable to validate email")) {
+    return "Format alamat email tidak dapat divalidasi. Periksa kembali email Anda.";
+  }
+
+  if (lower.includes("password") && lower.includes("least")) {
+    return "Kata sandi minimal 8 karakter.";
+  }
+
+  return msg;
+}

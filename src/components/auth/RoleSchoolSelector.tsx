@@ -40,6 +40,7 @@ export function RoleSchoolSelector({
             disabled={disabled}
             onClick={() => {
               onRoleChange("TEACHER");
+              onTeacherModeChange("TRIAL");
               onSchoolChoiceChange(null);
             }}
             className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
@@ -93,8 +94,9 @@ export function RoleSchoolSelector({
       )}
 
       {(role === "GUARDIAN" || (role === "TEACHER" && teacherMode === "JOIN")) && (
-        <div className="max-h-[240px] overflow-y-auto pr-1 rounded-xl border border-slate-200 bg-white/80 p-3 shadow-2xs">
+        <div className="rounded-xl border border-slate-200 bg-white/80 p-3 shadow-2xs">
           <SchoolDiscovery
+            key={`${role}-${role === "TEACHER" ? teacherMode : "guardian"}`}
             selectedChoice={schoolChoice}
             onSelect={onSchoolChoiceChange}
           />
