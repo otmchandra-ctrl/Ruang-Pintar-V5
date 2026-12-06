@@ -348,3 +348,147 @@ export function getStudentsNeedingAttention(
   }
   return flagged.sort((a, b) => b.absenceTotal - a.absenceTotal);
 }
+
+export interface AttendanceTally {
+  hadir: number;
+  terlambat: number;
+  sakit: number;
+  izin: number;
+  alpa: number;
+  total: number;
+}
+
+/**
+ * Counts live student attendance statuses, defaulting unset students to HADIR.
+ */
+export function computeAttendanceTally(
+  students: Array<{ id: string }>,
+  statusMap: Record<string, AttendanceStatus>
+): AttendanceTally {
+  const tally: AttendanceTally = {
+    hadir: 0,
+    terlambat: 0,
+    sakit: 0,
+    izin: 0,
+    alpa: 0,
+    total: students.length,
+  };
+
+  for (const st of students) {
+    const status = statusMap[st.id] ?? "HADIR";
+    if (status === "HADIR") tally.hadir++;
+    else if (status === "TERLAMBAT") tally.terlambat++;
+    else if (status === "SAKIT") tally.sakit++;
+    else if (status === "IZIN") tally.izin++;
+    else if (status === "ALPA") tally.alpa++;
+  }
+
+  return tally;
+}
+
+/**
+ * Builds a clean, ready-to-share Indonesian WhatsApp attendance recap message.
+ */
+export function buildAttendanceWhatsAppRecap(input: {
+  className: string;
+  subjectName: string;
+  tanggal: string;
+  jamMulai: string;
+  jamSelesai: string;
+  topikJurnal?: string | null;
+  students: Array<{ id: string; nama_lengkap?: string }>;
+  statusMap: Record<string, AttendanceStatus>;
+}): string {
+  const tally = computeAttendanceTally(input.students, input.statusMap);
+  const hari = HARI_LABELS[getHariFromDateString(input.tanggal)];
+  const buckets: Record<Exclude<AttendanceStatus, "HADIR">, string[]> = {
+    TERLAMBAT: [],
+    SAKIT: [],
+    IZIN: [],
+    ALPA: [],
+  };
+
+  for (const st of input.students) {
+    const status = input.statusMap[st.id] ?? "HADIR";
+    if (status !== "HADIR") {
+      buckets[status].push(st.nama_lengkap || "Siswa");
+    }
+  }
+
+  const lines: string[] = [
+    `*Rekap Presensi & Jurnal KBM*`,
+    `Kelas: *${input.className}* (${input.subjectName})`,
+    `Waktu: ${hari}, ${input.tanggal} • ${input.jamMulai}–${input.jamSelesai} WIB`,
+  ];
+
+  if (input.topikJurnal?.trim()) {
+    lines.push(`Materi: ${input.topikJurnal.trim()}`);
+  }
+
+  lines.push(
+    `Ringkasan (${tally.total} Siswa): Hadir ${tally.hadir} | Terlambat ${tally.terlambat} | Sakit ${tally.sakit} | Izin ${tally.izin} | Alpa ${tally.alpa}`
+  );
+
+  if (buckets.SAKIT.length > 0) lines.push(`• Sakit: ${buckets.SAKIT.join(", ")}`);
+  if (buckets.IZIN.length > 0) lines.push(`• Izin: ${buckets.IZIN.join(", ")}`);
+  if (buckets.ALPA.length > 0) lines.push(`• Alpa: ${buckets.ALPA.join(", ")}`);
+  if (buckets.TERLAMBAT.length > 0) lines.push(`• Terlambat: ${buckets.TERLAMBAT.join(", ")}`);
+
+  return lines.join("\n");
+}
+
+export interface ClassAttendanceRecapItem {
+  classId: string;
+  namaKelas: string;
+  mataPelajaran: string;
+  sessionsCount: number;
+  recordedCount: number;
+  attendanceRate: number | null;
+  hadir: number;
+  terlambat: number;
+  sakit: number;
+  izin: number;
+  alpa: number;
+}
+
+/**
+ * Aggregates cumulative attendance rate and status totals per class cleanly.
+ */
+export function buildAttendancePerClassRecap(
+  classes: Array<{ id: string; nama_kelas: string; mata_pelajaran: string }>,
+  sessions: Array<Pick<TeachingSessionRow, "id" | "class_id">>,
+  records: Array<Pick<AttendanceRecordRow, "class_id" | "status">>
+): ClassAttendanceRecapItem[] {
+  return classes.map((cls) => {
+    const classSessions = sessions.filter((s) => s.class_id === cls.id);
+    const classRecords = records.filter((r) => r.class_id === cls.id);
+
+    let hadir = 0;
+    let terlambat = 0;
+    let sakit = 0;
+    let izin = 0;
+    let alpa = 0;
+
+    for (const r of classRecords) {
+      if (r.status === "HADIR") hadir++;
+      else if (r.status === "TERLAMBAT") terlambat++;
+      else if (r.status === "SAKIT") sakit++;
+      else if (r.status === "IZIN") izin++;
+      else if (r.status === "ALPA") alpa++;
+    }
+
+    return {
+      classId: cls.id,
+      namaKelas: cls.nama_kelas,
+      mataPelajaran: cls.mata_pelajaran,
+      sessionsCount: classSessions.length,
+      recordedCount: classRecords.length,
+      attendanceRate: computeAttendanceRate(classRecords),
+      hadir,
+      terlambat,
+      sakit,
+      izin,
+      alpa,
+    };
+  });
+}

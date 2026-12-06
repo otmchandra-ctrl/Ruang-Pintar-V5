@@ -5,16 +5,22 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
+  BarChart3,
   BookOpen,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   ClipboardCheck,
   Clock,
+  History,
+  MessageSquareShare,
   Pencil,
   Plus,
   School,
+  Search,
   Trash2,
   Users,
   X,
@@ -35,6 +41,9 @@ import {
 } from "@/lib/teacher/schedules";
 import {
   ATTENDANCE_STATUS_OPTIONS,
+  buildAttendancePerClassRecap,
+  buildAttendanceWhatsAppRecap,
+  computeAttendanceTally,
   getTodayJakartaDateString,
   resolveSuggestedSessionTiming,
   validateAttendanceSessionInput,
@@ -44,6 +53,8 @@ import {
 } from "@/lib/teacher/attendance";
 
 const SESSIONS_PER_PAGE = 8;
+
+type AttendanceTab = "CATAT" | "RIWAYAT" | "REKAP";
 
 export interface AttendanceWorkspaceProps {
   classes: ClassSummaryRow[];
@@ -74,6 +85,7 @@ export function AttendanceWorkspace({
 
   const [sessions, setSessions] = React.useState<TeachingSessionRow[]>(initialSessions);
   const [records, setRecords] = React.useState<AttendanceRecordRow[]>(initialRecords);
+  const [activeTab, setActiveTab] = React.useState<AttendanceTab>("CATAT");
 
   const timelineSummary = React.useMemo(
     () => getTimelineSummary(schedules, classes),
@@ -103,22 +115,50 @@ export function AttendanceWorkspace({
   const [jamMulai, setJamMulai] = React.useState<string>(initialTiming.jamMulai);
   const [jamSelesai, setJamSelesai] = React.useState<string>(initialTiming.jamSelesai);
   const [isCustomTimeOpen, setIsCustomTimeOpen] = React.useState<boolean>(false);
+
   const [topikJurnal, setTopikJurnal] = React.useState<string>("");
+  const [catatanJurnal, setCatatanJurnal] = React.useState<string>("");
+  const [isNotesExpanded, setIsNotesExpanded] = React.useState<boolean>(false);
+  const [studentQuery, setStudentQuery] = React.useState<string>("");
   const [statusMap, setStatusMap] = React.useState<Record<string, AttendanceStatus>>({});
 
+  // History filters
   const [historyClassFilter, setHistoryClassFilter] = React.useState<string>(
     lockedClassId || "ALL"
   );
+  const [historySearch, setHistorySearch] = React.useState<string>("");
   const [currentPage, setCurrentPage] = React.useState<number>(1);
+
   const [isSaving, setIsSaving] = React.useState<boolean>(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [successMessage, setSuccessMessage] = React.useState<string | null>(null);
 
   const classMap = React.useMemo(() => new Map(classes.map((c) => [c.id, c])), [classes]);
+  const activeClass = classMap.get(selectedClassId) ?? null;
 
   const studentsInClass = React.useMemo(
     () => students.filter((s) => s.class_id === selectedClassId),
     [students, selectedClassId]
+  );
+
+  const filteredStudents = React.useMemo(() => {
+    const q = studentQuery.trim().toLowerCase();
+    if (!q) return studentsInClass;
+    return studentsInClass.filter(
+      (st) =>
+        (st.nama_lengkap || "").toLowerCase().includes(q) ||
+        (st.nisn || "").toLowerCase().includes(q)
+    );
+  }, [studentsInClass, studentQuery]);
+
+  const liveTally = React.useMemo(
+    () => computeAttendanceTally(studentsInClass, statusMap),
+    [studentsInClass, statusMap]
+  );
+
+  const perClassRecap = React.useMemo(
+    () => buildAttendancePerClassRecap(classes, sessions, records),
+    [classes, sessions, records]
   );
 
   const getStudentStatus = (studentId: string): AttendanceStatus =>
@@ -133,6 +173,7 @@ export function AttendanceWorkspace({
     setJamMulai(suggested.jamMulai);
     setJamSelesai(suggested.jamSelesai);
     setIsCustomTimeOpen(false);
+    setStudentQuery("");
     setStatusMap({});
     setErrorMessage(null);
     setSuccessMessage(null);
@@ -155,6 +196,10 @@ export function AttendanceWorkspace({
       next[st.id] = "HADIR";
     }
     setStatusMap(next);
+    toast.info(
+      "Semua siswa ditandai Hadir",
+      `${studentsInClass.length} siswa di ${activeClass?.nama_kelas || "kelas ini"} berstatus Hadir.`
+    );
   };
 
   const resetForm = () => {
@@ -167,6 +212,8 @@ export function AttendanceWorkspace({
     setJamSelesai(suggested.jamSelesai);
     setIsCustomTimeOpen(false);
     setTopikJurnal("");
+    setCatatanJurnal("");
+    setIsNotesExpanded(false);
     setStatusMap({});
     setErrorMessage(null);
   };
@@ -182,6 +229,8 @@ export function AttendanceWorkspace({
     setJamSelesai(session.jam_selesai);
     setIsCustomTimeOpen(true);
     setTopikJurnal(session.topik_jurnal || "");
+    setCatatanJurnal(session.catatan || "");
+    setIsNotesExpanded(Boolean(session.catatan));
 
     const sessionRecs = records.filter((r) => r.session_id === session.id);
     const map: Record<string, AttendanceStatus> = {};
@@ -189,10 +238,52 @@ export function AttendanceWorkspace({
       map[r.student_id] = r.status;
     }
     setStatusMap(map);
+    setActiveTab("CATAT");
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleCopyOrShareWhatsApp = async (customSession?: TeachingSessionRow) => {
+    const cls = customSession
+      ? classMap.get(customSession.class_id)
+      : activeClass;
+    if (!cls) return;
+
+    const targetStudents = students.filter((s) => s.class_id === cls.id);
+    let targetMap = statusMap;
+    if (customSession) {
+      const sesRecs = records.filter((r) => r.session_id === customSession.id);
+      const map: Record<string, AttendanceStatus> = {};
+      for (const r of sesRecs) map[r.student_id] = r.status;
+      targetMap = map;
+    }
+
+    const recapText = buildAttendanceWhatsAppRecap({
+      className: cls.nama_kelas,
+      subjectName: cls.mata_pelajaran,
+      tanggal: customSession ? customSession.tanggal : tanggal,
+      jamMulai: customSession ? customSession.jam_mulai : jamMulai,
+      jamSelesai: customSession ? customSession.jam_selesai : jamSelesai,
+      topikJurnal: customSession ? customSession.topik_jurnal : topikJurnal,
+      students: targetStudents,
+      statusMap: targetMap,
+    });
+
+    try {
+      await navigator.clipboard.writeText(recapText);
+      toast.success(
+        "Rekap WA disalin ke clipboard",
+        `Tinggal tempel (paste) ke grup WhatsApp kelas ${cls.nama_kelas}.`
+      );
+    } catch {
+      window.open(
+        `https://wa.me/?text=${encodeURIComponent(recapText)}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
+    }
+  };
+
+  const handleSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     setErrorMessage(null);
     setSuccessMessage(null);
 
@@ -205,6 +296,7 @@ export function AttendanceWorkspace({
     });
     if (!validation.valid) {
       setErrorMessage(validation.error);
+      toast.error("Data sesi belum lengkap", validation.error || undefined);
       return;
     }
 
@@ -223,11 +315,14 @@ export function AttendanceWorkspace({
         jamMulai,
         jamSelesai,
         topikJurnal,
+        catatan: catatanJurnal,
         entries,
       });
 
       if (!res.ok || !res.session) {
-        setErrorMessage(res.error || "Gagal menyimpan presensi & jurnal.");
+        const errMsg = res.error || "Gagal menyimpan presensi & jurnal.";
+        setErrorMessage(errMsg);
+        toast.error("Gagal menyimpan presensi", errMsg);
         return;
       }
 
@@ -248,9 +343,12 @@ export function AttendanceWorkspace({
 
       const msg = editingSessionId
         ? "Perubahan sesi presensi & jurnal berhasil disimpan."
-        : `Presensi & jurnal ${classMap.get(selectedClassId)?.nama_kelas || ""} berhasil disimpan.`;
+        : `Presensi & jurnal ${activeClass?.nama_kelas || ""} berhasil disimpan.`;
       setSuccessMessage(msg);
-      toast.success(editingSessionId ? "Sesi presensi diperbarui" : "Presensi & jurnal tersimpan", msg);
+      toast.success(
+        editingSessionId ? "Sesi presensi diperbarui" : "Presensi & jurnal tersimpan",
+        msg
+      );
       resetForm();
       router.refresh();
     } finally {
@@ -279,9 +377,19 @@ export function AttendanceWorkspace({
 
   const filteredSessions = React.useMemo(() => {
     const activeFilter = lockedClassId || historyClassFilter;
-    if (activeFilter === "ALL") return sessions;
-    return sessions.filter((s) => s.class_id === activeFilter);
-  }, [sessions, historyClassFilter, lockedClassId]);
+    const q = historySearch.trim().toLowerCase();
+    return sessions.filter((s) => {
+      if (activeFilter !== "ALL" && s.class_id !== activeFilter) return false;
+      if (q) {
+        const cls = classMap.get(s.class_id);
+        const hay = `${s.tanggal} ${s.topik_jurnal || ""} ${s.catatan || ""} ${
+          cls?.nama_kelas || ""
+        } ${cls?.mata_pelajaran || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [sessions, historyClassFilter, lockedClassId, historySearch, classMap]);
 
   const totalPages = Math.max(1, Math.ceil(filteredSessions.length / SESSIONS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
@@ -316,7 +424,14 @@ export function AttendanceWorkspace({
   }
 
   return (
-    <div className={lockedClassId ? "space-y-6" : "max-w-7xl mx-auto py-4 space-y-6"}>
+    <div
+      className={
+        lockedClassId
+          ? "space-y-5 pb-6"
+          : "max-w-6xl mx-auto py-4 space-y-5 pb-28 md:pb-10"
+      }
+    >
+      {/* Header (Standalone /presensi-kelas) */}
       {!lockedClassId && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -330,17 +445,52 @@ export function AttendanceWorkspace({
                 </span>
               )}
             </div>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-              Catat kehadiran siswa dan materi ajar hari ini; metrik Rekap Presensi Dashboard langsung terbarui.
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+              Presensi 1-ketuk ramah ponsel—otomatis mengikuti jadwal kelas dan langsung terhubung ke Dashboard.
             </p>
           </div>
         </div>
       )}
 
+      {/* 3 Clean Responsive Tabs */}
+      <div
+        role="tablist"
+        aria-label="Navigasi Presensi dan Jurnal"
+        className="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 shadow-2xs w-full sm:w-fit"
+      >
+        {[
+          { id: "CATAT" as const, label: "Catat Presensi", icon: ClipboardCheck },
+          { id: "RIWAYAT" as const, label: `Riwayat (${sessions.length})`, icon: History },
+          ...(!lockedClassId
+            ? [{ id: "REKAP" as const, label: `Rekap Rombel (${classes.length})`, icon: BarChart3 }]
+            : []),
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                active
+                  ? "bg-blue-600 text-white shadow-xs"
+                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              }`}
+            >
+              <Icon className="size-3.5 shrink-0" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
       {errorMessage && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-800"
         >
           <AlertCircle className="size-4 shrink-0 text-rose-600" />
           <span>{errorMessage}</span>
@@ -350,71 +500,69 @@ export function AttendanceWorkspace({
       {successMessage && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+          className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm text-emerald-800"
         >
           <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
           <span>{successMessage}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Form Presensi & Jurnal */}
-        <form
-          onSubmit={handleSubmit}
-          className="lg:col-span-6 rounded-[24px] bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-4"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="size-8 rounded-xl bg-blue-600 text-white flex items-center justify-center">
-                <ClipboardCheck className="size-4" />
+      {/* TAB 1: CATAT PRESENSI (Full-page Mobile-First, Zero Double Scroll) */}
+      {activeTab === "CATAT" && (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Card 1: Identitas Sesi & Jurnal */}
+          <div className="rounded-[24px] bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="size-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                  <ClipboardCheck className="size-4" />
+                </div>
+                <h2 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                  {editingSessionId ? "Perbarui Sesi & Jurnal" : "Informasi Sesi & Materi"}
+                </h2>
               </div>
-              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                {editingSessionId ? "Perbarui Sesi Presensi & Jurnal" : "Catat Presensi & Jurnal"}
-              </h2>
+
+              {editingSessionId && (
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:underline cursor-pointer"
+                >
+                  <X className="size-3.5" />
+                  <span>Batal Edit</span>
+                </button>
+              )}
             </div>
 
-            {editingSessionId && (
-              <button
-                type="button"
-                onClick={resetForm}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
-              >
-                <X className="size-3.5" />
-                <span>Batal Edit</span>
-              </button>
-            )}
-          </div>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+              {!lockedClassId && (
+                <div className="md:col-span-5">
+                  <label
+                    htmlFor="attendance-class"
+                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                  >
+                    Kelas &amp; Mapel
+                  </label>
+                  <select
+                    id="attendance-class"
+                    value={selectedClassId}
+                    disabled={isSaving || Boolean(editingSessionId)}
+                    onChange={(e) => handleClassSelect(e.target.value)}
+                    className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100"
+                  >
+                    {classes.map((cls) => {
+                      const stCount = students.filter((s) => s.class_id === cls.id).length;
+                      return (
+                        <option key={cls.id} value={cls.id}>
+                          {cls.nama_kelas} — {cls.mata_pelajaran} ({stCount} Siswa)
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+              )}
 
-          <div className="space-y-3">
-            {!lockedClassId && (
-              <div>
-                <label
-                  htmlFor="attendance-class"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
-                >
-                  Pilih Kelas
-                </label>
-                <select
-                  id="attendance-class"
-                  value={selectedClassId}
-                  disabled={isSaving || Boolean(editingSessionId)}
-                  onChange={(e) => handleClassSelect(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100"
-                >
-                  {classes.map((cls) => {
-                    const stCount = students.filter((s) => s.class_id === cls.id).length;
-                    return (
-                      <option key={cls.id} value={cls.id}>
-                        {cls.nama_kelas} — {cls.mata_pelajaran} ({stCount} Siswa)
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-              <div className="sm:col-span-5">
+              <div className={lockedClassId ? "md:col-span-5" : "md:col-span-3"}>
                 <label
                   htmlFor="attendance-date"
                   className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
@@ -433,11 +581,11 @@ export function AttendanceWorkspace({
                 />
               </div>
 
-              <div className="sm:col-span-7">
+              <div className={lockedClassId ? "md:col-span-7" : "md:col-span-4"}>
                 <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Waktu Mengajar
                 </span>
-                <div className="min-h-10 rounded-xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/30 px-3 py-2 flex items-center justify-between gap-2">
+                <div className="min-h-10 rounded-xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/30 px-3 py-1.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-blue-800 dark:text-blue-200">
                       <Clock className="size-3.5 text-blue-600 shrink-0" />
@@ -447,7 +595,7 @@ export function AttendanceWorkspace({
                     </div>
                     <p className="text-[10.5px] text-slate-600 dark:text-slate-400 truncate">
                       {suggestedTiming.source === "SCHEDULE_MATCHED_DAY"
-                        ? `Mengikuti jadwal ${suggestedTiming.hariLabel}${
+                        ? `Jadwal ${suggestedTiming.hariLabel}${
                             suggestedTiming.jamKeMulai && suggestedTiming.jamKeSelesai
                               ? ` (${formatJamKeLabel(
                                   suggestedTiming.jamKeMulai,
@@ -456,8 +604,8 @@ export function AttendanceWorkspace({
                               : ""
                           }`
                         : suggestedTiming.source === "SCHEDULE_OTHER_DAY"
-                          ? `Sesuai jadwal ${suggestedTiming.hariLabel}`
-                          : "Estimasi otomatis durasi kelas"}
+                          ? `Jadwal ${suggestedTiming.hariLabel}`
+                          : "Estimasi otomatis"}
                     </p>
                   </div>
                   <button
@@ -465,7 +613,7 @@ export function AttendanceWorkspace({
                     onClick={() => setIsCustomTimeOpen((v) => !v)}
                     className="shrink-0 text-[11px] font-bold text-blue-700 dark:text-blue-300 hover:underline cursor-pointer"
                   >
-                    {isCustomTimeOpen ? "Tutup" : "Ubah waktu"}
+                    {isCustomTimeOpen ? "Tutup" : "Ubah"}
                   </button>
                 </div>
               </div>
@@ -480,7 +628,6 @@ export function AttendanceWorkspace({
                   disabled={isSaving}
                   onChange={setJamMulai}
                 />
-
                 <TimePicker24H
                   id="att-end"
                   label="Jam Selesai (24 Jam)"
@@ -491,14 +638,33 @@ export function AttendanceWorkspace({
               </div>
             )}
 
-            <div>
-              <label
-                htmlFor="attendance-journal"
-                className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 mb-1"
-              >
-                <BookOpen className="size-3.5 text-blue-600" />
-                <span>Materi / Jurnal Mengajar Hari Ini</span>
-              </label>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="attendance-journal"
+                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5"
+                >
+                  <BookOpen className="size-3.5 text-blue-600" />
+                  <span>Materi / Topik Jurnal Hari Ini</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setIsNotesExpanded((v) => !v)}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-blue-600 cursor-pointer"
+                >
+                  {isNotesExpanded ? (
+                    <>
+                      <ChevronUp className="size-3.5" />
+                      <span>Sembunyikan refleksi</span>
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown className="size-3.5" />
+                      <span>+ Catatan refleksi</span>
+                    </>
+                  )}
+                </button>
+              </div>
               <Input
                 id="attendance-journal"
                 value={topikJurnal}
@@ -507,130 +673,288 @@ export function AttendanceWorkspace({
                 placeholder="cth: Bab 2 — Persamaan Linear & Latihan Soal"
                 inputSize="default"
               />
-            </div>
 
-            {/* Daftar Siswa 1-Klik */}
-            <div className="pt-2 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                  <Users className="size-3.5 text-blue-600" />
-                  <span>Kehadiran Siswa ({studentsInClass.length})</span>
-                </span>
-                {studentsInClass.length > 0 && (
-                  <button
-                    type="button"
-                    disabled={isSaving}
-                    onClick={handleMarkAllPresent}
-                    className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold hover:bg-emerald-100 cursor-pointer"
-                  >
-                    Tandai Semua Hadir
-                  </button>
-                )}
-              </div>
-
-              {studentsInClass.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-4 text-center space-y-1.5">
-                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Belum ada siswa di kelas ini.
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    Anda tetap bisa menyimpan Jurnal Mengajar hari ini, atau{" "}
-                    <Link
-                      href={`/kelas-saya/${selectedClassId}`}
-                      className="text-blue-600 font-bold hover:underline"
-                    >
-                      tambahkan siswa di Detail Kelas
-                    </Link>
-                    .
-                  </p>
-                </div>
-              ) : (
-                <div className="max-h-[340px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                  {studentsInClass.map((student, idx) => {
-                    const currentStatus = getStudentStatus(student.id);
-                    return (
-                      <div
-                        key={student.id}
-                        className="p-3 bg-white dark:bg-slate-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="font-mono size-6 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold flex items-center justify-center shrink-0">
-                            {idx + 1}
-                          </span>
-                          <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">
-                            {student.nama_lengkap}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-1 shrink-0 flex-wrap">
-                          {ATTENDANCE_STATUS_OPTIONS.map((opt) => {
-                            const active = currentStatus === opt.value;
-                            return (
-                              <button
-                                key={opt.value}
-                                type="button"
-                                disabled={isSaving}
-                                aria-pressed={active}
-                                onClick={() =>
-                                  setStatusMap((prev) => ({
-                                    ...prev,
-                                    [student.id]: opt.value,
-                                  }))
-                                }
-                                className={`px-2 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
-                                  active
-                                    ? opt.activeClass
-                                    : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300"
-                                }`}
-                              >
-                                {opt.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+              {isNotesExpanded && (
+                <textarea
+                  rows={2}
+                  value={catatanJurnal}
+                  disabled={isSaving}
+                  onChange={(e) => setCatatanJurnal(e.target.value)}
+                  placeholder="Catatan tambahan atau refleksi pembelajaran (opsional)..."
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                />
               )}
             </div>
           </div>
 
-          <Button type="submit" variant="cobalt" isLoading={isSaving} className="w-full">
-            {editingSessionId ? "Simpan Perubahan Sesi" : "Simpan Presensi & Jurnal"}
-          </Button>
-        </form>
+          {/* Card 2: Daftar Presensi Siswa Mobile-First 1-Tap */}
+          <div className="rounded-[24px] bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-3.5">
+            {/* Bar Kontrol Atas: Tally Live + Semua Hadir + Kirim Rekap WA */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <Users className="size-4 text-blue-600" />
+                    <span>Kehadiran Siswa ({studentsInClass.length})</span>
+                  </span>
+                  <span className="text-[11px] text-slate-500">
+                    Default Hadir • cukup ketuk siswa yang berhalangan
+                  </span>
+                </div>
 
-        {/* Riwayat Sesi KBM */}
-        <div className="lg:col-span-6 rounded-[24px] bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                {/* Live Tally Chips */}
+                {studentsInClass.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] font-bold">
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      H:{liveTally.hadir}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
+                      T:{liveTally.terlambat}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200">
+                      S:{liveTally.sakit}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      I:{liveTally.izin}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">
+                      A:{liveTally.alpa}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {studentsInClass.length > 0 && (
+                <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={handleMarkAllPresent}
+                    className="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold hover:bg-emerald-100 cursor-pointer"
+                  >
+                    Semua Hadir
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={() => handleCopyOrShareWhatsApp()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold shadow-2xs cursor-pointer"
+                  >
+                    <MessageSquareShare className="size-3.5" />
+                    <span>Rekap WA</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {studentsInClass.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-6 text-center space-y-2">
+                <p className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
+                  Belum ada siswa terdaftar di kelas {activeClass?.nama_kelas || "ini"}.
+                </p>
+                <p className="text-xs text-slate-500">
+                  Anda tetap bisa menyimpan Jurnal Mengajar hari ini, atau{" "}
+                  <Link
+                    href={`/kelas-saya/${selectedClassId}?tab=SISWA`}
+                    className="text-blue-600 font-bold hover:underline"
+                  >
+                    tambahkan siswa di Kelas Saya →
+                  </Link>
+                </p>
+              </div>
+            ) : (
+              <>
+                {/* Search Bar + Legend */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="relative flex-1 max-w-md">
+                    <Search className="size-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Input
+                      value={studentQuery}
+                      onChange={(e) => setStudentQuery(e.target.value)}
+                      placeholder="Cari nama siswa atau NISN..."
+                      inputSize="sm"
+                      className="pl-8"
+                    />
+                  </div>
+                  <p className="text-[10.5px] font-mono text-slate-500">
+                    H: Hadir • T: Terlambat • S: Sakit • I: Izin • A: Alpa
+                  </p>
+                </div>
+
+                {/* Natural-flow Student Rows (Zero nested double-scroll, 1 compact row per student on phones) */}
+                <div className="divide-y divide-slate-100 dark:divide-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+                  {filteredStudents.length === 0 ? (
+                    <div className="p-6 text-center text-xs text-slate-500">
+                      Tidak ada siswa dengan nama &ldquo;{studentQuery}&rdquo;.
+                    </div>
+                  ) : (
+                    filteredStudents.map((student) => {
+                      const originalIdx = studentsInClass.findIndex((s) => s.id === student.id);
+                      const currentStatus = getStudentStatus(student.id);
+                      const rowBorderAccent =
+                        currentStatus === "ALPA"
+                          ? "border-l-4 border-l-rose-500"
+                          : currentStatus === "SAKIT"
+                            ? "border-l-4 border-l-sky-500"
+                            : currentStatus === "IZIN"
+                              ? "border-l-4 border-l-indigo-500"
+                              : currentStatus === "TERLAMBAT"
+                                ? "border-l-4 border-l-amber-500"
+                                : "border-l-4 border-l-transparent";
+
+                      return (
+                        <div
+                          key={student.id}
+                          className={`p-2.5 sm:px-4 sm:py-3 bg-white dark:bg-slate-900/60 flex items-center justify-between gap-2 ${rowBorderAccent}`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                            <span className="font-mono size-6 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10.5px] font-bold flex items-center justify-center shrink-0">
+                              {originalIdx + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">
+                                {student.nama_lengkap}
+                              </p>
+                              {student.nisn && (
+                                <p className="text-[10px] font-mono text-slate-400 truncate">
+                                  NISN {student.nisn}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* 1-Tap 5-button grid — stays strictly on 1 single row even on 360px phones */}
+                          <div
+                            role="group"
+                            aria-label={`Status kehadiran ${student.nama_lengkap}`}
+                            className="inline-grid grid-cols-5 gap-1 shrink-0"
+                          >
+                            {ATTENDANCE_STATUS_OPTIONS.map((opt) => {
+                              const active = currentStatus === opt.value;
+                              return (
+                                <button
+                                  key={opt.value}
+                                  type="button"
+                                  disabled={isSaving}
+                                  aria-pressed={active}
+                                  aria-label={`${student.nama_lengkap}: ${opt.label}`}
+                                  title={opt.label}
+                                  onClick={() =>
+                                    setStatusMap((prev) => ({
+                                      ...prev,
+                                      [student.id]: opt.value,
+                                    }))
+                                  }
+                                  className={`h-8 sm:h-9 min-w-[30px] sm:min-w-[42px] px-1.5 sm:px-2.5 rounded-lg text-[11px] font-mono font-bold border transition-all cursor-pointer ${
+                                    active
+                                      ? opt.activeClass
+                                      : "bg-slate-50/70 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300"
+                                  }`}
+                                >
+                                  <span className="sm:hidden">{opt.shortLabel}</span>
+                                  <span className="hidden sm:inline">{opt.shortLabel}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </>
+            )}
+
+            {/* Desktop Save CTA */}
+            <div className="hidden md:flex items-center justify-between gap-3 pt-2">
+              <p className="text-xs font-mono text-slate-500">
+                {studentsInClass.length > 0
+                  ? `${liveTally.hadir} Hadir • ${liveTally.terlambat} Terlambat • ${
+                      liveTally.sakit + liveTally.izin + liveTally.alpa
+                    } Tidak Hadir`
+                  : "Simpan jurnal materi tanpa data siswa"}
+              </p>
+              <Button type="submit" variant="cobalt" isLoading={isSaving} className="min-w-[240px]">
+                {editingSessionId ? "Simpan Perubahan Sesi" : "Simpan Presensi & Jurnal"}
+              </Button>
+            </div>
+          </div>
+
+          {/* Mobile Sticky Bottom Save Bar (always reachable with 1 thumb above bottom nav) */}
+          <div className="md:hidden fixed bottom-[68px] left-3 right-3 z-30 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200 dark:border-slate-700 shadow-[0_10px_30px_rgba(15,23,42,0.16)] p-2.5 flex items-center justify-between gap-2.5">
+            <div className="min-w-0 pl-1">
+              <p className="font-mono text-[11px] font-bold text-slate-900 dark:text-white truncate">
+                {studentsInClass.length > 0
+                  ? `H:${liveTally.hadir} • T:${liveTally.terlambat} • Absen:${
+                      liveTally.sakit + liveTally.izin + liveTally.alpa
+                    }`
+                  : activeClass?.nama_kelas || "Jurnal KBM"}
+              </p>
+              <p className="text-[10px] text-slate-500 truncate">
+                {tanggal} • {jamMulai}–{jamSelesai}
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="cobalt"
+              size="sm"
+              isLoading={isSaving}
+              onClick={() => handleSubmit()}
+              className="shrink-0"
+            >
+              {editingSessionId ? "Perbarui" : "Simpan Presensi"}
+            </Button>
+          </div>
+        </form>
+      )}
+
+      {/* TAB 2: RIWAYAT SESI KBM (Mobile-friendly Card List) */}
+      {activeTab === "RIWAYAT" && (
+        <div className="rounded-[24px] bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
                 Riwayat Sesi &amp; Jurnal ({filteredSessions.length})
               </h2>
               <p className="text-xs text-slate-500">
-                Rekap sesi tatap muka dan catatan materi ajar.
+                Ketuk Edit untuk mengubah presensi, atau Rekap WA untuk salin ringkasan.
               </p>
             </div>
 
-            {!lockedClassId && (
-              <select
-                aria-label="Filter riwayat berdasarkan kelas"
-                value={historyClassFilter}
-                onChange={(e) => {
-                  setHistoryClassFilter(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
-              >
-                <option value="ALL">Semua Kelas ({sessions.length})</option>
-                {classes.map((cls) => (
-                  <option key={cls.id} value={cls.id}>
-                    {cls.nama_kelas}
-                  </option>
-                ))}
-              </select>
-            )}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <div className="relative">
+                <Search className="size-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Input
+                  value={historySearch}
+                  onChange={(e) => {
+                    setHistorySearch(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  placeholder="Cari materi / tanggal..."
+                  inputSize="sm"
+                  className="pl-8 sm:w-48"
+                />
+              </div>
+
+              {!lockedClassId && (
+                <select
+                  aria-label="Filter riwayat berdasarkan kelas"
+                  value={historyClassFilter}
+                  onChange={(e) => {
+                    setHistoryClassFilter(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className="h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
+                >
+                  <option value="ALL">Semua Kelas ({sessions.length})</option>
+                  {classes.map((cls) => (
+                    <option key={cls.id} value={cls.id}>
+                      {cls.nama_kelas}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
           </div>
 
           {paginatedSessions.length === 0 ? (
@@ -639,9 +963,13 @@ export function AttendanceWorkspace({
               <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
                 Belum Ada Riwayat Presensi &amp; Jurnal
               </p>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                Isi materi mengajar dan tandai kehadiran siswa di panel sebelah kiri lalu klik simpan.
-              </p>
+              <button
+                type="button"
+                onClick={() => setActiveTab("CATAT")}
+                className="text-xs font-bold text-blue-600 hover:underline cursor-pointer"
+              >
+                + Catat Presensi Pertama →
+              </button>
             </div>
           ) : (
             <div className="space-y-3">
@@ -658,7 +986,7 @@ export function AttendanceWorkspace({
                 return (
                   <div
                     key={ses.id}
-                    className={`p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 ${
+                    className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                       editingSessionId === ses.id
                         ? "bg-blue-50/80 dark:bg-blue-950/40 border-blue-500"
                         : "bg-white dark:bg-slate-900/60 border-slate-200/80 dark:border-slate-800"
@@ -688,7 +1016,7 @@ export function AttendanceWorkspace({
                       </p>
 
                       {sesRecs.length > 0 && (
-                        <div className="flex items-center gap-2 pt-1 font-mono text-[11px]">
+                        <div className="flex items-center gap-2 pt-0.5 font-mono text-[11px]">
                           <span className="text-emerald-700 dark:text-emerald-400 font-bold">
                             Hadir: {hadirCount}/{sesRecs.length}
                           </span>
@@ -701,13 +1029,22 @@ export function AttendanceWorkspace({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                      <button
+                        type="button"
+                        onClick={() => handleCopyOrShareWhatsApp(ses)}
+                        title="Salin Rekap WA"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-100 cursor-pointer"
+                      >
+                        <MessageSquareShare className="size-3.5" />
+                        <span>WA</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => handleStartEditSession(ses)}
                         aria-label={`Edit sesi ${ses.tanggal}`}
                         title="Edit Sesi"
-                        className="p-2 rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
+                        className="p-2 rounded-xl text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
                       >
                         <Pencil className="size-4" />
                       </button>
@@ -716,7 +1053,7 @@ export function AttendanceWorkspace({
                         onClick={() => handleDeleteSession(ses.id)}
                         aria-label={`Hapus sesi ${ses.tanggal}`}
                         title="Hapus Sesi"
-                        className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                        className="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
                       >
                         <Trash2 className="size-4" />
                       </button>
@@ -755,7 +1092,87 @@ export function AttendanceWorkspace({
             </div>
           )}
         </div>
-      </div>
+      )}
+
+      {/* TAB 3: REKAP PER ROMBEL */}
+      {activeTab === "REKAP" && !lockedClassId && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {perClassRecap.map((item) => (
+            <div
+              key={item.classId}
+              className="rounded-[24px] bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-display text-lg font-extrabold text-slate-900 dark:text-white truncate">
+                      {item.namaKelas}
+                    </h3>
+                    <p className="text-xs text-slate-500 truncate">{item.mataPelajaran}</p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0">
+                    {item.sessionsCount} Sesi
+                  </span>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-baseline justify-between">
+                    <span className="font-mono text-2xl font-black text-slate-900 dark:text-white">
+                      {item.attendanceRate !== null ? `${item.attendanceRate}%` : "-"}
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      {item.attendanceRate !== null ? "Rata Kehadiran" : "Belum ada catatan"}
+                    </span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-blue-600 to-sky-400 transition-all"
+                      style={{ width: `${item.attendanceRate ?? 0}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 font-mono text-[10.5px] font-bold">
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">
+                    H:{item.hadir}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800">
+                    T:{item.terlambat}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700">
+                    S:{item.sakit}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">
+                    I:{item.izin}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">
+                    A:{item.alpa}
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                <Link
+                  href={`/kelas-saya/${item.classId}`}
+                  className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-blue-600"
+                >
+                  Detail Kelas
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleClassSelect(item.classId);
+                    setActiveTab("CATAT");
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
+                >
+                  Catat Baru →
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

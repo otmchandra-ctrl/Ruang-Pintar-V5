@@ -1,9 +1,12 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildAttendancePerClassRecap,
+  buildAttendanceWhatsAppRecap,
   buildClassAttendanceBreakdown,
   computeAttendanceDashboardSummary,
   computeAttendanceRate,
+  computeAttendanceTally,
   getStudentsNeedingAttention,
   resolveSuggestedSessionTiming,
   validateAttendanceSessionInput,
@@ -171,5 +174,69 @@ describe("getStudentsNeedingAttention", () => {
     assert.equal(flagged.length, 1);
     assert.equal(flagged[0].studentId, "s1");
     assert.equal(flagged[0].absenceTotal, 3);
+  });
+});
+
+describe("mobile attendance tally, WhatsApp recap, and per-class recap", () => {
+  const students = [
+    { id: "s1", nama_lengkap: "Ahmad Fauzi" },
+    { id: "s2", nama_lengkap: "Bela Kartika" },
+    { id: "s3", nama_lengkap: "Cahyo Nugroho" },
+  ];
+
+  it("menghitung tally langsung H/T/S/I/A dengan default HADIR", () => {
+    const tally = computeAttendanceTally(students, { s2: "SAKIT", s3: "ALPA" });
+    assert.deepEqual(tally, {
+      hadir: 1,
+      terlambat: 0,
+      sakit: 1,
+      izin: 0,
+      alpa: 1,
+      total: 3,
+    });
+  });
+
+  it("menyusun teks Rekap WA yang rapi mencakup ringkasan status dan nama siswa tidak hadir", () => {
+    const text = buildAttendanceWhatsAppRecap({
+      className: "X TO 1",
+      subjectName: "KKA",
+      tanggal: "2026-12-07",
+      jamMulai: "08:00",
+      jamSelesai: "09:30",
+      topikJurnal: "Pengenalan Logika AI",
+      students,
+      statusMap: { s2: "SAKIT", s3: "ALPA" },
+    });
+
+    assert.ok(text.includes("X TO 1"));
+    assert.ok(text.includes("08:00–09:30 WIB"));
+    assert.ok(text.includes("Pengenalan Logika AI"));
+    assert.ok(text.includes("Bela Kartika"));
+    assert.ok(text.includes("Cahyo Nugroho"));
+  });
+
+  it("menyusun Rekap per Rombel secara jujur (-/null saat belum ada catatan presensi)", () => {
+    const recap = buildAttendancePerClassRecap(
+      [
+        { id: "c1", nama_kelas: "X TO 1", mata_pelajaran: "KKA" },
+        { id: "c2", nama_kelas: "X DKV 1", mata_pelajaran: "KKA" },
+      ],
+      [
+        {
+          id: "ses-1",
+          class_id: "c1",
+        },
+      ],
+      [
+        { class_id: "c1", status: "HADIR" },
+        { class_id: "c1", status: "ALPA" },
+      ]
+    );
+
+    assert.equal(recap.length, 2);
+    assert.equal(recap[0].sessionsCount, 1);
+    assert.equal(recap[0].attendanceRate, 50);
+    assert.equal(recap[1].sessionsCount, 0);
+    assert.equal(recap[1].attendanceRate, null);
   });
 });
