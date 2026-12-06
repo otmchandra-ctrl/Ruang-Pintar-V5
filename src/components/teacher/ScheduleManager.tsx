@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { TimePicker24H } from "@/components/ui/time-picker-24h";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { revalidateWorkspaceRoutes } from "@/app/actions/workspace";
 import type { ClassSummaryRow } from "@/lib/teacher/classes";
@@ -470,48 +471,28 @@ export function ScheduleManager({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label
-                  htmlFor="jam-mulai"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
-                >
-                  Jam Mulai (WIB)
-                </label>
-                <Input
-                  id="jam-mulai"
-                  type="time"
-                  value={jamMulai}
-                  disabled={isSaving}
-                  onChange={(e) => handleJamMulaiChange(e.target.value)}
-                  required
-                  inputSize="default"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="jam-selesai"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
-                >
-                  Jam Selesai (WIB)
-                </label>
-                <Input
-                  id="jam-selesai"
-                  type="time"
-                  value={jamSelesai}
-                  disabled={isSaving}
-                  onChange={(e) => setJamSelesai(e.target.value)}
-                  required
-                  inputSize="default"
-                />
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <TimePicker24H
+                id="jam-mulai"
+                label="Jam Mulai (24 Jam)"
+                value={jamMulai}
+                disabled={isSaving}
+                onChange={handleJamMulaiChange}
+              />
+              <TimePicker24H
+                id="jam-selesai"
+                label="Jam Selesai (24 Jam)"
+                value={jamSelesai}
+                disabled={isSaving}
+                onChange={setJamSelesai}
+              />
             </div>
 
             <div className="rounded-xl bg-blue-50/75 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40 px-3 py-2 flex items-center justify-between text-xs">
               <span className="text-slate-600 dark:text-slate-300">
                 Durasi sesi ({activeClass?.menit_per_jp ?? 45} mnt/JP):
               </span>
-              <span className="font-bold text-blue-700 dark:text-blue-400">
+              <span className="font-mono font-bold text-blue-700 dark:text-blue-400 tabular-nums">
                 {previewJp} JP • {previewDuration > 0 ? `${previewDuration} menit` : "-"}
               </span>
             </div>
