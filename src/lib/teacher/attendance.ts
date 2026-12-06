@@ -1,3 +1,12 @@
+import {
+  HARI_LABELS,
+  calculateEndTime,
+  getHariFromDateString,
+  type HariBelajar,
+  type ScheduleClassRef,
+  type TeachingScheduleRow,
+} from "./schedules.ts";
+
 export type AttendanceStatus = "HADIR" | "TERLAMBAT" | "SAKIT" | "IZIN" | "ALPA";
 export type SessionStatus = "TERJADWAL" | "BERLANGSUNG" | "SELESAI";
 
@@ -230,5 +239,74 @@ export function buildClassAttendanceBreakdown(
   return {
     overallRate: computeAttendanceRate(records),
     perStudent,
+  };
+}
+
+export interface SuggestedSessionTiming {
+  source: "SCHEDULE_MATCHED_DAY" | "SCHEDULE_OTHER_DAY" | "DEFAULT_ESTIMATE";
+  scheduleId: string | null;
+  hari: HariBelajar;
+  hariLabel: string;
+  jamKeMulai: number | null;
+  jamKeSelesai: number | null;
+  jamMulai: string;
+  jamSelesai: string;
+}
+
+/**
+ * Automatically picks session start/end times from the teacher's saved schedule for a class & date.
+ */
+export function resolveSuggestedSessionTiming(
+  classId: string,
+  dateStr: string,
+  schedules: TeachingScheduleRow[],
+  classes: ScheduleClassRef[]
+): SuggestedSessionTiming {
+  const targetHari = getHariFromDateString(dateStr);
+  const classSchedules = schedules
+    .filter((s) => s.class_id === classId)
+    .sort((a, b) => a.jam_mulai.localeCompare(b.jam_mulai));
+
+  const matchedDay = classSchedules.find((s) => s.hari === targetHari);
+  if (matchedDay) {
+    return {
+      source: "SCHEDULE_MATCHED_DAY",
+      scheduleId: matchedDay.id,
+      hari: matchedDay.hari,
+      hariLabel: HARI_LABELS[matchedDay.hari],
+      jamKeMulai: matchedDay.jam_ke_mulai,
+      jamKeSelesai: matchedDay.jam_ke_selesai,
+      jamMulai: matchedDay.jam_mulai,
+      jamSelesai: matchedDay.jam_selesai,
+    };
+  }
+
+  const otherDay = classSchedules[0];
+  if (otherDay) {
+    return {
+      source: "SCHEDULE_OTHER_DAY",
+      scheduleId: otherDay.id,
+      hari: otherDay.hari,
+      hariLabel: HARI_LABELS[otherDay.hari],
+      jamKeMulai: otherDay.jam_ke_mulai,
+      jamKeSelesai: otherDay.jam_ke_selesai,
+      jamMulai: otherDay.jam_mulai,
+      jamSelesai: otherDay.jam_selesai,
+    };
+  }
+
+  const cls = classes.find((c) => c.id === classId);
+  const defaultJp = Math.max(1, Math.min(12, cls?.jp_per_minggu ?? 2));
+  const defaultMenit = cls?.menit_per_jp ?? 45;
+
+  return {
+    source: "DEFAULT_ESTIMATE",
+    scheduleId: null,
+    hari: targetHari,
+    hariLabel: HARI_LABELS[targetHari],
+    jamKeMulai: null,
+    jamKeSelesai: null,
+    jamMulai: "07:30",
+    jamSelesai: calculateEndTime("07:30", defaultJp, defaultMenit),
   };
 }

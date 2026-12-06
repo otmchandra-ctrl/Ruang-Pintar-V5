@@ -1,3 +1,8 @@
+import {
+  validateScheduleDraftRows,
+  type ScheduleDraftSession,
+} from "./schedules.ts";
+
 export type WizardSchoolJenjang = "SD" | "SMP" | "SMA" | "SMK" | "UMUM";
 
 export type AvatarPresetId =
@@ -138,10 +143,11 @@ export interface OnboardingWizardPayload {
   tingkat: string;
   jpPerMinggu?: number;
   menitPerJp?: number;
+  schedules?: ScheduleDraftSession[];
 }
 
 /**
- * Validates all 3 onboarding wizard steps before persisting to Supabase.
+ * Validates all onboarding wizard steps (including optional Step 4 schedules) before saving.
  */
 export function validateOnboardingWizardPayload(input: OnboardingWizardPayload): {
   valid: boolean;
@@ -171,6 +177,13 @@ export function validateOnboardingWizardPayload(input: OnboardingWizardPayload):
     (!Number.isInteger(input.menitPerJp) || input.menitPerJp < 15 || input.menitPerJp > 120)
   ) {
     return { valid: false, error: "Durasi per JP harus antara 15 sampai 120 menit." };
+  }
+
+  if (input.schedules && input.schedules.length > 0) {
+    const scheduleCheck = validateScheduleDraftRows(input.schedules);
+    if (!scheduleCheck.valid) {
+      return scheduleCheck;
+    }
   }
 
   return { valid: true, error: null };

@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Calendar,
   Check,
   GraduationCap,
   School,
@@ -30,7 +31,13 @@ import {
   skipTeacherOnboardingAction,
 } from "@/app/actions/workspace";
 import { getDefaultMinutesPerJp } from "@/lib/teacher/classes";
-import { JpDurationInputs } from "@/components/teacher/JpDurationInputs";
+import {
+  calculateEndTime,
+  computeTotalJpFromSessions,
+  validateScheduleDraftRows,
+  type ScheduleDraftSession,
+} from "@/lib/teacher/schedules";
+import { ScheduleSessionBuilder } from "@/components/teacher/ScheduleSessionBuilder";
 
 interface TeacherOnboardingModalProps {
   user: ShellUser;
@@ -38,15 +45,19 @@ interface TeacherOnboardingModalProps {
   onClose: () => void;
 }
 
+const MENIT_PRESETS = [35, 40, 45] as const;
+
 export function TeacherOnboardingModal({
   user,
   isOpen,
   onClose,
 }: TeacherOnboardingModalProps) {
   const router = useRouter();
-  const [step, setStep] = React.useState<1 | 2 | 3>(1);
+  const [step, setStep] = React.useState<1 | 2 | 3 | 4>(1);
 
   const initialJenjang: WizardSchoolJenjang = user.school_jenjang ?? "SMA";
+  const initialMenit = getDefaultMinutesPerJp(initialJenjang);
+
   const [avatarId, setAvatarId] = React.useState<string>(
     getAvatarPreset(user.avatar_id).id
   );
@@ -59,10 +70,18 @@ export function TeacherOnboardingModal({
   const [tingkat, setTingkat] = React.useState<string>(
     getGradeLevelsByJenjang(initialJenjang)[0] ?? ""
   );
-  const [jpPerMinggu, setJpPerMinggu] = React.useState<number>(2);
-  const [menitPerJp, setMenitPerJp] = React.useState<number>(
-    getDefaultMinutesPerJp(initialJenjang)
-  );
+  const [menitPerJp, setMenitPerJp] = React.useState<number>(initialMenit);
+
+  const [scheduleDrafts, setScheduleDrafts] = React.useState<ScheduleDraftSession[]>([
+    {
+      hari: "SENIN",
+      jamKeMulai: 1,
+      jamKeSelesai: 2,
+      jamMulai: "08:00",
+      jamSelesai: calculateEndTime("08:00", 2, initialMenit),
+    },
+  ]);
+
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
 
@@ -78,6 +97,22 @@ export function TeacherOnboardingModal({
   if (!isOpen) return null;
 
   const isJoinedSchool = user.teacher_mode === "JOIN" && Boolean(user.school_raw_name);
+  const activeAvatar = getAvatarPreset(avatarId);
+
+  const handleMenitChange = (nextMenit: number) => {
+    const safeMenit = Math.max(15, Math.min(120, nextMenit || 45));
+    setMenitPerJp(safeMenit);
+    setScheduleDrafts((prev) =>
+      prev.map((row) => ({
+        ...row,
+        jamSelesai: calculateEndTime(
+          row.jamMulai,
+          Math.max(1, row.jamKeSelesai - row.jamKeMulai + 1),
+          safeMenit
+        ),
+      }))
+    );
+  };
 
   const handleNextStep1 = () => {
     setErrorMessage(null);
@@ -97,13 +132,31 @@ export function TeacherOnboardingModal({
     setStep(3);
   };
 
+  const handleNextStep3 = () => {
+    setErrorMessage(null);
+    if (namaKelas.trim().length < 2) {
+      setErrorMessage("Nama kelas minimal 2 karakter (contoh: X IPA 1 atau 7A).");
+      return;
+    }
+    setStep(4);
+  };
+
   const handleComplete = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
     if (namaKelas.trim().length < 2) {
-      setErrorMessage("Nama kelas minimal 2 karakter (contoh: X IPA 1 atau 7A).");
+      setErrorMessage("Nama kelas minimal 2 karakter.");
+      setStep(3);
       return;
+    }
+
+    if (scheduleDrafts.length > 0) {
+      const check = validateScheduleDraftRows(scheduleDrafts);
+      if (!check.valid) {
+        setErrorMessage(check.error);
+        return;
+      }
     }
 
     setIsSaving(true);
@@ -115,8 +168,9 @@ export function TeacherOnboardingModal({
         mataPelajaran,
         namaKelas,
         tingkat: activeTingkat,
-        jpPerMinggu,
+        jpPerMinggu: computeTotalJpFromSessions(scheduleDrafts, 2),
         menitPerJp,
+        schedules: scheduleDrafts,
       });
 
       if (!result.ok) {
@@ -147,7 +201,7 @@ export function TeacherOnboardingModal({
       ? "cth: Kelas 4A"
       : jenjang === "SMP"
         ? "cth: Kelas 7B"
-        : "cth: X IPA 1";
+        : "cth: XI IPA 1";
 
   return (
     <div
@@ -157,12 +211,12 @@ export function TeacherOnboardingModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto"
     >
       <div className="relative w-full max-w-xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden my-auto">
-        {/* Header & Consistent 3-Step Indicator */}
+        {/* Header */}
         <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 text-[11px] font-bold text-[#2563EB] dark:text-blue-400">
               <Sparkles className="size-3.5" />
-              <span>Langkah {step} dari 3</span>
+              <span>Langkah {step} dari 4</span>
             </div>
             <h2
               id="teacher-onboarding-title"
@@ -171,7 +225,7 @@ export function TeacherOnboardingModal({
               Persiapan Ruang Mengajar
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Siapkan profil ajar dan kelas pertama Anda agar dashboard langsung siap dipakai.
+              Siapkan sekolah, kelas, dan jadwal pertama Anda agar dashboard siap dipakai langsung.
             </p>
           </div>
 
@@ -186,19 +240,20 @@ export function TeacherOnboardingModal({
           </button>
         </div>
 
-        {/* 3-Step Visual Progress Bar */}
-        <div className="px-5 sm:px-6 pt-3 grid grid-cols-3 gap-2">
+        {/* 4-Step Visual Progress Bar */}
+        <div className="px-5 sm:px-6 pt-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
           {[
-            { num: 1, label: "1. Profil & Avatar" },
-            { num: 2, label: "2. Mata Pelajaran" },
-            { num: 3, label: "3. Kelas Pertama" },
+            { num: 1, label: "1. Sekolah" },
+            { num: 2, label: "2. Mapel" },
+            { num: 3, label: "3. Kelas" },
+            { num: 4, label: "4. Jadwal" },
           ].map((item) => {
             const isActive = step === item.num;
             const isDone = step > item.num;
             return (
               <div
                 key={item.num}
-                className={`rounded-xl px-2.5 py-1.5 text-[11px] font-semibold border transition-colors text-center ${
+                className={`rounded-xl px-2 py-1.5 text-[11px] font-semibold border transition-colors text-center truncate ${
                   isActive
                     ? "bg-blue-600 text-white border-blue-600 shadow-xs"
                     : isDone
@@ -224,70 +279,29 @@ export function TeacherOnboardingModal({
             </div>
           )}
 
+          {/* STEP 1: Sekolah & Tempat Mengajar utama, Avatar ringkas di bawah */}
           {step === 1 && (
             <div className="space-y-4">
-              <div>
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-200 block mb-2">
-                  Pilih Avatar Astronot Anda
-                </span>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {AVATAR_PRESETS.map((preset) => {
-                    const selected = preset.id === avatarId;
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        onClick={() => setAvatarId(preset.id)}
-                        className={`relative flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition-all cursor-pointer ${
-                          selected
-                            ? `ring-2 ${preset.ringClass}`
-                            : "border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                        }`}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${preset.bgGradient} text-base shadow-xs`}
-                        >
-                          {preset.symbol}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-xs font-bold text-slate-900 dark:text-white leading-tight">
-                            {preset.name}
-                          </span>
-                          <span className="block text-[10.5px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-                            {preset.subtitle}
-                          </span>
-                        </span>
-                        {selected && (
-                          <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-blue-600 text-white">
-                            <Check className="size-2.5" />
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="sm:col-span-2 space-y-1">
+              <div className="rounded-2xl border border-blue-100 dark:border-blue-900/50 bg-blue-50/40 dark:bg-blue-950/20 p-4 space-y-3">
+                <div className="space-y-1">
                   <label
                     htmlFor="onboarding-school"
-                    className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5"
+                    className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5"
                   >
-                    <School className="size-3.5 text-blue-600" />
-                    <span>Nama Tempat Mengajar</span>
+                    <School className="size-4 text-blue-600" />
+                    <span>Nama Tempat Mengajar / Sekolah</span>
                   </label>
                   <Input
                     id="onboarding-school"
                     value={teachingPlaceName}
                     onChange={(e) => setTeachingPlaceName(e.target.value)}
                     disabled={isSaving || isJoinedSchool}
-                    placeholder="cth: SMA Negeri 1 Harapan"
-                    inputSize="sm"
+                    placeholder="cth: SMA PGRI 1 Bekasi atau Bimbel Mandiri"
+                    inputSize="default"
+                    autoFocus={!isJoinedSchool}
                   />
                   {isJoinedSchool && (
-                    <span className="text-[10.5px] text-slate-500">
+                    <span className="text-[11px] text-slate-500 block">
                       Mengikuti sekolah yang sudah Anda pilih saat pendaftaran.
                     </span>
                   )}
@@ -296,36 +310,82 @@ export function TeacherOnboardingModal({
                 <div className="space-y-1">
                   <label
                     htmlFor="onboarding-jenjang"
-                    className="text-xs font-bold text-slate-700 dark:text-slate-200 block"
+                    className="text-xs font-bold text-slate-800 dark:text-slate-100 block"
                   >
-                    Jenjang
+                    Jenjang Pendidikan
                   </label>
-                  <select
-                    id="onboarding-jenjang"
-                    value={jenjang}
-                    disabled={isSaving || isJoinedSchool}
-                    onChange={(e) => {
-                      const nextJenjang = e.target.value as WizardSchoolJenjang;
-                      setJenjang(nextJenjang);
-                      setMenitPerJp(getDefaultMinutesPerJp(nextJenjang));
-                      const nextGrades = getGradeLevelsByJenjang(nextJenjang);
-                      if (!nextGrades.includes(tingkat)) {
-                        setTingkat(nextGrades[0] ?? "");
-                      }
-                    }}
-                    className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
-                  >
-                    {JENJANG_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                    {JENJANG_OPTIONS.map((opt) => {
+                      const active = jenjang === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          disabled={isSaving || isJoinedSchool}
+                          onClick={() => {
+                            const nextJenjang = opt.value;
+                            setJenjang(nextJenjang);
+                            handleMenitChange(getDefaultMinutesPerJp(nextJenjang));
+                            const nextGrades = getGradeLevelsByJenjang(nextJenjang);
+                            if (!nextGrades.includes(tingkat)) {
+                              setTingkat(nextGrades[0] ?? "");
+                            }
+                          }}
+                          className={`py-2 px-2 rounded-xl text-[11px] font-bold border transition-all cursor-pointer disabled:opacity-60 ${
+                            active
+                              ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                              : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Avatar kompak & sekunder */}
+              <div className="pt-1 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-slate-600 dark:text-slate-300">
+                    Avatar Profil (Opsional)
+                  </span>
+                  <span className="font-semibold text-blue-600 dark:text-blue-400">
+                    {activeAvatar.name}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {AVATAR_PRESETS.map((preset) => {
+                    const selected = preset.id === avatarId;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => setAvatarId(preset.id)}
+                        title={`${preset.name} — ${preset.subtitle}`}
+                        aria-label={`Pilih avatar ${preset.name}`}
+                        className={`relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br ${preset.bgGradient} text-lg transition-all cursor-pointer ${
+                          selected
+                            ? "ring-2 ring-blue-600 ring-offset-2 dark:ring-offset-slate-900 scale-105"
+                            : "opacity-75 hover:opacity-100"
+                        }`}
+                      >
+                        <span aria-hidden="true">{preset.symbol}</span>
+                        {selected && (
+                          <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-blue-600 text-white border border-white dark:border-slate-900">
+                            <Check className="size-2.5" />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
           )}
 
+          {/* STEP 2: Mata Pelajaran */}
           {step === 2 && (
             <div className="space-y-3">
               <div>
@@ -335,7 +395,8 @@ export function TeacherOnboardingModal({
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {SUBJECT_PRESETS.map((subject) => {
-                    const active = mataPelajaran.trim().toLowerCase() === subject.toLowerCase();
+                    const active =
+                      mataPelajaran.trim().toLowerCase() === subject.toLowerCase();
                     return (
                       <button
                         key={subject}
@@ -367,14 +428,15 @@ export function TeacherOnboardingModal({
                   onChange={(e) => setMataPelajaran(e.target.value)}
                   disabled={isSaving}
                   placeholder="cth: Fisika, PJOK, Ekonomi"
-                  inputSize="sm"
+                  inputSize="default"
                 />
               </div>
             </div>
           )}
 
+          {/* STEP 3: Kelas Pertama (Bersih & Rapi) */}
           {step === 3 && (
-            <form id="onboarding-step3-form" onSubmit={handleComplete} className="space-y-4">
+            <div className="space-y-4">
               <div className="rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 p-3 flex items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2 min-w-0">
                   <GraduationCap className="size-4 text-blue-600 shrink-0" />
@@ -400,7 +462,7 @@ export function TeacherOnboardingModal({
                   onChange={(e) => setNamaKelas(e.target.value)}
                   disabled={isSaving}
                   placeholder={classPlaceholder}
-                  inputSize="sm"
+                  inputSize="default"
                   autoFocus
                 />
               </div>
@@ -430,19 +492,81 @@ export function TeacherOnboardingModal({
                 </div>
               </div>
 
-              <JpDurationInputs
-                jpPerMinggu={jpPerMinggu}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="onboarding-menit-jp"
+                  className="text-xs font-bold text-slate-700 dark:text-slate-200 block"
+                >
+                  Durasi 1 Jam Pelajaran (JP)
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  {MENIT_PRESETS.map((preset) => {
+                    const active = menitPerJp === preset;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => handleMenitChange(preset)}
+                        className={`px-3.5 h-9.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                          active
+                            ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                            : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300"
+                        }`}
+                      >
+                        {preset} Menit
+                      </button>
+                    );
+                  })}
+                  <div className="flex items-center gap-1.5">
+                    <Input
+                      id="onboarding-menit-jp"
+                      type="number"
+                      min={15}
+                      max={120}
+                      value={menitPerJp || ""}
+                      onChange={(e) => {
+                        const parsed = Number.parseInt(e.target.value, 10);
+                        handleMenitChange(Number.isFinite(parsed) ? parsed : 45);
+                      }}
+                      className="w-20 text-center font-mono font-bold"
+                      inputSize="sm"
+                      aria-label="Durasi menit kustom"
+                    />
+                    <span className="text-xs text-slate-500">menit</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 4: Jadwal Mengajar Pertama (Gaya Gambar 3 yang Lebih Rapi + 24 Jam WIB) */}
+          {step === 4 && (
+            <form id="onboarding-step4-form" onSubmit={handleComplete} className="space-y-3.5">
+              <div className="rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 p-3 flex items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Calendar className="size-4 text-blue-600 shrink-0" />
+                  <span className="text-slate-700 dark:text-slate-200 truncate">
+                    <strong>{namaKelas}</strong> • {mataPelajaran}
+                  </span>
+                </div>
+                <span className="shrink-0 font-mono font-bold text-blue-700 dark:text-blue-400">
+                  {menitPerJp} mnt/JP
+                </span>
+              </div>
+
+              <ScheduleSessionBuilder
+                sessions={scheduleDrafts}
+                onChange={setScheduleDrafts}
                 menitPerJp={menitPerJp}
-                onJpChange={setJpPerMinggu}
-                onMenitChange={setMenitPerJp}
                 disabled={isSaving}
-                idPrefix="onboarding"
+                allowEmpty
+                idPrefix="onboarding-sched"
               />
             </form>
           )}
         </div>
 
-        {/* Footer — Consistent Back, Skip, and Primary CTA */}
+        {/* Footer */}
         <div className="px-5 sm:px-6 py-4 bg-slate-50/80 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {step > 1 && (
@@ -453,7 +577,7 @@ export function TeacherOnboardingModal({
                 disabled={isSaving}
                 onClick={() => {
                   setErrorMessage(null);
-                  setStep((prev) => (prev === 3 ? 2 : 1));
+                  setStep((prev) => (prev === 4 ? 3 : prev === 3 ? 2 : 1));
                 }}
                 className="gap-1.5"
               >
@@ -474,14 +598,26 @@ export function TeacherOnboardingModal({
           </div>
 
           {step === 1 && (
-            <Button type="button" variant="cobalt" size="sm" onClick={handleNextStep1} className="gap-1.5">
-              <span>Lanjut ke Mata Pelajaran</span>
+            <Button
+              type="button"
+              variant="cobalt"
+              size="sm"
+              onClick={handleNextStep1}
+              className="gap-1.5"
+            >
+              <span>Lanjut ke Mapel</span>
               <ArrowRight className="size-3.5" />
             </Button>
           )}
 
           {step === 2 && (
-            <Button type="button" variant="cobalt" size="sm" onClick={handleNextStep2} className="gap-1.5">
+            <Button
+              type="button"
+              variant="cobalt"
+              size="sm"
+              onClick={handleNextStep2}
+              className="gap-1.5"
+            >
               <span>Lanjut ke Buat Kelas</span>
               <ArrowRight className="size-3.5" />
             </Button>
@@ -489,8 +625,21 @@ export function TeacherOnboardingModal({
 
           {step === 3 && (
             <Button
+              type="button"
+              variant="cobalt"
+              size="sm"
+              onClick={handleNextStep3}
+              className="gap-1.5"
+            >
+              <span>Lanjut ke Jadwal</span>
+              <ArrowRight className="size-3.5" />
+            </Button>
+          )}
+
+          {step === 4 && (
+            <Button
               type="submit"
-              form="onboarding-step3-form"
+              form="onboarding-step4-form"
               variant="cobalt"
               size="sm"
               isLoading={isSaving}

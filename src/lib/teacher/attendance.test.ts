@@ -4,6 +4,7 @@ import {
   buildClassAttendanceBreakdown,
   computeAttendanceDashboardSummary,
   computeAttendanceRate,
+  resolveSuggestedSessionTiming,
   validateAttendanceSessionInput,
 } from "./attendance.ts";
 
@@ -117,5 +118,36 @@ describe("buildClassAttendanceBreakdown", () => {
     assert.equal(result.perStudent.get("s1")?.ratePercent, 100);
     assert.equal(result.perStudent.get("s2")?.alpa, 1);
     assert.equal(result.perStudent.get("s2")?.ratePercent, 0);
+  });
+});
+
+describe("resolveSuggestedSessionTiming", () => {
+  const classes = [
+    { id: "c1", nama_kelas: "XI IPA 1", mata_pelajaran: "Matematika", jp_per_minggu: 2, menit_per_jp: 45 },
+  ];
+  const schedules = [
+    {
+      id: "sch-mon",
+      class_id: "c1",
+      hari: "SENIN" as const,
+      jam_ke_mulai: 1,
+      jam_ke_selesai: 2,
+      jam_mulai: "08:00",
+      jam_selesai: "09:30",
+    },
+  ];
+
+  it("otomatis mengambil jam mulai & selesai dari jadwal kelas sesuai hari pada tanggal presensi", () => {
+    const monday = resolveSuggestedSessionTiming("c1", "2026-12-07", schedules, classes);
+    assert.equal(monday.source, "SCHEDULE_MATCHED_DAY");
+    assert.equal(monday.scheduleId, "sch-mon");
+    assert.equal(monday.jamMulai, "08:00");
+    assert.equal(monday.jamSelesai, "09:30");
+
+    const sundayFallback = resolveSuggestedSessionTiming("c1", "2026-12-06", schedules, classes);
+    assert.equal(sundayFallback.source, "SCHEDULE_OTHER_DAY");
+    assert.equal(sundayFallback.scheduleId, "sch-mon");
+    assert.equal(sundayFallback.jamMulai, "08:00");
+    assert.equal(sundayFallback.jamSelesai, "09:30");
   });
 });

@@ -341,3 +341,103 @@ export function getTimelineSummary(
     totalSchedulesCount: schedules.length,
   };
 }
+
+export interface ScheduleDraftSession {
+  hari: HariBelajar;
+  jamKeMulai: number;
+  jamKeSelesai: number;
+  jamMulai: string;
+  jamSelesai: string;
+  ruangan?: string | null;
+}
+
+const JS_WEEKDAY_TO_HARI: HariBelajar[] = [
+  "MINGGU",
+  "SENIN",
+  "SELASA",
+  "RABU",
+  "KAMIS",
+  "JUMAT",
+  "SABTU",
+];
+
+/**
+ * Converts a YYYY-MM-DD calendar date string into its Indonesian HariBelajar weekday.
+ */
+export function getHariFromDateString(dateStr: string): HariBelajar {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return "SENIN";
+  const parsed = new Date(`${dateStr}T12:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return "SENIN";
+  return JS_WEEKDAY_TO_HARI[parsed.getUTCDay()] ?? "SENIN";
+}
+
+/**
+ * Computes total weekly JP count from a list of draft sessions, falling back when empty.
+ */
+export function computeTotalJpFromSessions(
+  sessions: Array<Pick<ScheduleDraftSession, "jamKeMulai" | "jamKeSelesai">>,
+  fallbackJp = 2
+): number {
+  if (sessions.length === 0) return fallbackJp;
+  const total = sessions.reduce(
+    (sum, s) => sum + Math.max(1, s.jamKeSelesai - s.jamKeMulai + 1),
+    0
+  );
+  return Math.max(1, Math.min(40, total));
+}
+
+/**
+ * Validates all draft rows in a multi-session batch and checks intra-batch & existing conflicts.
+ */
+export function validateScheduleDraftRows(
+  sessions: ScheduleDraftSession[],
+  existingSchedules: Array<
+    Pick<TeachingScheduleRow, "id" | "hari" | "jam_mulai" | "jam_selesai" | "jam_ke_mulai" | "jam_ke_selesai">
+  > = [],
+  ignoreId?: string | null
+): { valid: boolean; error: string | null } {
+  const virtualPool = [...existingSchedules];
+
+  for (let idx = 0; idx < sessions.length; idx++) {
+    const row = sessions[idx];
+    const check = validateScheduleInput({
+      classId: "draft-class",
+      hari: row.hari,
+      jamKeMulai: row.jamKeMulai,
+      jamKeSelesai: row.jamKeSelesai,
+      jamMulai: row.jamMulai,
+      jamSelesai: row.jamSelesai,
+      ruangan: row.ruangan,
+    });
+
+    if (!check.valid) {
+      return {
+        valid: false,
+        error: `Sesi ${idx + 1} (${HARI_LABELS[row.hari]}): ${check.error}`,
+      };
+    }
+
+    const overlap = checkScheduleConflict(
+      virtualPool,
+      { hari: row.hari, jamMulai: row.jamMulai, jamSelesai: row.jamSelesai },
+      ignoreId
+    );
+    if (overlap) {
+      return {
+        valid: false,
+        error: `Bentrok di hari ${HARI_LABELS[row.hari]} pada ${row.jamMulai}–${row.jamSelesai} WIB.`,
+      };
+    }
+
+    virtualPool.push({
+      id: `draft-${idx}`,
+      hari: row.hari,
+      jam_ke_mulai: row.jamKeMulai,
+      jam_ke_selesai: row.jamKeSelesai,
+      jam_mulai: row.jamMulai,
+      jam_selesai: row.jamSelesai,
+    });
+  }
+
+  return { valid: true, error: null };
+}

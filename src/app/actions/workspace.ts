@@ -7,6 +7,7 @@ import {
   validateOnboardingWizardPayload,
   type OnboardingWizardPayload,
 } from "@/lib/teacher/onboarding-wizard";
+import { computeTotalJpFromSessions } from "@/lib/teacher/schedules";
 import {
   validateAttendanceSessionInput,
   type AttendanceRecordRow,
@@ -109,6 +110,10 @@ export async function completeTeacherOnboardingAction(
   }
 
   const normalizedAvatar = getAvatarPreset(payload.avatarId).id;
+  const resolvedJpPerMinggu = computeTotalJpFromSessions(
+    payload.schedules ?? [],
+    payload.jpPerMinggu ?? 2
+  );
 
   const [profileUpdateRes, classInsertRes] = await Promise.all([
     supabase
@@ -119,16 +124,20 @@ export async function completeTeacherOnboardingAction(
         onboarding_completed_at: new Date().toISOString(),
       })
       .eq("id", user.id),
-    supabase.from("classes").insert({
-      teacher_id: user.id,
-      school_id: resolvedSchoolId,
-      nama_kelas: payload.namaKelas.trim(),
-      mata_pelajaran: payload.mataPelajaran.trim(),
-      tingkat: payload.tingkat.trim() || null,
-      tahun_ajaran: "2026/2027",
-      jp_per_minggu: payload.jpPerMinggu ?? 2,
-      menit_per_jp: payload.menitPerJp ?? 45,
-    }),
+    supabase
+      .from("classes")
+      .insert({
+        teacher_id: user.id,
+        school_id: resolvedSchoolId,
+        nama_kelas: payload.namaKelas.trim(),
+        mata_pelajaran: payload.mataPelajaran.trim(),
+        tingkat: payload.tingkat.trim() || null,
+        tahun_ajaran: "2026/2027",
+        jp_per_minggu: resolvedJpPerMinggu,
+        menit_per_jp: payload.menitPerJp ?? 45,
+      })
+      .select("id")
+      .single(),
   ]);
 
   if (profileUpdateRes.error) {
@@ -138,11 +147,37 @@ export async function completeTeacherOnboardingAction(
     };
   }
 
-  if (classInsertRes.error) {
+  if (classInsertRes.error || !classInsertRes.data) {
     return {
       ok: false,
-      error: classInsertRes.error.message || "Gagal membuat kelas pertama.",
+      error: classInsertRes.error?.message || "Gagal membuat kelas pertama.",
     };
+  }
+
+  const scheduleRows = (payload.schedules ?? []).map((s) => ({
+    teacher_id: user.id,
+    class_id: classInsertRes.data.id,
+    hari: s.hari,
+    jam_ke_mulai: s.jamKeMulai,
+    jam_ke_selesai: s.jamKeSelesai,
+    jam_mulai: s.jamMulai,
+    jam_selesai: s.jamSelesai,
+    ruangan: s.ruangan?.trim() || null,
+  }));
+
+  if (scheduleRows.length > 0) {
+    const { error: scheduleInsertError } = await supabase
+      .from("teaching_schedules")
+      .insert(scheduleRows);
+
+    if (scheduleInsertError) {
+      return {
+        ok: false,
+        error:
+          scheduleInsertError.message ||
+          "Kelas berhasil dibuat, tetapi gagal menyimpan jadwal mengajar pertama.",
+      };
+    }
   }
 
   revalidateAllWorkspacePaths();

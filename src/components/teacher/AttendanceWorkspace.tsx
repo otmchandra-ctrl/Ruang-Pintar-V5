@@ -28,13 +28,14 @@ import {
 } from "@/app/actions/workspace";
 import type { ClassSummaryRow, StudentSummaryRow } from "@/lib/teacher/classes";
 import {
-  calculateEndTime,
+  formatJamKeLabel,
   getTimelineSummary,
   type TeachingScheduleRow,
 } from "@/lib/teacher/schedules";
 import {
   ATTENDANCE_STATUS_OPTIONS,
   getTodayJakartaDateString,
+  resolveSuggestedSessionTiming,
   validateAttendanceSessionInput,
   type AttendanceRecordRow,
   type AttendanceStatus,
@@ -88,30 +89,18 @@ export function AttendanceWorkspace({
   const [selectedClassId, setSelectedClassId] = React.useState<string>(defaultClassId);
   const [tanggal, setTanggal] = React.useState<string>(resolvedToday);
 
-  const computeSuggestedTimes = React.useCallback(
-    (targetClassId: string) => {
-      const todayMatch = timelineSummary.todayBlocks.find((b) => b.class_id === targetClassId);
-      if (todayMatch) {
-        return {
-          start: todayMatch.jam_mulai,
-          end: todayMatch.jam_selesai,
-          scheduleId: todayMatch.id,
-        };
-      }
-      const cls = classes.find((c) => c.id === targetClassId);
-      return {
-        start: "07:30",
-        end: calculateEndTime("07:30", cls?.jp_per_minggu ?? 2, cls?.menit_per_jp ?? 45),
-        scheduleId: null,
-      };
-    },
-    [timelineSummary.todayBlocks, classes]
+  const computeSuggestedTiming = React.useCallback(
+    (targetClassId: string, targetDate: string) =>
+      resolveSuggestedSessionTiming(targetClassId, targetDate, schedules, classes),
+    [schedules, classes]
   );
 
-  const initialTimes = computeSuggestedTimes(defaultClassId);
-  const [scheduleId, setScheduleId] = React.useState<string | null>(initialTimes.scheduleId);
-  const [jamMulai, setJamMulai] = React.useState<string>(initialTimes.start);
-  const [jamSelesai, setJamSelesai] = React.useState<string>(initialTimes.end);
+  const initialTiming = computeSuggestedTiming(defaultClassId, resolvedToday);
+  const [suggestedTiming, setSuggestedTiming] = React.useState(initialTiming);
+  const [scheduleId, setScheduleId] = React.useState<string | null>(initialTiming.scheduleId);
+  const [jamMulai, setJamMulai] = React.useState<string>(initialTiming.jamMulai);
+  const [jamSelesai, setJamSelesai] = React.useState<string>(initialTiming.jamSelesai);
+  const [isCustomTimeOpen, setIsCustomTimeOpen] = React.useState<boolean>(false);
   const [topikJurnal, setTopikJurnal] = React.useState<string>("");
   const [statusMap, setStatusMap] = React.useState<Record<string, AttendanceStatus>>({});
 
@@ -136,13 +125,26 @@ export function AttendanceWorkspace({
   const handleClassSelect = (nextClassId: string) => {
     setSelectedClassId(nextClassId);
     setEditingSessionId(null);
-    const suggested = computeSuggestedTimes(nextClassId);
+    const suggested = computeSuggestedTiming(nextClassId, tanggal);
+    setSuggestedTiming(suggested);
     setScheduleId(suggested.scheduleId);
-    setJamMulai(suggested.start);
-    setJamSelesai(suggested.end);
+    setJamMulai(suggested.jamMulai);
+    setJamSelesai(suggested.jamSelesai);
+    setIsCustomTimeOpen(false);
     setStatusMap({});
     setErrorMessage(null);
     setSuccessMessage(null);
+  };
+
+  const handleDateChange = (nextDate: string) => {
+    setTanggal(nextDate);
+    if (!editingSessionId) {
+      const suggested = computeSuggestedTiming(selectedClassId, nextDate);
+      setSuggestedTiming(suggested);
+      setScheduleId(suggested.scheduleId);
+      setJamMulai(suggested.jamMulai);
+      setJamSelesai(suggested.jamSelesai);
+    }
   };
 
   const handleMarkAllPresent = () => {
@@ -154,12 +156,14 @@ export function AttendanceWorkspace({
   };
 
   const resetForm = () => {
-    const suggested = computeSuggestedTimes(selectedClassId);
+    const suggested = computeSuggestedTiming(selectedClassId, resolvedToday);
     setEditingSessionId(null);
     setTanggal(resolvedToday);
+    setSuggestedTiming(suggested);
     setScheduleId(suggested.scheduleId);
-    setJamMulai(suggested.start);
-    setJamSelesai(suggested.end);
+    setJamMulai(suggested.jamMulai);
+    setJamSelesai(suggested.jamSelesai);
+    setIsCustomTimeOpen(false);
     setTopikJurnal("");
     setStatusMap({});
     setErrorMessage(null);
@@ -174,6 +178,7 @@ export function AttendanceWorkspace({
     setTanggal(session.tanggal);
     setJamMulai(session.jam_mulai);
     setJamSelesai(session.jam_selesai);
+    setIsCustomTimeOpen(true);
     setTopikJurnal(session.topik_jurnal || "");
 
     const sessionRecs = records.filter((r) => r.session_id === session.id);
@@ -405,8 +410,8 @@ export function AttendanceWorkspace({
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+              <div className="sm:col-span-5">
                 <label
                   htmlFor="attendance-date"
                   className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
@@ -418,29 +423,70 @@ export function AttendanceWorkspace({
                   type="date"
                   value={tanggal}
                   disabled={isSaving}
-                  onChange={(e) => setTanggal(e.target.value)}
+                  onChange={(e) => handleDateChange(e.target.value)}
                   required
                   className="font-mono text-xs sm:text-sm"
                   inputSize="default"
                 />
               </div>
 
-              <TimePicker24H
-                id="att-start"
-                label="Jam Mulai (24 Jam)"
-                value={jamMulai}
-                disabled={isSaving}
-                onChange={setJamMulai}
-              />
-
-              <TimePicker24H
-                id="att-end"
-                label="Jam Selesai (24 Jam)"
-                value={jamSelesai}
-                disabled={isSaving}
-                onChange={setJamSelesai}
-              />
+              <div className="sm:col-span-7">
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  Waktu Mengajar
+                </span>
+                <div className="min-h-10 rounded-xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/30 px-3 py-2 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-blue-800 dark:text-blue-200">
+                      <Clock className="size-3.5 text-blue-600 shrink-0" />
+                      <span className="truncate">
+                        {jamMulai}–{jamSelesai} WIB
+                      </span>
+                    </div>
+                    <p className="text-[10.5px] text-slate-600 dark:text-slate-400 truncate">
+                      {suggestedTiming.source === "SCHEDULE_MATCHED_DAY"
+                        ? `Mengikuti jadwal ${suggestedTiming.hariLabel}${
+                            suggestedTiming.jamKeMulai && suggestedTiming.jamKeSelesai
+                              ? ` (${formatJamKeLabel(
+                                  suggestedTiming.jamKeMulai,
+                                  suggestedTiming.jamKeSelesai
+                                )})`
+                              : ""
+                          }`
+                        : suggestedTiming.source === "SCHEDULE_OTHER_DAY"
+                          ? `Sesuai jadwal ${suggestedTiming.hariLabel}`
+                          : "Estimasi otomatis durasi kelas"}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsCustomTimeOpen((v) => !v)}
+                    className="shrink-0 text-[11px] font-bold text-blue-700 dark:text-blue-300 hover:underline cursor-pointer"
+                  >
+                    {isCustomTimeOpen ? "Tutup" : "Ubah waktu"}
+                  </button>
+                </div>
+              </div>
             </div>
+
+            {isCustomTimeOpen && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-3">
+                <TimePicker24H
+                  id="att-start"
+                  label="Jam Mulai (24 Jam)"
+                  value={jamMulai}
+                  disabled={isSaving}
+                  onChange={setJamMulai}
+                />
+
+                <TimePicker24H
+                  id="att-end"
+                  label="Jam Selesai (24 Jam)"
+                  value={jamSelesai}
+                  disabled={isSaving}
+                  onChange={setJamSelesai}
+                />
+              </div>
+            )}
 
             <div>
               <label

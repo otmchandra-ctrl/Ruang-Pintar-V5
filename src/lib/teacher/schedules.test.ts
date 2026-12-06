@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import {
   calculateEndTime,
   checkScheduleConflict,
+  computeTotalJpFromSessions,
+  getHariFromDateString,
   getTimelineSummary,
+  validateScheduleDraftRows,
   validateScheduleInput,
 } from "./schedules.ts";
 
@@ -166,5 +169,35 @@ describe("getTimelineSummary", () => {
     assert.equal(summary.todayBlocks.length, 0);
     assert.equal(summary.nextBlock?.hari, "SENIN");
     assert.equal(summary.nextBlock?.nama_kelas, "XI IPA Demo");
+  });
+});
+
+describe("schedule draft & weekday helpers", () => {
+  it("mengonversi tanggal YYYY-MM-DD menjadi HariBelajar dengan akurat", () => {
+    assert.equal(getHariFromDateString("2026-12-06"), "MINGGU");
+    assert.equal(getHariFromDateString("2026-12-07"), "SENIN");
+    assert.equal(getHariFromDateString("2026-12-10"), "KAMIS");
+  });
+
+  it("menghitung total JP dari beberapa sesi draft jadwal", () => {
+    assert.equal(
+      computeTotalJpFromSessions(
+        [
+          { jamKeMulai: 1, jamKeSelesai: 2 },
+          { jamKeMulai: 3, jamKeSelesai: 3 },
+        ],
+        2
+      ),
+      3
+    );
+    assert.equal(computeTotalJpFromSessions([], 2), 2);
+  });
+
+  it("mendeteksi bentrok antar sesi dalam satu batch draft jadwal", () => {
+    const overlap = validateScheduleDraftRows([
+      { hari: "SENIN", jamKeMulai: 1, jamKeSelesai: 2, jamMulai: "08:00", jamSelesai: "09:30" },
+      { hari: "SENIN", jamKeMulai: 2, jamKeSelesai: 3, jamMulai: "09:00", jamSelesai: "10:30" },
+    ]);
+    assert.equal(overlap.valid, false);
   });
 });

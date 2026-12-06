@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { TimePicker24H } from "@/components/ui/time-picker-24h";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { revalidateWorkspaceRoutes } from "@/app/actions/workspace";
 import type { ClassSummaryRow } from "@/lib/teacher/classes";
@@ -27,10 +26,13 @@ import {
   checkScheduleConflict,
   formatJamKeLabel,
   parseHHMMToMinutes,
+  validateScheduleDraftRows,
   validateScheduleInput,
   type HariBelajar,
+  type ScheduleDraftSession,
   type TeachingScheduleRow,
 } from "@/lib/teacher/schedules";
+import { ScheduleSessionBuilder } from "@/components/teacher/ScheduleSessionBuilder";
 
 export interface ScheduleManagerProps {
   teacherId: string;
@@ -48,17 +50,26 @@ export function ScheduleManager({
   const [selectedDayFilter, setSelectedDayFilter] = React.useState<"ALL" | HariBelajar>("ALL");
 
   const firstClass = classes[0] ?? null;
-  const initialJp = Math.max(1, Math.min(12, firstClass?.jp_per_minggu ?? 2));
   const initialMenit = firstClass?.menit_per_jp ?? 45;
+
+  const makeInitialDraft = (cls: ClassSummaryRow | null): ScheduleDraftSession[] => {
+    const jp = Math.max(1, Math.min(12, cls?.jp_per_minggu ?? 2));
+    const menit = cls?.menit_per_jp ?? 45;
+    return [
+      {
+        hari: "SENIN",
+        jamKeMulai: 1,
+        jamKeSelesai: jp,
+        jamMulai: "08:00",
+        jamSelesai: calculateEndTime("08:00", jp, menit),
+      },
+    ];
+  };
 
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [classId, setClassId] = React.useState<string>(firstClass?.id ?? "");
-  const [hari, setHari] = React.useState<HariBelajar>("SENIN");
-  const [jamKeMulai, setJamKeMulai] = React.useState<number>(1);
-  const [jamKeSelesai, setJamKeSelesai] = React.useState<number>(initialJp);
-  const [jamMulai, setJamMulai] = React.useState<string>("07:30");
-  const [jamSelesai, setJamSelesai] = React.useState<string>(
-    calculateEndTime("07:30", initialJp, initialMenit)
+  const [draftSessions, setDraftSessions] = React.useState<ScheduleDraftSession[]>(() =>
+    makeInitialDraft(firstClass)
   );
   const [ruangan, setRuangan] = React.useState<string>("");
   const [isSaving, setIsSaving] = React.useState<boolean>(false);
@@ -67,58 +78,29 @@ export function ScheduleManager({
   const classMap = React.useMemo(() => new Map(classes.map((c) => [c.id, c])), [classes]);
   const activeClass = classMap.get(classId) ?? null;
 
-  const recomputeEndTime = (
-    targetClassId: string,
-    startTime: string,
-    jpStart: number,
-    jpEnd: number
-  ) => {
-    const cls = classMap.get(targetClassId);
-    const menitPerJp = cls?.menit_per_jp ?? 45;
-    const count = Math.max(1, jpEnd - jpStart + 1);
-    return calculateEndTime(startTime, count, menitPerJp);
-  };
-
   const handleClassChange = (nextClassId: string) => {
     setClassId(nextClassId);
-    const cls = classMap.get(nextClassId);
-    const nextCount = Math.max(1, Math.min(12, cls?.jp_per_minggu ?? 2));
-    const nextEndJp = Math.min(15, jamKeMulai + nextCount - 1);
-    setJamKeSelesai(nextEndJp);
-    setJamSelesai(recomputeEndTime(nextClassId, jamMulai, jamKeMulai, nextEndJp));
-  };
-
-  const handleJamKeMulaiChange = (nextStart: number) => {
-    const clamped = Math.max(1, Math.min(15, nextStart));
-    setJamKeMulai(clamped);
-    const nextEnd = Math.max(clamped, jamKeSelesai);
-    setJamKeSelesai(nextEnd);
-    setJamSelesai(recomputeEndTime(classId, jamMulai, clamped, nextEnd));
-  };
-
-  const handleJamKeSelesaiChange = (nextEnd: number) => {
-    const clamped = Math.max(jamKeMulai, Math.min(15, nextEnd));
-    setJamKeSelesai(clamped);
-    setJamSelesai(recomputeEndTime(classId, jamMulai, jamKeMulai, clamped));
-  };
-
-  const handleJamMulaiChange = (nextTime: string) => {
-    setJamMulai(nextTime);
-    setJamSelesai(recomputeEndTime(classId, nextTime, jamKeMulai, jamKeSelesai));
+    if (!editingId) {
+      const nextCls = classMap.get(nextClassId) ?? null;
+      const menit = nextCls?.menit_per_jp ?? 45;
+      setDraftSessions((prev) =>
+        prev.map((row) => ({
+          ...row,
+          jamSelesai: calculateEndTime(
+            row.jamMulai,
+            Math.max(1, row.jamKeSelesai - row.jamKeMulai + 1),
+            menit
+          ),
+        }))
+      );
+    }
   };
 
   const resetForm = () => {
     const fallbackClass = classes[0] ?? null;
-    const jp = Math.max(1, Math.min(12, fallbackClass?.jp_per_minggu ?? 2));
     setEditingId(null);
     setClassId(fallbackClass?.id ?? "");
-    setHari("SENIN");
-    setJamKeMulai(1);
-    setJamKeSelesai(jp);
-    setJamMulai("07:30");
-    setJamSelesai(
-      calculateEndTime("07:30", jp, fallbackClass?.menit_per_jp ?? 45)
-    );
+    setDraftSessions(makeInitialDraft(fallbackClass));
     setRuangan("");
     setErrorMessage(null);
   };
@@ -127,11 +109,15 @@ export function ScheduleManager({
     setErrorMessage(null);
     setEditingId(item.id);
     setClassId(item.class_id);
-    setHari(item.hari);
-    setJamKeMulai(item.jam_ke_mulai);
-    setJamKeSelesai(item.jam_ke_selesai);
-    setJamMulai(item.jam_mulai);
-    setJamSelesai(item.jam_selesai);
+    setDraftSessions([
+      {
+        hari: item.hari,
+        jamKeMulai: item.jam_ke_mulai,
+        jamKeSelesai: item.jam_ke_selesai,
+        jamMulai: item.jam_mulai,
+        jamSelesai: item.jam_selesai,
+      },
+    ]);
     setRuangan(item.ruangan || "");
   };
 
@@ -139,33 +125,13 @@ export function ScheduleManager({
     e.preventDefault();
     setErrorMessage(null);
 
-    const validation = validateScheduleInput({
-      classId,
-      hari,
-      jamKeMulai,
-      jamKeSelesai,
-      jamMulai,
-      jamSelesai,
-      ruangan,
-    });
-
-    if (!validation.valid) {
-      setErrorMessage(validation.error);
+    if (!classId.trim()) {
+      setErrorMessage("Pilih kelas terlebih dahulu.");
       return;
     }
 
-    const conflict = checkScheduleConflict(
-      schedules,
-      { hari, jamMulai, jamSelesai },
-      editingId
-    );
-    if (conflict) {
-      const conflictClass = classMap.get(conflict.class_id);
-      setErrorMessage(
-        `Bentrok di hari ${HARI_LABELS[hari]} dengan ${
-          conflictClass ? conflictClass.nama_kelas : "jadwal lain"
-        } (${conflict.jam_mulai}–${conflict.jam_selesai} WIB).`
-      );
+    if (draftSessions.length === 0) {
+      setErrorMessage("Tambahkan minimal 1 sesi jadwal mengajar.");
       return;
     }
 
@@ -175,23 +141,52 @@ export function ScheduleManager({
       return;
     }
 
-    setIsSaving(true);
-    try {
-      const payload = {
-        teacher_id: teacherId,
-        class_id: classId,
-        hari,
-        jam_ke_mulai: jamKeMulai,
-        jam_ke_selesai: jamKeSelesai,
-        jam_mulai: jamMulai,
-        jam_selesai: jamSelesai,
-        ruangan: ruangan.trim() || null,
-      };
+    if (editingId) {
+      const target = draftSessions[0];
+      const validation = validateScheduleInput({
+        classId,
+        hari: target.hari,
+        jamKeMulai: target.jamKeMulai,
+        jamKeSelesai: target.jamKeSelesai,
+        jamMulai: target.jamMulai,
+        jamSelesai: target.jamSelesai,
+        ruangan,
+      });
 
-      if (editingId) {
+      if (!validation.valid) {
+        setErrorMessage(validation.error);
+        return;
+      }
+
+      const conflict = checkScheduleConflict(
+        schedules,
+        { hari: target.hari, jamMulai: target.jamMulai, jamSelesai: target.jamSelesai },
+        editingId
+      );
+      if (conflict) {
+        const conflictClass = classMap.get(conflict.class_id);
+        setErrorMessage(
+          `Bentrok di hari ${HARI_LABELS[target.hari]} dengan ${
+            conflictClass ? conflictClass.nama_kelas : "jadwal lain"
+          } (${conflict.jam_mulai}–${conflict.jam_selesai} WIB).`
+        );
+        return;
+      }
+
+      setIsSaving(true);
+      try {
         const { data, error } = await supabase
           .from("teaching_schedules")
-          .update(payload)
+          .update({
+            teacher_id: teacherId,
+            class_id: classId,
+            hari: target.hari,
+            jam_ke_mulai: target.jamKeMulai,
+            jam_ke_selesai: target.jamKeSelesai,
+            jam_mulai: target.jamMulai,
+            jam_selesai: target.jamSelesai,
+            ruangan: ruangan.trim() || null,
+          })
           .eq("id", editingId)
           .eq("teacher_id", teacherId)
           .select(
@@ -206,24 +201,48 @@ export function ScheduleManager({
 
         const updated = data as TeachingScheduleRow;
         setSchedules((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
-      } else {
-        const { data, error } = await supabase
-          .from("teaching_schedules")
-          .insert(payload)
-          .select(
-            "id, class_id, hari, jam_ke_mulai, jam_ke_selesai, jam_mulai, jam_selesai, ruangan, catatan, created_at"
-          )
-          .single();
+        resetForm();
+        await revalidateWorkspaceRoutes();
+        router.refresh();
+      } finally {
+        setIsSaving(false);
+      }
+      return;
+    }
 
-        if (error || !data) {
-          setErrorMessage(error?.message || "Gagal menyimpan jadwal.");
-          return;
-        }
+    // Batch mode (create 1 or more sessions at once, style Gambar 3)
+    const batchValidation = validateScheduleDraftRows(draftSessions, schedules);
+    if (!batchValidation.valid) {
+      setErrorMessage(batchValidation.error);
+      return;
+    }
 
-        const created = data as TeachingScheduleRow;
-        setSchedules((prev) => [...prev, created]);
+    setIsSaving(true);
+    try {
+      const rows = draftSessions.map((row) => ({
+        teacher_id: teacherId,
+        class_id: classId,
+        hari: row.hari,
+        jam_ke_mulai: row.jamKeMulai,
+        jam_ke_selesai: row.jamKeSelesai,
+        jam_mulai: row.jamMulai,
+        jam_selesai: row.jamSelesai,
+        ruangan: ruangan.trim() || null,
+      }));
+
+      const { data, error } = await supabase
+        .from("teaching_schedules")
+        .insert(rows)
+        .select(
+          "id, class_id, hari, jam_ke_mulai, jam_ke_selesai, jam_mulai, jam_selesai, ruangan, catatan, created_at"
+        );
+
+      if (error || !data) {
+        setErrorMessage(error?.message || "Gagal menyimpan jadwal mengajar.");
+        return;
       }
 
+      setSchedules((prev) => [...prev, ...(data as TeachingScheduleRow[])]);
       resetForm();
       await revalidateWorkspaceRoutes();
       router.refresh();
@@ -291,12 +310,6 @@ export function ScheduleManager({
     });
   }, [schedules, selectedDayFilter, dayOrderMap]);
 
-  const previewDuration = Math.max(
-    0,
-    parseHHMMToMinutes(jamSelesai) - parseHHMMToMinutes(jamMulai)
-  );
-  const previewJp = Math.max(1, jamKeSelesai - jamKeMulai + 1);
-
   if (classes.length === 0) {
     return (
       <div className="max-w-4xl mx-auto py-8">
@@ -330,7 +343,7 @@ export function ScheduleManager({
             Jadwal Mengajar Guru
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Atur hari, jam ke-berapa, dan waktu mengajar per kelas agar Dashboard tampil langsung setiap hari.
+            Susun beberapa hari &amp; jam mengajar per kelas dalam format 24 jam WIB; otomatis terhubung ke Dashboard dan Presensi.
           </p>
         </div>
       </div>
@@ -346,7 +359,7 @@ export function ScheduleManager({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Form Tambah / Edit Jadwal */}
+        {/* Form Tambah / Edit Jadwal Gaya Gambar 3 (Rapi + Multi-sesi + 24 Jam WIB) */}
         <form
           onSubmit={handleSubmit}
           className="lg:col-span-5 rounded-[24px] bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-4"
@@ -357,7 +370,7 @@ export function ScheduleManager({
                 {editingId ? <Pencil className="size-4" /> : <Plus className="size-4" />}
               </div>
               <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                {editingId ? "Edit Jadwal Mengajar" : "Tambah Jadwal Mengajar"}
+                {editingId ? "Edit Sesi Jadwal" : "Tambah Jadwal Mengajar"}
               </h2>
             </div>
 
@@ -373,13 +386,13 @@ export function ScheduleManager({
             )}
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             <div>
               <label
                 htmlFor="schedule-class"
                 className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
               >
-                Pilih Kelas
+                Kelas &amp; Mata Pelajaran
               </label>
               <select
                 id="schedule-class"
@@ -390,112 +403,20 @@ export function ScheduleManager({
               >
                 {classes.map((cls) => (
                   <option key={cls.id} value={cls.id}>
-                    {cls.nama_kelas} — {cls.mata_pelajaran} ({cls.jp_per_minggu ?? 2} JP •{" "}
-                    {cls.menit_per_jp ?? 45}m)
+                    {cls.nama_kelas} • {cls.mata_pelajaran} ({cls.menit_per_jp ?? initialMenit}m/JP)
                   </option>
                 ))}
               </select>
             </div>
 
-            <div>
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
-                Hari Mengajar
-              </span>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-                {HARI_OPTIONS.map((opt) => {
-                  const active = hari === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      disabled={isSaving}
-                      onClick={() => setHari(opt.value)}
-                      className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                        active
-                          ? "bg-blue-600 text-white border-blue-600 shadow-xs"
-                          : "bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label
-                  htmlFor="jam-ke-mulai"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
-                >
-                  Dari Jam Ke-
-                </label>
-                <select
-                  id="jam-ke-mulai"
-                  value={jamKeMulai}
-                  disabled={isSaving}
-                  onChange={(e) => handleJamKeMulaiChange(Number(e.target.value))}
-                  className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100"
-                >
-                  {Array.from({ length: 12 }, (_, idx) => idx + 1).map((n) => (
-                    <option key={n} value={n}>
-                      Jam ke-{n}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="jam-ke-selesai"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
-                >
-                  Sampai Jam Ke-
-                </label>
-                <select
-                  id="jam-ke-selesai"
-                  value={jamKeSelesai}
-                  disabled={isSaving}
-                  onChange={(e) => handleJamKeSelesaiChange(Number(e.target.value))}
-                  className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100"
-                >
-                  {Array.from({ length: 12 }, (_, idx) => idx + 1)
-                    .filter((n) => n >= jamKeMulai)
-                    .map((n) => (
-                      <option key={n} value={n}>
-                        Jam ke-{n}
-                      </option>
-                    ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <TimePicker24H
-                id="jam-mulai"
-                label="Jam Mulai (24 Jam)"
-                value={jamMulai}
-                disabled={isSaving}
-                onChange={handleJamMulaiChange}
-              />
-              <TimePicker24H
-                id="jam-selesai"
-                label="Jam Selesai (24 Jam)"
-                value={jamSelesai}
-                disabled={isSaving}
-                onChange={setJamSelesai}
-              />
-            </div>
-
-            <div className="rounded-xl bg-blue-50/75 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40 px-3 py-2 flex items-center justify-between text-xs">
-              <span className="text-slate-600 dark:text-slate-300">
-                Durasi sesi ({activeClass?.menit_per_jp ?? 45} mnt/JP):
-              </span>
-              <span className="font-mono font-bold text-blue-700 dark:text-blue-400 tabular-nums">
-                {previewJp} JP • {previewDuration > 0 ? `${previewDuration} menit` : "-"}
-              </span>
-            </div>
+            <ScheduleSessionBuilder
+              sessions={draftSessions}
+              onChange={setDraftSessions}
+              menitPerJp={activeClass?.menit_per_jp ?? initialMenit}
+              disabled={isSaving}
+              allowEmpty={false}
+              idPrefix="manager-sched"
+            />
 
             <div>
               <label
@@ -516,7 +437,7 @@ export function ScheduleManager({
           </div>
 
           <Button type="submit" variant="cobalt" isLoading={isSaving} className="w-full">
-            {editingId ? "Simpan Perubahan Jadwal" : "Simpan Jadwal Mengajar"}
+            {editingId ? "Simpan Perubahan Jadwal" : "Simpan Jadwal"}
           </Button>
         </form>
 
@@ -528,7 +449,7 @@ export function ScheduleManager({
                 Daftar Jadwal Mingguan ({schedules.length})
               </h2>
               <p className="text-xs text-slate-500">
-                Otomatis terhubung ke kotak Jadwal Mengajar di Dashboard Guru.
+                Otomatis terhubung ke kotak Jadwal Mengajar di Dashboard dan Presensi.
               </p>
             </div>
           </div>
@@ -575,7 +496,7 @@ export function ScheduleManager({
                   : `Tidak Ada Jadwal di Hari ${HARI_LABELS[selectedDayFilter]}`}
               </p>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                Pilih kelas, hari, jam ke-berapa, dan pukul mulai di formulir sebelah kiri untuk menambahkan jadwal.
+                Pilih kelas, tambahkan hari &amp; jam mengajar di sebelah kiri, lalu klik Simpan Jadwal.
               </p>
             </div>
           ) : (

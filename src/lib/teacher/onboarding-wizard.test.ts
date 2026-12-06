@@ -91,4 +91,53 @@ describe("onboarding-wizard helpers", () => {
     assert.equal(validResult.valid, true);
     assert.equal(validResult.error, null);
   });
+
+  it("memvalidasi jadwal mengajar opsional di langkah 4 onboarding (tolak jam tidak valid dan terima multi-sesi)", () => {
+    const invalidSchedule = validateOnboardingWizardPayload({
+      avatarId: "kapten-kosmik",
+      teachingPlaceName: "SMA PGRI 1 Bekasi",
+      jenjang: "SMA",
+      mataPelajaran: "Matematika",
+      namaKelas: "XI IPA 1",
+      tingkat: "XI",
+      menitPerJp: 45,
+      schedules: [
+        {
+          hari: "SENIN",
+          jamKeMulai: 1,
+          jamKeSelesai: 2,
+          jamMulai: "10:00",
+          jamSelesai: "09:00",
+        },
+      ],
+    });
+    assert.equal(invalidSchedule.valid, false);
+
+    const validWithSchedules = validateOnboardingWizardPayload({
+      avatarId: "kapten-kosmik",
+      teachingPlaceName: "SMA PGRI 1 Bekasi",
+      jenjang: "SMA",
+      mataPelajaran: "Matematika",
+      namaKelas: "XI IPA 1",
+      tingkat: "XI",
+      menitPerJp: 45,
+      schedules: [
+        {
+          hari: "SENIN",
+          jamKeMulai: 1,
+          jamKeSelesai: 2,
+          jamMulai: "08:00",
+          jamSelesai: "09:30",
+        },
+        {
+          hari: "KAMIS",
+          jamKeMulai: 3,
+          jamKeSelesai: 3,
+          jamMulai: "09:45",
+          jamSelesai: "10:30",
+        },
+      ],
+    });
+    assert.equal(validWithSchedules.valid, true);
+  });
 });
