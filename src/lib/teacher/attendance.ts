@@ -310,3 +310,41 @@ export function resolveSuggestedSessionTiming(
     jamSelesai: calculateEndTime("07:30", defaultJp, defaultMenit),
   };
 }
+
+export interface StudentAttentionFlag {
+  studentId: string;
+  namaLengkap: string;
+  sakit: number;
+  izin: number;
+  alpa: number;
+  terlambat: number;
+  absenceTotal: number;
+}
+
+/**
+ * Flags students whose accumulated non-present records meet or exceed the threshold.
+ */
+export function getStudentsNeedingAttention(
+  students: Array<{ id: string; nama_lengkap?: string }>,
+  perStudent: Map<string, StudentAttendanceBreakdown>,
+  threshold = 3
+): StudentAttentionFlag[] {
+  const flagged: StudentAttentionFlag[] = [];
+  for (const st of students) {
+    const stat = perStudent.get(st.id);
+    if (!stat) continue;
+    const absenceTotal = stat.sakit + stat.izin + stat.alpa + stat.terlambat;
+    if (absenceTotal >= threshold) {
+      flagged.push({
+        studentId: st.id,
+        namaLengkap: st.nama_lengkap || "Siswa",
+        sakit: stat.sakit,
+        izin: stat.izin,
+        alpa: stat.alpa,
+        terlambat: stat.terlambat,
+        absenceTotal,
+      });
+    }
+  }
+  return flagged.sort((a, b) => b.absenceTotal - a.absenceTotal);
+}

@@ -4,6 +4,7 @@ import {
   buildClassAttendanceBreakdown,
   computeAttendanceDashboardSummary,
   computeAttendanceRate,
+  getStudentsNeedingAttention,
   resolveSuggestedSessionTiming,
   validateAttendanceSessionInput,
 } from "./attendance.ts";
@@ -149,5 +150,26 @@ describe("resolveSuggestedSessionTiming", () => {
     assert.equal(sundayFallback.scheduleId, "sch-mon");
     assert.equal(sundayFallback.jamMulai, "08:00");
     assert.equal(sundayFallback.jamSelesai, "09:30");
+  });
+});
+
+describe("getStudentsNeedingAttention", () => {
+  it("mendeteksi siswa dengan akumulasi ketidakhadiran >= 3x secara akurat", () => {
+    const students = [
+      { id: "s1", nama_lengkap: "Budi" },
+      { id: "s2", nama_lengkap: "Citra" },
+    ];
+    const records = [
+      { id: "1", session_id: "a", class_id: "c", student_id: "s1", status: "ALPA" as const },
+      { id: "2", session_id: "b", class_id: "c", student_id: "s1", status: "SAKIT" as const },
+      { id: "3", session_id: "c", class_id: "c", student_id: "s1", status: "IZIN" as const },
+      { id: "4", session_id: "a", class_id: "c", student_id: "s2", status: "HADIR" as const },
+    ];
+
+    const breakdown = buildClassAttendanceBreakdown(students, records);
+    const flagged = getStudentsNeedingAttention(students, breakdown.perStudent, 3);
+    assert.equal(flagged.length, 1);
+    assert.equal(flagged[0].studentId, "s1");
+    assert.equal(flagged[0].absenceTotal, 3);
   });
 });

@@ -8,13 +8,13 @@ import {
   ArrowUpRight,
   BookOpen,
   Calendar,
-  CheckCircle2,
-  Loader2,
+  Clock,
+  Layers,
   Pencil,
   Plus,
   School,
+  Search,
   Trash2,
-  UserPlus,
   Users,
   X,
 } from "lucide-react";
@@ -24,344 +24,253 @@ import { useWorkspaceToast } from "@/components/ui/workspace-toast";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { revalidateWorkspaceRoutes } from "@/app/actions/workspace";
 import {
+  generateClassJoinCode,
   getDefaultMinutesPerJp,
   validateClassInput,
-  validateStudentInput,
   type ClassSummaryRow,
   type StudentSummaryRow,
 } from "@/lib/teacher/classes";
+import {
+  HARI_LABELS,
+  getTimelineSummary,
+  type TeachingScheduleRow,
+} from "@/lib/teacher/schedules";
+import type { TeachingSessionRow } from "@/lib/teacher/attendance";
+import type { LearningMaterialRow } from "@/lib/teacher/materials";
 import { JpDurationInputs } from "./JpDurationInputs";
 
 export interface ClassesManagerProps {
   teacherId: string;
+  teacherName?: string;
   schoolId: string | null;
   schoolJenjang?: string | null;
   initialClasses: ClassSummaryRow[];
   initialStudents: StudentSummaryRow[];
+  schedules?: TeachingScheduleRow[];
+  sessions?: TeachingSessionRow[];
+  materials?: LearningMaterialRow[];
   initialQuery?: string;
+}
+
+const AVATAR_TONES = [
+  "bg-blue-600 text-white",
+  "bg-indigo-600 text-white",
+  "bg-sky-500 text-white",
+];
+
+function getInitials(name?: string | null): string {
+  const parts = (name || "S").trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return `${parts[0][0] || ""}${parts[1][0] || ""}`.toUpperCase();
+  }
+  return (parts[0] || "S").slice(0, 2).toUpperCase();
 }
 
 export function ClassesManager({
   teacherId,
+  teacherName,
   schoolId,
   schoolJenjang,
   initialClasses,
   initialStudents,
+  schedules = [],
+  sessions = [],
+  materials = [],
   initialQuery = "",
 }: ClassesManagerProps) {
   const defaultMenit = getDefaultMinutesPerJp(schoolJenjang);
   const router = useRouter();
   const toast = useWorkspaceToast();
+
   const [classes, setClasses] = React.useState<ClassSummaryRow[]>(initialClasses);
   const [students, setStudents] = React.useState<StudentSummaryRow[]>(initialStudents);
-  const [selectedClassId, setSelectedClassId] = React.useState<string>(
-    initialClasses[0]?.id ?? ""
-  );
   const [searchTerm, setSearchTerm] = React.useState(initialQuery);
+  const [dayFilter, setDayFilter] = React.useState<"ALL" | "TODAY">("ALL");
 
-  const [namaKelas, setNamaKelas] = React.useState("");
-  const [mataPelajaran, setMataPelajaran] = React.useState("");
-  const [tingkat, setTingkat] = React.useState("");
-  const [tahunAjaran, setTahunAjaran] = React.useState("2026/2027");
-  const [jpPerMinggu, setJpPerMinggu] = React.useState<number>(2);
-  const [menitPerJp, setMenitPerJp] = React.useState<number>(defaultMenit);
-  const [isCreatingClass, setIsCreatingClass] = React.useState(false);
-
+  // Modal state (shared cleanly between Create & Edit)
+  const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [editingClass, setEditingClass] = React.useState<ClassSummaryRow | null>(null);
-  const [editNamaKelas, setEditNamaKelas] = React.useState("");
-  const [editMataPelajaran, setEditMataPelajaran] = React.useState("");
-  const [editTingkat, setEditTingkat] = React.useState("");
-  const [editTahunAjaran, setEditTahunAjaran] = React.useState("2026/2027");
-  const [editJpPerMinggu, setEditJpPerMinggu] = React.useState<number>(2);
-  const [editMenitPerJp, setEditMenitPerJp] = React.useState<number>(defaultMenit);
-  const [isUpdatingClass, setIsUpdatingClass] = React.useState(false);
-  const [editErrorMessage, setEditErrorMessage] = React.useState<string | null>(null);
+  const [formNamaKelas, setFormNamaKelas] = React.useState("");
+  const [formMapel, setFormMapel] = React.useState("");
+  const [formTingkat, setFormTingkat] = React.useState("");
+  const [formTahunAjaran, setFormTahunAjaran] = React.useState("2026/2027");
+  const [formJp, setFormJp] = React.useState<number>(2);
+  const [formMenit, setFormMenit] = React.useState<number>(defaultMenit);
+  const [isSavingClass, setIsSavingClass] = React.useState(false);
+  const [modalError, setModalError] = React.useState<string | null>(null);
+  const [pageError, setPageError] = React.useState<string | null>(null);
 
-  const [studentName, setStudentName] = React.useState("");
-  const [studentNisn, setStudentNisn] = React.useState("");
-  const [studentGender, setStudentGender] = React.useState<"L" | "P">("L");
-  const [isAddingStudent, setIsAddingStudent] = React.useState(false);
+  const timelineSummary = React.useMemo(
+    () => getTimelineSummary(schedules, classes),
+    [schedules, classes]
+  );
 
-  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
-  const [recentlyCreatedClassId, setRecentlyCreatedClassId] = React.useState<string | null>(null);
+  const todayClassIds = React.useMemo(
+    () => new Set(timelineSummary.todayBlocks.map((b) => b.class_id)),
+    [timelineSummary.todayBlocks]
+  );
 
   const filteredClasses = React.useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
-    if (!q) return classes;
-    return classes.filter(
-      (c) =>
-        c.nama_kelas.toLowerCase().includes(q) ||
-        c.mata_pelajaran.toLowerCase().includes(q)
-    );
-  }, [classes, searchTerm]);
-
-  const activeClass =
-    classes.find((c) => c.id === selectedClassId) ?? filteredClasses[0] ?? null;
-
-  const studentsInActiveClass = React.useMemo(() => {
-    if (!activeClass) return [];
-    return students.filter((s) => s.class_id === activeClass.id);
-  }, [students, activeClass]);
-
-  const handleCreateClass = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage(null);
-
-    const check = validateClassInput({
-      namaKelas,
-      mataPelajaran,
-      tingkat,
-      tahunAjaran,
-      jpPerMinggu,
-      menitPerJp,
-    });
-    if (!check.valid) {
-      setErrorMessage(check.error);
-      return;
-    }
-
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) {
-      setErrorMessage("Supabase belum dikonfigurasi.");
-      return;
-    }
-
-    setIsCreatingClass(true);
-    try {
-      const { data, error } = await supabase
-        .from("classes")
-        .insert({
-          teacher_id: teacherId,
-          school_id: schoolId,
-          nama_kelas: namaKelas.trim(),
-          mata_pelajaran: mataPelajaran.trim(),
-          tingkat: tingkat.trim() || null,
-          tahun_ajaran: tahunAjaran.trim() || "2026/2027",
-          jp_per_minggu: jpPerMinggu,
-          menit_per_jp: menitPerJp,
-        })
-        .select(
-          "id, nama_kelas, mata_pelajaran, tingkat, tahun_ajaran, jp_per_minggu, menit_per_jp, created_at"
-        )
-        .single();
-
-      if (error || !data) {
-        const msg = error?.message || "Gagal menambahkan kelas.";
-        setErrorMessage(msg);
-        toast.error("Gagal menyimpan kelas", msg);
-        return;
+    return classes.filter((c) => {
+      if (dayFilter === "TODAY" && !todayClassIds.has(c.id)) return false;
+      if (q) {
+        const hay = `${c.nama_kelas} ${c.mata_pelajaran} ${c.tingkat || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
       }
+      return true;
+    });
+  }, [classes, searchTerm, dayFilter, todayClassIds]);
 
-      const created = data as ClassSummaryRow;
-      setClasses((prev) => [created, ...prev]);
-      setSelectedClassId(created.id);
-      setRecentlyCreatedClassId(created.id);
-      setNamaKelas("");
-      setMataPelajaran("");
-      setTingkat("");
-      setJpPerMinggu(2);
-      setMenitPerJp(defaultMenit);
-      toast.success(
-        `Kelas "${created.nama_kelas}" berhasil ditambahkan`,
-        `Mapel ${created.mata_pelajaran} (${created.jp_per_minggu ?? jpPerMinggu} JP • ${
-          created.menit_per_jp ?? menitPerJp
-        } mnt/JP) siap dikelola.`
-      );
-      await revalidateWorkspaceRoutes();
-      router.refresh();
-    } finally {
-      setIsCreatingClass(false);
-    }
+  const openCreateModal = () => {
+    setModalError(null);
+    setEditingClass(null);
+    setFormNamaKelas("");
+    setFormMapel("");
+    setFormTingkat("");
+    setFormTahunAjaran("2026/2027");
+    setFormJp(2);
+    setFormMenit(defaultMenit);
+    setIsModalOpen(true);
   };
 
-  const openEditClassModal = (cls: ClassSummaryRow) => {
-    setEditErrorMessage(null);
+  const openEditModal = (cls: ClassSummaryRow) => {
+    setModalError(null);
     setEditingClass(cls);
-    setEditNamaKelas(cls.nama_kelas);
-    setEditMataPelajaran(cls.mata_pelajaran);
-    setEditTingkat(cls.tingkat || "");
-    setEditTahunAjaran(cls.tahun_ajaran || "2026/2027");
-    setEditJpPerMinggu(cls.jp_per_minggu ?? 2);
-    setEditMenitPerJp(cls.menit_per_jp ?? defaultMenit);
+    setFormNamaKelas(cls.nama_kelas);
+    setFormMapel(cls.mata_pelajaran);
+    setFormTingkat(cls.tingkat || "");
+    setFormTahunAjaran(cls.tahun_ajaran || "2026/2027");
+    setFormJp(cls.jp_per_minggu ?? 2);
+    setFormMenit(cls.menit_per_jp ?? defaultMenit);
+    setIsModalOpen(true);
   };
 
-  const handleUpdateClass = async (e: React.FormEvent) => {
+  const handleSaveClass = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingClass) return;
-    setEditErrorMessage(null);
+    setModalError(null);
 
     const check = validateClassInput({
-      namaKelas: editNamaKelas,
-      mataPelajaran: editMataPelajaran,
-      tingkat: editTingkat,
-      tahunAjaran: editTahunAjaran,
-      jpPerMinggu: editJpPerMinggu,
-      menitPerJp: editMenitPerJp,
+      namaKelas: formNamaKelas,
+      mataPelajaran: formMapel,
+      tingkat: formTingkat,
+      tahunAjaran: formTahunAjaran,
+      jpPerMinggu: formJp,
+      menitPerJp: formMenit,
     });
     if (!check.valid) {
-      setEditErrorMessage(check.error);
+      setModalError(check.error);
       return;
     }
 
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setEditErrorMessage("Supabase belum dikonfigurasi.");
+      setModalError("Layanan Supabase belum dikonfigurasi.");
       return;
     }
 
-    setIsUpdatingClass(true);
+    setIsSavingClass(true);
     try {
-      const { data, error } = await supabase
-        .from("classes")
-        .update({
-          nama_kelas: editNamaKelas.trim(),
-          mata_pelajaran: editMataPelajaran.trim(),
-          tingkat: editTingkat.trim() || null,
-          tahun_ajaran: editTahunAjaran.trim() || "2026/2027",
-          jp_per_minggu: editJpPerMinggu,
-          menit_per_jp: editMenitPerJp,
-        })
-        .eq("id", editingClass.id)
-        .eq("teacher_id", teacherId)
-        .select(
-          "id, nama_kelas, mata_pelajaran, tingkat, tahun_ajaran, jp_per_minggu, menit_per_jp, created_at"
-        )
-        .single();
+      if (editingClass) {
+        const { data, error } = await supabase
+          .from("classes")
+          .update({
+            nama_kelas: formNamaKelas.trim(),
+            mata_pelajaran: formMapel.trim(),
+            tingkat: formTingkat.trim() || null,
+            tahun_ajaran: formTahunAjaran.trim() || "2026/2027",
+            jp_per_minggu: formJp,
+            menit_per_jp: formMenit,
+          })
+          .eq("id", editingClass.id)
+          .eq("teacher_id", teacherId)
+          .select(
+            "id, nama_kelas, mata_pelajaran, tingkat, tahun_ajaran, jp_per_minggu, menit_per_jp, join_code, created_at"
+          )
+          .single();
 
-      if (error || !data) {
-        setEditErrorMessage(error?.message || "Gagal memperbarui kelas.");
-        return;
+        if (error || !data) {
+          const msg = error?.message || "Gagal memperbarui kelas.";
+          setModalError(msg);
+          toast.error("Gagal memperbarui kelas", msg);
+          return;
+        }
+
+        const updated = data as ClassSummaryRow;
+        setClasses((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+        setIsModalOpen(false);
+        toast.success(
+          `Perubahan kelas "${updated.nama_kelas}" disimpan`,
+          `${updated.mata_pelajaran} (${updated.jp_per_minggu ?? 2} JP • ${
+            updated.menit_per_jp ?? defaultMenit
+          } mnt/JP).`
+        );
+      } else {
+        const joinCode = generateClassJoinCode(formNamaKelas);
+        const { data, error } = await supabase
+          .from("classes")
+          .insert({
+            teacher_id: teacherId,
+            school_id: schoolId,
+            nama_kelas: formNamaKelas.trim(),
+            mata_pelajaran: formMapel.trim(),
+            tingkat: formTingkat.trim() || null,
+            tahun_ajaran: formTahunAjaran.trim() || "2026/2027",
+            jp_per_minggu: formJp,
+            menit_per_jp: formMenit,
+            join_code: joinCode,
+          })
+          .select(
+            "id, nama_kelas, mata_pelajaran, tingkat, tahun_ajaran, jp_per_minggu, menit_per_jp, join_code, created_at"
+          )
+          .single();
+
+        if (error || !data) {
+          const msg = error?.message || "Gagal membuat kelas baru.";
+          setModalError(msg);
+          toast.error("Gagal membuat kelas", msg);
+          return;
+        }
+
+        const created = data as ClassSummaryRow;
+        setClasses((prev) => [created, ...prev]);
+        setIsModalOpen(false);
+        toast.success(
+          `Kelas "${created.nama_kelas}" berhasil ditambahkan`,
+          `Klik "Masuk Kelas" untuk menambahkan siswa, presensi, dan pengaturan kelas.`
+        );
       }
 
-      const updated = data as ClassSummaryRow;
-      setClasses((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
-      setEditingClass(null);
-      toast.success(
-        `Perubahan kelas "${updated.nama_kelas}" disimpan`,
-        `${updated.mata_pelajaran} (${updated.jp_per_minggu ?? 2} JP • ${
-          updated.menit_per_jp ?? defaultMenit
-        } mnt/JP).`
-      );
       await revalidateWorkspaceRoutes();
       router.refresh();
     } finally {
-      setIsUpdatingClass(false);
+      setIsSavingClass(false);
     }
   };
 
-  const handleDeleteClass = async (classId: string) => {
-    setErrorMessage(null);
+  const handleDeleteClass = async (cls: ClassSummaryRow) => {
+    setPageError(null);
     const supabase = createSupabaseBrowserClient();
     if (!supabase) return;
 
     const { error } = await supabase
       .from("classes")
       .delete()
-      .eq("id", classId)
+      .eq("id", cls.id)
       .eq("teacher_id", teacherId);
 
     if (error) {
       const msg = error.message || "Gagal menghapus kelas.";
-      setErrorMessage(msg);
+      setPageError(msg);
       toast.error("Gagal menghapus kelas", msg);
       return;
     }
 
-    const deletedClass = classes.find((c) => c.id === classId);
-    setClasses((prev) => {
-      const next = prev.filter((c) => c.id !== classId);
-      if (selectedClassId === classId) {
-        setSelectedClassId(next[0]?.id ?? "");
-      }
-      return next;
-    });
-    if (recentlyCreatedClassId === classId) setRecentlyCreatedClassId(null);
-    setStudents((prev) => prev.filter((s) => s.class_id !== classId));
+    setClasses((prev) => prev.filter((c) => c.id !== cls.id));
+    setStudents((prev) => prev.filter((s) => s.class_id !== cls.id));
     toast.info(
-      `Kelas "${deletedClass?.nama_kelas || ""}" dihapus`,
-      "Data kelas beserta daftar siswanya telah dihapus."
-    );
-    await revalidateWorkspaceRoutes();
-    router.refresh();
-  };
-
-  const handleAddStudent = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeClass) return;
-    setErrorMessage(null);
-
-    const check = validateStudentInput({
-      namaLengkap: studentName,
-      nisn: studentNisn,
-      jenisKelamin: studentGender,
-    });
-    if (!check.valid) {
-      setErrorMessage(check.error);
-      return;
-    }
-
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
-
-    setIsAddingStudent(true);
-    try {
-      const { data, error } = await supabase
-        .from("students")
-        .insert({
-          class_id: activeClass.id,
-          teacher_id: teacherId,
-          nama_lengkap: studentName.trim(),
-          nisn: studentNisn.trim() || null,
-          jenis_kelamin: studentGender,
-        })
-        .select("id, class_id, nama_lengkap, nisn, jenis_kelamin, created_at")
-        .single();
-
-      if (error || !data) {
-        const msg = error?.message || "Gagal menambahkan siswa.";
-        setErrorMessage(msg);
-        toast.error("Gagal menambahkan siswa", msg);
-        return;
-      }
-
-      const added = data as StudentSummaryRow;
-      setStudents((prev) => [...prev, added]);
-      setStudentName("");
-      setStudentNisn("");
-      toast.success(
-        `Siswa "${added.nama_lengkap}" berhasil ditambahkan`,
-        `Terdaftar di kelas ${activeClass.nama_kelas} (${activeClass.mata_pelajaran}).`
-      );
-      await revalidateWorkspaceRoutes();
-      router.refresh();
-    } finally {
-      setIsAddingStudent(false);
-    }
-  };
-
-  const handleDeleteStudent = async (studentId: string) => {
-    setErrorMessage(null);
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
-
-    const { error } = await supabase
-      .from("students")
-      .delete()
-      .eq("id", studentId)
-      .eq("teacher_id", teacherId);
-
-    if (error) {
-      const msg = error.message || "Gagal menghapus siswa.";
-      setErrorMessage(msg);
-      toast.error("Gagal menghapus siswa", msg);
-      return;
-    }
-
-    const removed = students.find((s) => s.id === studentId);
-    setStudents((prev) => prev.filter((s) => s.id !== studentId));
-    toast.info(
-      `Siswa "${removed?.nama_lengkap || ""}" dihapus`,
-      `Dihapus dari daftar kelas ${activeClass?.nama_kelas || "ini"}.`
+      `Kelas "${cls.nama_kelas}" dihapus`,
+      "Data rombel dan daftar siswanya telah dihapus."
     );
     await revalidateWorkspaceRoutes();
     router.refresh();
@@ -369,440 +278,309 @@ export function ClassesManager({
 
   return (
     <div className="max-w-7xl mx-auto py-4 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Header + Toolbar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-            Kelas Saya &amp; Daftar Siswa
+            Kelas Saya &amp; Siswa
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Kelola rombel dan siswa Anda. Setiap perubahan langsung memperbarui metrik Dashboard Guru.
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5 font-mono">
+            {classes.length} Rombel • {students.length} Siswa Terdaftar
           </p>
         </div>
 
-        <div className="w-full sm:w-64">
+        <Button
+          type="button"
+          variant="cobalt"
+          onClick={openCreateModal}
+          className="gap-1.5 shrink-0 self-start md:self-auto"
+        >
+          <Plus className="size-4" />
+          <span>Buat Kelas Baru</span>
+        </Button>
+      </div>
+
+      {/* Filter Strip (Single Search + Day Filter like Gambar 1) */}
+      <div className="rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shadow-2xs">
+        <div className="relative flex-1">
+          <Search className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <Input
             type="search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Filter kelas atau mapel..."
-            inputSize="default"
+            placeholder="Cari rombel atau mata pelajaran..."
+            inputSize="sm"
+            className="pl-9 border-transparent bg-slate-50 dark:bg-slate-950/70"
           />
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setDayFilter("ALL")}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              dayFilter === "ALL"
+                ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-2xs"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70"
+            }`}
+          >
+            Semua ({classes.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setDayFilter("TODAY")}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              dayFilter === "TODAY"
+                ? "bg-blue-600 text-white shadow-2xs"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70"
+            }`}
+          >
+            Hari Ini ({todayClassIds.size})
+          </button>
         </div>
       </div>
 
-      {errorMessage && (
+      {pageError && (
         <div
           role="alert"
           className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
         >
           <AlertCircle className="size-4 shrink-0 text-rose-600" />
-          <span>{errorMessage}</span>
+          <span>{pageError}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Form Buat Kelas + Daftar Kelas */}
-        <div className="lg:col-span-5 space-y-5">
-          <form
-            onSubmit={handleCreateClass}
-            className="rounded-[24px] bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-3.5"
-          >
-            <div className="flex items-center gap-2">
-              <div className="size-8 rounded-xl bg-blue-600 text-white flex items-center justify-center">
-                <Plus className="size-4" />
-              </div>
-              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                Buat Kelas Baru
-              </h2>
-            </div>
-
-            <div className="space-y-2.5">
-              <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                  Nama Kelas / Rombel
-                </label>
-                <Input
-                  value={namaKelas}
-                  onChange={(e) => setNamaKelas(e.target.value)}
-                  placeholder="Contoh: X IPA 1"
-                  required
-                  inputSize="default"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                  Mata Pelajaran
-                </label>
-                <Input
-                  value={mataPelajaran}
-                  onChange={(e) => setMataPelajaran(e.target.value)}
-                  placeholder="Contoh: Matematika Wajib"
-                  required
-                  inputSize="default"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                    Tingkat (Opsional)
-                  </label>
-                  <Input
-                    value={tingkat}
-                    onChange={(e) => setTingkat(e.target.value)}
-                    placeholder="cth: X / VII"
-                    inputSize="default"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                    Tahun Ajaran
-                  </label>
-                  <Input
-                    value={tahunAjaran}
-                    onChange={(e) => setTahunAjaran(e.target.value)}
-                    placeholder="2026/2027"
-                    inputSize="default"
-                  />
-                </div>
-              </div>
-
-              <JpDurationInputs
-                jpPerMinggu={jpPerMinggu}
-                menitPerJp={menitPerJp}
-                onJpChange={setJpPerMinggu}
-                onMenitChange={setMenitPerJp}
-                disabled={isCreatingClass}
-                idPrefix="create-class"
-              />
-            </div>
-
-            <Button
-              type="submit"
-              variant="cobalt"
-              isLoading={isCreatingClass}
-              className="w-full"
-            >
-              Simpan Kelas Baru
-            </Button>
-          </form>
-
-          <div className="rounded-[24px] bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-3">
-            <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-              Daftar Kelas ({filteredClasses.length})
-            </h2>
-
-            {filteredClasses.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-6 text-center text-xs text-slate-500">
-                Belum ada kelas. Gunakan formulir di atas untuk membuat kelas pertama Anda.
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {filteredClasses.map((cls) => {
-                  const isSelected = activeClass?.id === cls.id;
-                  const count = students.filter((s) => s.class_id === cls.id).length;
-                  return (
-                    <div
-                      key={cls.id}
-                      onClick={() => setSelectedClassId(cls.id)}
-                      className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
-                        isSelected
-                          ? "bg-blue-50/90 dark:bg-blue-950/50 border-blue-500 shadow-xs"
-                          : "bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-700 hover:border-blue-300"
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <School className="size-4 text-blue-600 shrink-0" />
-                          <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                            {cls.nama_kelas}
-                          </p>
-                        </div>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 truncate mt-0.5 flex items-center gap-1.5">
-                          <BookOpen className="size-3 shrink-0" />
-                          <span>{cls.mata_pelajaran}</span>
-                          <span>•</span>
-                          <span>{cls.jp_per_minggu ?? 2} JP ({cls.menit_per_jp ?? 45}m)</span>
-                          <span>•</span>
-                          <span>{count} Siswa</span>
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openEditClassModal(cls);
-                          }}
-                          aria-label={`Edit kelas ${cls.nama_kelas}`}
-                          title="Edit Kelas"
-                          className="p-2 rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
-                        >
-                          <Pencil className="size-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteClass(cls.id);
-                          }}
-                          aria-label={`Hapus kelas ${cls.nama_kelas}`}
-                          title="Hapus Kelas"
-                          className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+      {/* Grid Kartu Kelas (Gambar 1 Layout) */}
+      {filteredClasses.length === 0 ? (
+        <div className="rounded-[28px] border border-dashed border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 p-10 sm:p-12 text-center space-y-3">
+          <div className="mx-auto size-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <School className="size-6" />
           </div>
+          <h2 className="font-display text-lg font-extrabold text-slate-900 dark:text-white">
+            {classes.length === 0
+              ? "Belum Ada Kelas Terdaftar"
+              : "Tidak Ada Kelas yang Cocok"}
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+            {classes.length === 0
+              ? "Buat kelas pertama Anda untuk mengelola daftar siswa, jadwal mengajar, materi, presensi, hingga buku nilai dalam satu ruang."
+              : "Coba ubah kata kunci pencarian atau pilih filter Semua kelas."}
+          </p>
+          {classes.length === 0 && (
+            <div className="pt-2">
+              <Button type="button" variant="cobalt" onClick={openCreateModal} className="gap-1.5">
+                <Plus className="size-4" />
+                <span>Buat Kelas Pertama</span>
+              </Button>
+            </div>
+          )}
         </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+          {filteredClasses.map((cls) => {
+            const classStudents = students.filter((s) => s.class_id === cls.id);
+            const classSchedules = schedules.filter((s) => s.class_id === cls.id);
+            const classSessionsCount = sessions.filter((s) => s.class_id === cls.id).length;
+            const classMaterialsCount = materials.filter((m) => m.class_id === cls.id).length;
+            const previewStudents = classStudents.slice(0, 3);
+            const extraCount = Math.max(0, classStudents.length - 3);
 
-        {/* Detail Siswa di Kelas Terpilih */}
-        <div className="lg:col-span-7 rounded-[24px] bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5">
-          {activeClass ? (
-            <>
-              {recentlyCreatedClassId === activeClass.id && (
-                <div
-                  role="status"
-                  className="rounded-2xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/80 dark:bg-emerald-950/30 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
-                >
-                  <div className="flex items-start gap-2">
-                    <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <div className="space-y-0.5">
-                      <p className="font-bold text-emerald-900 dark:text-emerald-200">
-                        Kelas &ldquo;{activeClass.nama_kelas}&rdquo; berhasil disimpan!
+            const scheduleSummary =
+              classSchedules.length > 0
+                ? classSchedules
+                    .slice(0, 2)
+                    .map((s) => `${HARI_LABELS[s.hari]} ${s.jam_mulai}–${s.jam_selesai}`)
+                    .join(" • ")
+                : null;
+
+            return (
+              <div
+                key={cls.id}
+                className="group rounded-[24px] bg-white/85 dark:bg-slate-900/85 backdrop-blur-lg border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs hover:shadow-md hover:border-blue-300 dark:hover:border-blue-800 transition-all flex flex-col justify-between gap-4"
+              >
+                {/* Card Top */}
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Link
+                          href={`/kelas-saya/${cls.id}`}
+                          className="font-display text-xl font-extrabold text-slate-900 dark:text-white hover:text-blue-600 transition-colors truncate"
+                        >
+                          {cls.nama_kelas}
+                        </Link>
+                        {cls.tingkat && (
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10.5px] font-bold text-slate-600 dark:text-slate-300">
+                            Tingkat {cls.tingkat}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs font-medium text-slate-600 dark:text-slate-400 truncate mt-0.5">
+                        {cls.mata_pelajaran}
                       </p>
-                      <p className="text-emerald-800/90 dark:text-emerald-300/90">
-                        Anda bisa menambahkan daftar siswa di bawah ini (opsional), atau langsung atur jadwal mengajarnya.
-                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200/70 dark:border-blue-900 text-[10.5px] font-mono font-bold text-blue-700 dark:text-blue-300">
+                        {cls.jp_per_minggu ?? 2} JP
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(cls)}
+                        aria-label={`Edit kelas ${cls.nama_kelas}`}
+                        title="Edit Kelas"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
+                      >
+                        <Pencil className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteClass(cls)}
+                        aria-label={`Hapus kelas ${cls.nama_kelas}`}
+                        title="Hapus Kelas"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
                     </div>
                   </div>
-                  <Link
-                    href="/jadwal-saya"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-[11px] font-bold shrink-0 self-start sm:self-center"
-                  >
-                    <Calendar className="size-3.5" />
-                    <span>Atur Jadwal</span>
-                  </Link>
-                </div>
-              )}
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600">
-                    {activeClass.mata_pelajaran}
-                  </span>
-                  <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
-                    Kelola Siswa • {activeClass.nama_kelas}
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Masukkan nama siswa satu per satu di bawah ini (dapat diisi atau dilengkapi kapan saja).
-                  </p>
+                  {/* Schedule strip */}
+                  <div className="rounded-xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 px-3 py-2 flex items-center gap-2 text-xs">
+                    <Clock className="size-3.5 text-blue-600 shrink-0" />
+                    {scheduleSummary ? (
+                      <span className="font-mono font-semibold text-slate-700 dark:text-slate-200 truncate">
+                        {scheduleSummary}
+                        {classSchedules.length > 2 ? ` (+${classSchedules.length - 2})` : ""}
+                      </span>
+                    ) : (
+                      <Link
+                        href="/jadwal-saya"
+                        className="text-slate-500 hover:text-blue-600 font-medium truncate"
+                      >
+                        Belum ada jadwal • Atur jadwal →
+                      </Link>
+                    )}
+                  </div>
+
+                  {/* Materi & Pertemuan pill strip */}
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="rounded-xl bg-slate-50/60 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800 px-3 py-1.5 flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                      <BookOpen className="size-3.5 text-blue-600 shrink-0" />
+                      <span className="font-mono font-bold">{classMaterialsCount}</span>
+                      <span className="truncate">Materi</span>
+                    </div>
+                    <div className="rounded-xl bg-slate-50/60 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800 px-3 py-1.5 flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                      <Layers className="size-3.5 text-indigo-600 shrink-0" />
+                      <span className="font-mono font-bold">{classSessionsCount}</span>
+                      <span className="truncate">Pertemuan</span>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-bold text-slate-700 dark:text-slate-300">
-                    <Users className="size-3.5 text-blue-600" />
-                    {studentsInActiveClass.length} Siswa
-                  </span>
+
+                {/* Card Bottom: Avatars + Student Count + Masuk Kelas CTA */}
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2">
+                      {classStudents.length > 0 ? (
+                        <div className="flex -space-x-1.5 overflow-hidden shrink-0">
+                          {previewStudents.map((st, idx) => (
+                            <span
+                              key={st.id}
+                              className={`inline-flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-white dark:ring-slate-900 text-[9.5px] font-bold ${
+                                AVATAR_TONES[idx % AVATAR_TONES.length]
+                              }`}
+                            >
+                              {getInitials(st.nama_lengkap)}
+                            </span>
+                          ))}
+                          {extraCount > 0 && (
+                            <span className="inline-flex h-6 px-1.5 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700 ring-2 ring-white dark:ring-slate-900 text-[9.5px] font-mono font-bold text-slate-700 dark:text-slate-200">
+                              +{extraCount}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <Users className="size-4 text-slate-400 shrink-0" />
+                      )}
+                      <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200">
+                        {classStudents.length} Siswa
+                      </span>
+                    </div>
+                    {teacherName && (
+                      <p className="text-[10.5px] text-slate-500 truncate">
+                        Pengampu: {teacherName}
+                      </p>
+                    )}
+                  </div>
+
                   <Link
-                    href={`/kelas-saya/${activeClass.id}`}
-                    className="inline-flex items-center gap-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 text-xs font-bold shadow-xs transition-colors"
+                    href={`/kelas-saya/${cls.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-blue-600 dark:hover:bg-blue-500 dark:hover:text-white px-3.5 py-2 text-xs font-bold shadow-2xs transition-colors shrink-0"
                   >
-                    <span>Buka Kelas</span>
+                    <span>Masuk Kelas</span>
                     <ArrowUpRight className="size-3.5" />
                   </Link>
                 </div>
               </div>
-
-              <form onSubmit={handleAddStudent} className="space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                  <div className="sm:col-span-7">
-                    <Input
-                      value={studentName}
-                      onChange={(e) => setStudentName(e.target.value)}
-                      placeholder="Nama Lengkap Siswa"
-                      required
-                      inputSize="default"
-                    />
-                  </div>
-                  <div className="sm:col-span-5">
-                    <Input
-                      value={studentNisn}
-                      onChange={(e) => setStudentNisn(e.target.value)}
-                      placeholder="NISN (Opsional)"
-                      inputSize="default"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0">
-                      Jenis Kelamin:
-                    </span>
-                    <div
-                      role="group"
-                      aria-label="Jenis Kelamin Siswa"
-                      className="inline-grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700"
-                    >
-                      <button
-                        type="button"
-                        aria-pressed={studentGender === "L"}
-                        onClick={() => setStudentGender("L")}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                          studentGender === "L"
-                            ? "bg-white dark:bg-slate-900 text-[#2563EB] dark:text-blue-400 shadow-2xs"
-                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                        }`}
-                      >
-                        Laki-laki
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={studentGender === "P"}
-                        onClick={() => setStudentGender("P")}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                          studentGender === "P"
-                            ? "bg-white dark:bg-slate-900 text-[#2563EB] dark:text-blue-400 shadow-2xs"
-                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                        }`}
-                      >
-                        Perempuan
-                      </button>
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isAddingStudent}
-                    className="h-10 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 shadow-xs shrink-0"
-                  >
-                    {isAddingStudent ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <>
-                        <UserPlus className="size-3.5" />
-                        <span>Tambah Siswa</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-
-              {studentsInActiveClass.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-8 text-center text-sm text-slate-500">
-                  Belum ada siswa di kelas {activeClass.nama_kelas}. Tambahkan siswa lewat formulir
-                  di atas.
-                </div>
-              ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
-                  {studentsInActiveClass.map((student, idx) => (
-                    <div
-                      key={student.id}
-                      className="flex items-center justify-between gap-3 px-4 py-3 bg-white dark:bg-slate-900/50 hover:bg-slate-50 dark:hover:bg-slate-800/40"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="size-7 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-bold flex items-center justify-center shrink-0">
-                          {idx + 1}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
-                            {student.nama_lengkap}
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            {student.jenis_kelamin === "P" ? "Perempuan" : "Laki-laki"}
-                            {student.nisn ? ` • NISN: ${student.nisn}` : ""}
-                          </p>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteStudent(student.id)}
-                        aria-label={`Hapus ${student.nama_lengkap}`}
-                        className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="py-12 text-center space-y-2">
-              <School className="size-10 text-slate-400 mx-auto" />
-              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                Pilih atau Buat Kelas Terlebih Dahulu
-              </p>
-              <p className="text-xs text-slate-500">
-                Setelah membuat kelas di panel kiri, Anda dapat menambahkan daftar siswa di sini.
-              </p>
-            </div>
-          )}
+            );
+          })}
         </div>
-      </div>
+      )}
 
-      {editingClass && (
+      {/* Modal Buat / Edit Kelas Baru */}
+      {isModalOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-labelledby="edit-class-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
-          onClick={() => !isUpdatingClass && setEditingClass(null)}
+          aria-labelledby="class-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto"
         >
-          <div
-            className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
-              <div>
+          <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 my-auto">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <div className="size-8 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+                  {editingClass ? <Pencil className="size-4" /> : <Plus className="size-4" />}
+                </div>
                 <h2
-                  id="edit-class-modal-title"
-                  className="font-display text-lg font-bold text-slate-900 dark:text-white"
+                  id="class-modal-title"
+                  className="font-display text-lg font-extrabold text-slate-900 dark:text-white"
                 >
-                  Edit Data Kelas
+                  {editingClass ? `Edit Kelas: ${editingClass.nama_kelas}` : "Buat Kelas Baru"}
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Perbarui nama kelas, mata pelajaran, beban JP, dan durasi per JP.
-                </p>
               </div>
               <button
                 type="button"
-                disabled={isUpdatingClass}
-                onClick={() => setEditingClass(null)}
-                aria-label="Tutup dialog edit kelas"
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                onClick={() => setIsModalOpen(false)}
+                disabled={isSavingClass}
+                aria-label="Tutup modal kelas"
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
               >
                 <X className="size-4" />
               </button>
             </div>
 
-            <form onSubmit={handleUpdateClass} className="p-5 space-y-3.5">
-              {editErrorMessage && (
-                <div
-                  role="alert"
-                  className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
-                >
-                  <AlertCircle className="size-4 shrink-0 text-rose-600" />
-                  <span>{editErrorMessage}</span>
-                </div>
-              )}
+            {modalError && (
+              <div
+                role="alert"
+                className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
+              >
+                <AlertCircle className="size-4 shrink-0 text-rose-600" />
+                <span>{modalError}</span>
+              </div>
+            )}
 
+            <form onSubmit={handleSaveClass} className="space-y-3.5">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Nama Kelas / Rombel
                 </label>
                 <Input
-                  value={editNamaKelas}
-                  onChange={(e) => setEditNamaKelas(e.target.value)}
+                  value={formNamaKelas}
+                  onChange={(e) => setFormNamaKelas(e.target.value)}
+                  placeholder="Contoh: X TO 1 atau X IPA 1"
                   required
+                  autoFocus
                   inputSize="default"
                 />
               </div>
@@ -812,8 +590,9 @@ export function ClassesManager({
                   Mata Pelajaran
                 </label>
                 <Input
-                  value={editMataPelajaran}
-                  onChange={(e) => setEditMataPelajaran(e.target.value)}
+                  value={formMapel}
+                  onChange={(e) => setFormMapel(e.target.value)}
+                  placeholder="Contoh: KKA (Koding & Kecerdasan Artifisial)"
                   required
                   inputSize="default"
                 />
@@ -825,9 +604,9 @@ export function ClassesManager({
                     Tingkat (Opsional)
                   </label>
                   <Input
-                    value={editTingkat}
-                    onChange={(e) => setEditTingkat(e.target.value)}
-                    placeholder="cth: X / VII / 4"
+                    value={formTingkat}
+                    onChange={(e) => setFormTingkat(e.target.value)}
+                    placeholder="cth: X / 10 / VII"
                     inputSize="default"
                   />
                 </div>
@@ -836,8 +615,8 @@ export function ClassesManager({
                     Tahun Ajaran
                   </label>
                   <Input
-                    value={editTahunAjaran}
-                    onChange={(e) => setEditTahunAjaran(e.target.value)}
+                    value={formTahunAjaran}
+                    onChange={(e) => setFormTahunAjaran(e.target.value)}
                     placeholder="2026/2027"
                     inputSize="default"
                   />
@@ -845,27 +624,37 @@ export function ClassesManager({
               </div>
 
               <JpDurationInputs
-                jpPerMinggu={editJpPerMinggu}
-                menitPerJp={editMenitPerJp}
-                onJpChange={setEditJpPerMinggu}
-                onMenitChange={setEditMenitPerJp}
-                disabled={isUpdatingClass}
-                idPrefix="edit-class"
+                jpPerMinggu={formJp}
+                menitPerJp={formMenit}
+                onJpChange={setFormJp}
+                onMenitChange={setFormMenit}
+                disabled={isSavingClass}
+                idPrefix="modal-class"
               />
 
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={isUpdatingClass}
-                  onClick={() => setEditingClass(null)}
-                >
-                  Batal
-                </Button>
-                <Button type="submit" variant="cobalt" size="sm" isLoading={isUpdatingClass}>
-                  Simpan Perubahan
-                </Button>
+              <div className="flex items-center justify-between gap-2 pt-2">
+                {!editingClass && (
+                  <Link
+                    href="/jadwal-saya"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+                  >
+                    <Calendar className="size-3.5" />
+                    <span>Atur Jadwal Nanti</span>
+                  </Link>
+                )}
+                <div className="flex items-center gap-2 ml-auto">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={isSavingClass}
+                    onClick={() => setIsModalOpen(false)}
+                  >
+                    Batal
+                  </Button>
+                  <Button type="submit" variant="cobalt" isLoading={isSavingClass}>
+                    {editingClass ? "Simpan Perubahan" : "Simpan Kelas Baru"}
+                  </Button>
+                </div>
               </div>
             </form>
           </div>

@@ -21,6 +21,7 @@ export interface ClassSummaryRow {
   tahun_ajaran?: string | null;
   jp_per_minggu?: number | null;
   menit_per_jp?: number | null;
+  join_code?: string | null;
   created_at?: string;
 }
 
@@ -135,4 +136,37 @@ export function computeTeacherDashboardMetrics(
     totalTugasPerluDiperiksa: 0,
     totalCbtAktif: 0,
   };
+}
+
+const JOIN_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/**
+ * Generates a short human-readable student join code prefixed by the class name.
+ */
+export function generateClassJoinCode(namaKelas: string): string {
+  const prefix = namaKelas
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 6) || "KELAS";
+  let suffix = "";
+  for (let i = 0; i < 4; i++) {
+    const idx = Math.floor(Math.random() * JOIN_CODE_CHARS.length);
+    suffix += JOIN_CODE_CHARS[idx] ?? "X";
+  }
+  return `${prefix}-${suffix}`;
+}
+
+/**
+ * Counts male, female, and total enrolled students in a class.
+ */
+export function countStudentGenderRatio(
+  students: Array<{ jenis_kelamin?: "L" | "P" | null }>
+): { male: number; female: number; total: number } {
+  let male = 0;
+  let female = 0;
+  for (const s of students) {
+    if (s.jenis_kelamin === "L") male++;
+    else if (s.jenis_kelamin === "P") female++;
+  }
+  return { male, female, total: students.length };
 }

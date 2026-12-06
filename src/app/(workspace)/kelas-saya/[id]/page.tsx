@@ -14,7 +14,7 @@ import { computeClassPerformanceSummary } from "@/lib/teacher/grades";
 
 export const metadata: Metadata = {
   title: "Detail Kelas — Ruang Pintar",
-  description: "Ruang kerja terpadu untuk ringkasan kelas, siswa, dan presensi harian.",
+  description: "Ruang kerja terpadu untuk ringkasan kelas, siswa, presensi harian, dan pengaturan kelas.",
 };
 
 export default async function ClassHubPage({
@@ -51,26 +51,31 @@ export default async function ClassHubPage({
 
   const rawTab = (query.tab || "").toUpperCase();
   const initialTab: ClassHubTab =
-    rawTab === "SISWA" || rawTab === "PRESENSI" ? rawTab : "RINGKASAN";
+    rawTab === "SISWA" || rawTab === "PRESENSI" || rawTab === "PENGATURAN"
+      ? rawTab
+      : "RINGKASAN";
 
   const classMaterials = materials.filter((m) => m.class_id === classItem.id);
   const classAssessments = assessments.filter((a) => a.class_id === classItem.id);
+  const classGradeEntries = gradeEntries.filter((g) => g.class_id === classItem.id);
   const perf = computeClassPerformanceSummary(
     [classItem],
     classAssessments,
-    gradeEntries.filter((g) => g.class_id === classItem.id)
+    classGradeEntries
   );
 
   return (
     <ClassHubDetail
       teacherId={user.id}
+      teacherName={user.nama_lengkap}
       classItem={classItem}
       initialStudents={students.filter((s) => s.class_id === classItem.id)}
       classSchedules={schedules.filter((s) => s.class_id === classItem.id)}
       initialSessions={sessions.filter((s) => s.class_id === classItem.id)}
       initialRecords={records.filter((r) => r.class_id === classItem.id)}
       materialsCount={classMaterials.length}
-      assessmentsCount={classAssessments.length}
+      classAssessments={classAssessments}
+      classGradeEntries={classGradeEntries}
       classAverageScore={perf.perClassAverage.get(classItem.id) ?? null}
       initialTab={initialTab}
       todayDateStr={getTodayJakartaDateString()}

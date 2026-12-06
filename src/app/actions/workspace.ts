@@ -36,7 +36,6 @@ const WORKSPACE_PATHS = [
   "/presensi-kelas",
   "/materi",
   "/penilaian",
-  "/data-siswa",
   "/profil",
 ] as const;
 

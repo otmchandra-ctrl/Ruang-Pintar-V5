@@ -69,13 +69,6 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         roles: ["TEACHER"],
       },
       {
-        id: "teacher-students",
-        title: "Data Siswa",
-        href: "/data-siswa",
-        iconName: "UserSquare2",
-        roles: ["TEACHER"],
-      },
-      {
         id: "teacher-materials",
         title: "Materi Pembelajaran",
         href: "/materi",

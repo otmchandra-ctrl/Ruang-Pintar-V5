@@ -5,6 +5,8 @@ import {
   validateStudentInput,
   computeTeacherDashboardMetrics,
   getDefaultMinutesPerJp,
+  generateClassJoinCode,
+  countStudentGenderRatio,
 } from "./classes.ts";
 
 describe("validateClassInput", () => {
@@ -135,5 +137,22 @@ describe("computeTeacherDashboardMetrics", () => {
     assert.equal(metrics.totalRombel, 0);
     assert.equal(metrics.uniqueMapelsCount, 0);
     assert.equal(metrics.totalSiswaBinaan, 0);
+  });
+});
+
+describe("generateClassJoinCode & countStudentGenderRatio", () => {
+  it("menghasilkan kode gabung kelas berawalan kode nama kelas dan akhiran acak alfanumerik", () => {
+    const code = generateClassJoinCode("X DKV 1");
+    assert.match(code, /^XDKV1-[A-Z0-9]{4}$/);
+  });
+
+  it("menghitung rasio siswa Laki-laki dan Perempuan secara akurat", () => {
+    const ratio = countStudentGenderRatio([
+      { jenis_kelamin: "L" },
+      { jenis_kelamin: "P" },
+      { jenis_kelamin: "P" },
+      { jenis_kelamin: null },
+    ]);
+    assert.deepEqual(ratio, { male: 1, female: 2, total: 4 });
   });
 });

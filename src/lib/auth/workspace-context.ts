@@ -79,7 +79,7 @@ export async function fetchTeacherClassesAndStudents(teacherId: string): Promise
   const [classesRes, studentsRes] = await Promise.all([
     supabase
       .from("classes")
-      .select("id, nama_kelas, mata_pelajaran, tingkat, tahun_ajaran, jp_per_minggu, menit_per_jp, created_at")
+      .select("id, nama_kelas, mata_pelajaran, tingkat, tahun_ajaran, jp_per_minggu, menit_per_jp, join_code, created_at")
       .eq("teacher_id", teacherId)
       .order("created_at", { ascending: false }),
     supabase

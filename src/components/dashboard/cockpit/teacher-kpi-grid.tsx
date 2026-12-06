@@ -63,7 +63,7 @@ export function TeacherKpiGrid({
       </StaggerItem>
 
       <StaggerItem>
-        <Link href="/data-siswa" className="block h-full group">
+        <Link href="/kelas-saya" className="block h-full group">
           <InteractiveCard
             hoverY={-3}
             hoverScale={1.02}
