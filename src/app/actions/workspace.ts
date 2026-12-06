@@ -8,7 +8,13 @@ import {
   type OnboardingWizardPayload,
 } from "@/lib/teacher/onboarding-wizard";
 
-const WORKSPACE_PATHS = ["/dashboard", "/kelas-saya", "/data-siswa", "/profil"] as const;
+const WORKSPACE_PATHS = [
+  "/dashboard",
+  "/kelas-saya",
+  "/jadwal-saya",
+  "/data-siswa",
+  "/profil",
+] as const;
 
 function revalidateAllWorkspacePaths() {
   for (const path of WORKSPACE_PATHS) {

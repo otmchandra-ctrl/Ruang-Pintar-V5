@@ -3,6 +3,12 @@ import Link from "next/link";
 import { GraduationCap, ClipboardCheck, BookOpen } from "lucide-react";
 import type { ShellUser } from "@/components/shell/navigation";
 import type { ClassSummaryRow, TeacherDashboardMetrics } from "@/lib/teacher/classes";
+import {
+  HARI_LABELS,
+  formatJamKeLabel,
+  getTimelineSummary,
+  type TeachingScheduleRow,
+} from "@/lib/teacher/schedules";
 import { TeacherTrialPill } from "./cockpit/teacher-trial-pill";
 import { TeacherHeroActions } from "./cockpit/teacher-hero-actions";
 import { TeacherKpiGrid } from "./cockpit/teacher-kpi-grid";
@@ -14,12 +20,14 @@ import { TeacherOnboardingGate } from "./teacher-onboarding-modal";
 export interface TeacherDashboardProps {
   user: ShellUser;
   classes: ClassSummaryRow[];
+  schedules?: TeachingScheduleRow[];
   metrics: TeacherDashboardMetrics;
 }
 
 export function TeacherDashboard({
   user,
   classes,
+  schedules = [],
   metrics,
 }: TeacherDashboardProps) {
   const schoolDisplay =
@@ -27,6 +35,31 @@ export function TeacherDashboard({
     (user.teacher_mode === "TRIAL"
       ? "Ruang Kelas Mandiri (Trial 30 Hari)"
       : "Belum terhubung ke sekolah");
+
+  const timelineSummary = getTimelineSummary(schedules, classes);
+
+  const heroDescription = (() => {
+    if (timelineSummary.todayBlocks.length > 0 && timelineSummary.activeHeroBlock) {
+      const hero = timelineSummary.activeHeroBlock;
+      return `Anda memiliki ${timelineSummary.todayBlocks.length} sesi mengajar hari ini. Sesi ${
+        hero.status === "BERLANGSUNG" ? "berlangsung" : "terdekat"
+      }: ${hero.nama_kelas} • ${hero.mata_pelajaran} (${formatJamKeLabel(
+        hero.jam_ke_mulai,
+        hero.jam_ke_selesai
+      )}, ${hero.jam_mulai}–${hero.jam_selesai} WIB).`;
+    }
+    if (timelineSummary.nextBlock) {
+      const next = timelineSummary.nextBlock;
+      return `Tidak ada jadwal mengajar hari ini. Jadwal berikutnya: ${HARI_LABELS[next.hari]}, ${formatJamKeLabel(
+        next.jam_ke_mulai,
+        next.jam_ke_selesai
+      )} (${next.jam_mulai}–${next.jam_selesai} WIB) — ${next.nama_kelas} • ${next.mata_pelajaran}.`;
+    }
+    if (metrics.totalRombel === 0) {
+      return `Selamat datang di Ruang Pintar (${schoolDisplay}). Buat kelas pertama Anda melalui tombol Kelola Kelas Saya untuk mulai mencatat siswa dan jadwal mengajar.`;
+    }
+    return `Anda mengelola ${metrics.totalRombel} kelas aktif dengan total ${metrics.totalSiswaBinaan} siswa pada ${metrics.uniqueMapelsCount} mata pelajaran. Atur hari & jam mengajar di menu Jadwal Mengajar.`;
+  })();
 
   const rombelOptions = classes.map((c) => ({
     id: c.id,
@@ -93,9 +126,7 @@ export function TeacherDashboard({
                     Halo, {user.nama_lengkap}!
                   </h1>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
-                    {metrics.totalRombel === 0
-                      ? `Selamat datang di Ruang Pintar (${schoolDisplay}). Buat kelas pertama Anda melalui tombol Kelola Kelas Saya untuk mulai mencatat siswa dan aktivitas KBM.`
-                      : `Anda mengelola ${metrics.totalRombel} kelas aktif dengan total ${metrics.totalSiswaBinaan} siswa terdaftar pada ${metrics.uniqueMapelsCount} mata pelajaran di ${schoolDisplay}.`}
+                    {heroDescription}
                   </p>
                 </div>
 
@@ -136,7 +167,11 @@ export function TeacherDashboard({
 
           {/* RIGHT RAIL (4 Cols) */}
           <div className="order-1 md:order-2 xl:order-2 xl:col-span-4">
-            <TeachingTimelineRail classes={classes} schoolDisplay={schoolDisplay} />
+            <TeachingTimelineRail
+              classes={classes}
+              timelineSummary={timelineSummary}
+              schoolDisplay={schoolDisplay}
+            />
           </div>
         </div>
       </div>

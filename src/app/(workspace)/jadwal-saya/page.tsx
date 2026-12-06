@@ -1,15 +1,28 @@
 import type { Metadata } from "next";
-import { ModulePlaceholderPage } from "@/components/shell/module-coming-soon";
+import { ScheduleManager } from "@/components/teacher/ScheduleManager";
+import {
+  requireWorkspaceContext,
+  fetchTeacherClassesAndStudents,
+  fetchTeacherSchedules,
+} from "@/lib/auth/workspace-context";
 
-export const metadata: Metadata = { title: "Jadwal Mengajar — Ruang Pintar" };
+export const metadata: Metadata = {
+  title: "Jadwal Mengajar — Ruang Pintar",
+  description: "Kelola hari, jam ke-berapa, dan waktu mengajar per kelas.",
+};
 
-export default function JadwalSayaPage() {
+export default async function JadwalSayaPage() {
+  const { user } = await requireWorkspaceContext();
+  const [{ classes }, schedules] = await Promise.all([
+    fetchTeacherClassesAndStudents(user.id),
+    fetchTeacherSchedules(user.id),
+  ]);
+
   return (
-    <ModulePlaceholderPage
-      title="Jadwal Mengajar Guru"
-      description="Pengaturan jadwal jam pelajaran mingguan guru dan pengingat sesi KBM akan dihubungkan ke daftar kelas Anda."
-      breadcrumbLabel="Jadwal Mengajar"
-      href="/jadwal-saya"
+    <ScheduleManager
+      teacherId={user.id}
+      classes={classes}
+      initialSchedules={schedules}
     />
   );
 }

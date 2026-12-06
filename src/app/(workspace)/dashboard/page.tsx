@@ -4,6 +4,7 @@ import { GuardianDashboard } from "@/components/dashboard/guardian-dashboard";
 import {
   requireWorkspaceContext,
   fetchTeacherClassesAndStudents,
+  fetchTeacherSchedules,
 } from "@/lib/auth/workspace-context";
 import { computeTeacherDashboardMetrics } from "@/lib/teacher/classes";
 
@@ -19,8 +20,18 @@ export default async function DashboardPage() {
     return <GuardianDashboard user={user} />;
   }
 
-  const { classes, students } = await fetchTeacherClassesAndStudents(user.id);
+  const [{ classes, students }, schedules] = await Promise.all([
+    fetchTeacherClassesAndStudents(user.id),
+    fetchTeacherSchedules(user.id),
+  ]);
   const metrics = computeTeacherDashboardMetrics(classes, students);
 
-  return <TeacherDashboard user={user} classes={classes} metrics={metrics} />;
+  return (
+    <TeacherDashboard
+      user={user}
+      classes={classes}
+      schedules={schedules}
+      metrics={metrics}
+    />
+  );
 }

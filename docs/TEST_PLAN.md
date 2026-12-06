@@ -22,7 +22,7 @@ Jalur dengan observable behavior dan risiko regresi tinggi yang dilindungi denga
 *Pengecualian TDD:* Styling Tailwind, layout *frosted glass*, dan salin aset ilustrasi statis tidak dipaksakan unit test komponen UI; diverifikasi melalui typecheck, `eslint`, build Next.js, dan inspeksi visual/kode.
 
 ## 2. Daftar Pemeriksaan & Bukti (`VERIFY`)
-- Unit Test (`node --test src/lib/auth/*.test.ts src/lib/teacher/*.test.ts`): **PASS** (27/27 lulus across 11 suites dengan siklus RED → GREEN, termasuk validasi JP/durasi, `getDefaultMinutesPerJp`, dan agregasi `totalMenitMinggu`).
+- Unit Test (`node --test src/lib/auth/*.test.ts src/lib/teacher/*.test.ts`): **PASS** (33/33 lulus across 15 suites dengan siklus RED → GREEN, termasuk kalkulasi jam jadwal, deteksi bentrok, dan ringkasan timeline Dashboard).
 - Typecheck (`npx next typegen; npx tsc --noEmit`): **PASS** (exit code 0, tanpa error).
 - Lint (`npm run lint`): **PASS** (exit code 0, tanpa error/warning).
 - Production Build (`npm run build`): **PASS** (exit code 0; seluruh 27 rute berhasil dibangun).

@@ -8,6 +8,7 @@ import {
 import { calculateTrialStatus } from "@/lib/auth/onboarding";
 import type { ShellUser } from "@/components/shell/navigation";
 import type { ClassSummaryRow, StudentSummaryRow } from "@/lib/teacher/classes";
+import type { TeachingScheduleRow } from "@/lib/teacher/schedules";
 
 export interface WorkspaceSessionContext {
   user: ShellUser;
@@ -89,4 +90,26 @@ export async function fetchTeacherClassesAndStudents(teacherId: string): Promise
     classes: (classesRes.data || []) as ClassSummaryRow[],
     students: (studentsRes.data || []) as StudentSummaryRow[],
   };
+}
+
+/**
+ * Fetches weekly teaching schedules owned by the authenticated teacher under RLS.
+ */
+export async function fetchTeacherSchedules(
+  teacherId: string
+): Promise<TeachingScheduleRow[]> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return [];
+  }
+
+  const { data } = await supabase
+    .from("teaching_schedules")
+    .select(
+      "id, class_id, hari, jam_ke_mulai, jam_ke_selesai, jam_mulai, jam_selesai, ruangan, catatan, created_at"
+    )
+    .eq("teacher_id", teacherId)
+    .order("jam_mulai", { ascending: true });
+
+  return (data || []) as TeachingScheduleRow[];
 }
