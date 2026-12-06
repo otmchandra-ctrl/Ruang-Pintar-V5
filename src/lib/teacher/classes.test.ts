@@ -4,6 +4,7 @@ import {
   validateClassInput,
   validateStudentInput,
   computeTeacherDashboardMetrics,
+  getDefaultMinutesPerJp,
 } from "./classes.ts";
 
 describe("validateClassInput", () => {
@@ -18,16 +19,47 @@ describe("validateClassInput", () => {
     );
   });
 
-  it("menerima input kelas yang valid", () => {
+  it("menolak nilai jpPerMinggu atau menitPerJp di luar rentang wajar", () => {
+    assert.equal(
+      validateClassInput({
+        namaKelas: "X IPA 1",
+        mataPelajaran: "Matematika",
+        jpPerMinggu: 0,
+        menitPerJp: 45,
+      }).valid,
+      false
+    );
+    assert.equal(
+      validateClassInput({
+        namaKelas: "X IPA 1",
+        mataPelajaran: "Matematika",
+        jpPerMinggu: 3,
+        menitPerJp: 10,
+      }).valid,
+      false
+    );
+  });
+
+  it("menerima input kelas yang valid beserta JP dan durasi", () => {
     assert.deepEqual(
       validateClassInput({
         namaKelas: "X IPA 1",
         mataPelajaran: "Matematika Wajib",
         tingkat: "X",
         tahunAjaran: "2026/2027",
+        jpPerMinggu: 3,
+        menitPerJp: 45,
       }),
       { valid: true, error: null }
     );
+  });
+
+  it("mengembalikan durasi default JP sesuai jenjang sekolah", () => {
+    assert.equal(getDefaultMinutesPerJp("SD"), 35);
+    assert.equal(getDefaultMinutesPerJp("SMP"), 40);
+    assert.equal(getDefaultMinutesPerJp("SMA"), 45);
+    assert.equal(getDefaultMinutesPerJp("SMK"), 45);
+    assert.equal(getDefaultMinutesPerJp(null), 45);
   });
 });
 
@@ -59,9 +91,25 @@ describe("computeTeacherDashboardMetrics", () => {
   it("menghitung metrik KPI guru secara akurat dari data kelas dan siswa", () => {
     const metrics = computeTeacherDashboardMetrics(
       [
-        { id: "c1", nama_kelas: "X IPA 1", mata_pelajaran: "Matematika" },
-        { id: "c2", nama_kelas: "X IPA 2", mata_pelajaran: "matematika " },
-        { id: "c3", nama_kelas: "XI IPS 1", mata_pelajaran: "Statistika" },
+        {
+          id: "c1",
+          nama_kelas: "X IPA 1",
+          mata_pelajaran: "Matematika",
+          jp_per_minggu: 3,
+          menit_per_jp: 45,
+        },
+        {
+          id: "c2",
+          nama_kelas: "X IPA 2",
+          mata_pelajaran: "matematika ",
+          jp_per_minggu: 3,
+          menit_per_jp: 40,
+        },
+        {
+          id: "c3",
+          nama_kelas: "XI IPS 1",
+          mata_pelajaran: "Statistika",
+        },
       ],
       [
         { id: "s1", class_id: "c1" },
@@ -75,7 +123,8 @@ describe("computeTeacherDashboardMetrics", () => {
       activeAssignmentsCount: 3,
       uniqueMapelsCount: 2,
       totalSiswaBinaan: 3,
-      totalJamMinggu: 6,
+      totalJamMinggu: 8,
+      totalMenitMinggu: 345,
       totalTugasPerluDiperiksa: 0,
       totalCbtAktif: 0,
     });

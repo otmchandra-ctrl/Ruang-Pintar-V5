@@ -122,6 +122,7 @@ export function TeacherDashboard({
               uniqueMapelsCount={metrics.uniqueMapelsCount}
               totalSiswaBinaan={metrics.totalSiswaBinaan}
               totalJamMinggu={metrics.totalJamMinggu}
+              totalMenitMinggu={metrics.totalMenitMinggu}
               totalTugasPerluDiperiksa={metrics.totalTugasPerluDiperiksa}
               totalCbtAktif={metrics.totalCbtAktif}
             />

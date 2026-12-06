@@ -3,6 +3,8 @@ export interface ClassValidationInput {
   mataPelajaran: string;
   tingkat?: string | null;
   tahunAjaran?: string | null;
+  jpPerMinggu?: number | null;
+  menitPerJp?: number | null;
 }
 
 export interface StudentValidationInput {
@@ -17,6 +19,8 @@ export interface ClassSummaryRow {
   mata_pelajaran: string;
   tingkat?: string | null;
   tahun_ajaran?: string | null;
+  jp_per_minggu?: number | null;
+  menit_per_jp?: number | null;
   created_at?: string;
 }
 
@@ -35,8 +39,25 @@ export interface TeacherDashboardMetrics {
   uniqueMapelsCount: number;
   totalSiswaBinaan: number;
   totalJamMinggu: number;
+  totalMenitMinggu: number;
   totalTugasPerluDiperiksa: number;
   totalCbtAktif: number;
+}
+
+/**
+ * Returns typical default minutes per JP based on school jenjang.
+ */
+export function getDefaultMinutesPerJp(jenjang: string | null | undefined): number {
+  switch (jenjang) {
+    case "SD":
+      return 35;
+    case "SMP":
+      return 40;
+    case "SMA":
+    case "SMK":
+    default:
+      return 45;
+  }
 }
 
 export function validateClassInput(input: ClassValidationInput): {
@@ -49,6 +70,18 @@ export function validateClassInput(input: ClassValidationInput): {
 
   if (input.mataPelajaran.trim().length < 2) {
     return { valid: false, error: "Nama mata pelajaran minimal 2 karakter." };
+  }
+
+  if (input.jpPerMinggu !== undefined && input.jpPerMinggu !== null) {
+    if (!Number.isInteger(input.jpPerMinggu) || input.jpPerMinggu < 1 || input.jpPerMinggu > 40) {
+      return { valid: false, error: "Beban JP per minggu harus antara 1 sampai 40 JP." };
+    }
+  }
+
+  if (input.menitPerJp !== undefined && input.menitPerJp !== null) {
+    if (!Number.isInteger(input.menitPerJp) || input.menitPerJp < 15 || input.menitPerJp > 120) {
+      return { valid: false, error: "Durasi per JP harus antara 15 sampai 120 menit." };
+    }
   }
 
   return { valid: true, error: null };
@@ -86,12 +119,19 @@ export function computeTeacherDashboardMetrics(
       .filter((name) => name.length > 0)
   );
 
+  const totalJamMinggu = classes.reduce((sum, item) => sum + (item.jp_per_minggu ?? 2), 0);
+  const totalMenitMinggu = classes.reduce(
+    (sum, item) => sum + (item.jp_per_minggu ?? 2) * (item.menit_per_jp ?? 45),
+    0
+  );
+
   return {
     totalRombel: classes.length,
     activeAssignmentsCount: classes.length,
     uniqueMapelsCount: uniqueMapels.size,
     totalSiswaBinaan: students.length,
-    totalJamMinggu: classes.length * 2,
+    totalJamMinggu,
+    totalMenitMinggu,
     totalTugasPerluDiperiksa: 0,
     totalCbtAktif: 0,
   };

@@ -29,6 +29,8 @@ import {
   completeTeacherOnboardingAction,
   skipTeacherOnboardingAction,
 } from "@/app/actions/workspace";
+import { getDefaultMinutesPerJp } from "@/lib/teacher/classes";
+import { JpDurationInputs } from "@/components/teacher/JpDurationInputs";
 
 interface TeacherOnboardingModalProps {
   user: ShellUser;
@@ -56,6 +58,10 @@ export function TeacherOnboardingModal({
   const [namaKelas, setNamaKelas] = React.useState<string>("");
   const [tingkat, setTingkat] = React.useState<string>(
     getGradeLevelsByJenjang(initialJenjang)[0] ?? ""
+  );
+  const [jpPerMinggu, setJpPerMinggu] = React.useState<number>(2);
+  const [menitPerJp, setMenitPerJp] = React.useState<number>(
+    getDefaultMinutesPerJp(initialJenjang)
   );
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
@@ -109,6 +115,8 @@ export function TeacherOnboardingModal({
         mataPelajaran,
         namaKelas,
         tingkat: activeTingkat,
+        jpPerMinggu,
+        menitPerJp,
       });
 
       if (!result.ok) {
@@ -299,6 +307,7 @@ export function TeacherOnboardingModal({
                     onChange={(e) => {
                       const nextJenjang = e.target.value as WizardSchoolJenjang;
                       setJenjang(nextJenjang);
+                      setMenitPerJp(getDefaultMinutesPerJp(nextJenjang));
                       const nextGrades = getGradeLevelsByJenjang(nextJenjang);
                       if (!nextGrades.includes(tingkat)) {
                         setTingkat(nextGrades[0] ?? "");
@@ -420,6 +429,15 @@ export function TeacherOnboardingModal({
                   })}
                 </div>
               </div>
+
+              <JpDurationInputs
+                jpPerMinggu={jpPerMinggu}
+                menitPerJp={menitPerJp}
+                onJpChange={setJpPerMinggu}
+                onMenitChange={setMenitPerJp}
+                disabled={isSaving}
+                idPrefix="onboarding"
+              />
             </form>
           )}
         </div>

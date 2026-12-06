@@ -6,26 +6,31 @@ import {
   AlertCircle,
   BookOpen,
   Loader2,
+  Pencil,
   Plus,
   School,
   Trash2,
   UserPlus,
   Users,
+  X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { revalidateWorkspaceRoutes } from "@/app/actions/workspace";
 import {
+  getDefaultMinutesPerJp,
   validateClassInput,
   validateStudentInput,
   type ClassSummaryRow,
   type StudentSummaryRow,
 } from "@/lib/teacher/classes";
+import { JpDurationInputs } from "./JpDurationInputs";
 
 export interface ClassesManagerProps {
   teacherId: string;
   schoolId: string | null;
+  schoolJenjang?: string | null;
   initialClasses: ClassSummaryRow[];
   initialStudents: StudentSummaryRow[];
   initialQuery?: string;
@@ -34,10 +39,12 @@ export interface ClassesManagerProps {
 export function ClassesManager({
   teacherId,
   schoolId,
+  schoolJenjang,
   initialClasses,
   initialStudents,
   initialQuery = "",
 }: ClassesManagerProps) {
+  const defaultMenit = getDefaultMinutesPerJp(schoolJenjang);
   const router = useRouter();
   const [classes, setClasses] = React.useState<ClassSummaryRow[]>(initialClasses);
   const [students, setStudents] = React.useState<StudentSummaryRow[]>(initialStudents);
@@ -50,7 +57,19 @@ export function ClassesManager({
   const [mataPelajaran, setMataPelajaran] = React.useState("");
   const [tingkat, setTingkat] = React.useState("");
   const [tahunAjaran, setTahunAjaran] = React.useState("2026/2027");
+  const [jpPerMinggu, setJpPerMinggu] = React.useState<number>(2);
+  const [menitPerJp, setMenitPerJp] = React.useState<number>(defaultMenit);
   const [isCreatingClass, setIsCreatingClass] = React.useState(false);
+
+  const [editingClass, setEditingClass] = React.useState<ClassSummaryRow | null>(null);
+  const [editNamaKelas, setEditNamaKelas] = React.useState("");
+  const [editMataPelajaran, setEditMataPelajaran] = React.useState("");
+  const [editTingkat, setEditTingkat] = React.useState("");
+  const [editTahunAjaran, setEditTahunAjaran] = React.useState("2026/2027");
+  const [editJpPerMinggu, setEditJpPerMinggu] = React.useState<number>(2);
+  const [editMenitPerJp, setEditMenitPerJp] = React.useState<number>(defaultMenit);
+  const [isUpdatingClass, setIsUpdatingClass] = React.useState(false);
+  const [editErrorMessage, setEditErrorMessage] = React.useState<string | null>(null);
 
   const [studentName, setStudentName] = React.useState("");
   const [studentNisn, setStudentNisn] = React.useState("");
@@ -86,6 +105,8 @@ export function ClassesManager({
       mataPelajaran,
       tingkat,
       tahunAjaran,
+      jpPerMinggu,
+      menitPerJp,
     });
     if (!check.valid) {
       setErrorMessage(check.error);
@@ -109,8 +130,12 @@ export function ClassesManager({
           mata_pelajaran: mataPelajaran.trim(),
           tingkat: tingkat.trim() || null,
           tahun_ajaran: tahunAjaran.trim() || "2026/2027",
+          jp_per_minggu: jpPerMinggu,
+          menit_per_jp: menitPerJp,
         })
-        .select("id, nama_kelas, mata_pelajaran, tingkat, tahun_ajaran, created_at")
+        .select(
+          "id, nama_kelas, mata_pelajaran, tingkat, tahun_ajaran, jp_per_minggu, menit_per_jp, created_at"
+        )
         .single();
 
       if (error || !data) {
@@ -124,10 +149,81 @@ export function ClassesManager({
       setNamaKelas("");
       setMataPelajaran("");
       setTingkat("");
+      setJpPerMinggu(2);
+      setMenitPerJp(defaultMenit);
       await revalidateWorkspaceRoutes();
       router.refresh();
     } finally {
       setIsCreatingClass(false);
+    }
+  };
+
+  const openEditClassModal = (cls: ClassSummaryRow) => {
+    setEditErrorMessage(null);
+    setEditingClass(cls);
+    setEditNamaKelas(cls.nama_kelas);
+    setEditMataPelajaran(cls.mata_pelajaran);
+    setEditTingkat(cls.tingkat || "");
+    setEditTahunAjaran(cls.tahun_ajaran || "2026/2027");
+    setEditJpPerMinggu(cls.jp_per_minggu ?? 2);
+    setEditMenitPerJp(cls.menit_per_jp ?? defaultMenit);
+  };
+
+  const handleUpdateClass = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingClass) return;
+    setEditErrorMessage(null);
+
+    const check = validateClassInput({
+      namaKelas: editNamaKelas,
+      mataPelajaran: editMataPelajaran,
+      tingkat: editTingkat,
+      tahunAjaran: editTahunAjaran,
+      jpPerMinggu: editJpPerMinggu,
+      menitPerJp: editMenitPerJp,
+    });
+    if (!check.valid) {
+      setEditErrorMessage(check.error);
+      return;
+    }
+
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) {
+      setEditErrorMessage("Supabase belum dikonfigurasi.");
+      return;
+    }
+
+    setIsUpdatingClass(true);
+    try {
+      const { data, error } = await supabase
+        .from("classes")
+        .update({
+          nama_kelas: editNamaKelas.trim(),
+          mata_pelajaran: editMataPelajaran.trim(),
+          tingkat: editTingkat.trim() || null,
+          tahun_ajaran: editTahunAjaran.trim() || "2026/2027",
+          jp_per_minggu: editJpPerMinggu,
+          menit_per_jp: editMenitPerJp,
+        })
+        .eq("id", editingClass.id)
+        .eq("teacher_id", teacherId)
+        .select(
+          "id, nama_kelas, mata_pelajaran, tingkat, tahun_ajaran, jp_per_minggu, menit_per_jp, created_at"
+        )
+        .single();
+
+      if (error || !data) {
+        setEditErrorMessage(error?.message || "Gagal memperbarui kelas.");
+        return;
+      }
+
+      const updated = data as ClassSummaryRow;
+      setClasses((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+      setEditingClass(null);
+      await revalidateWorkspaceRoutes();
+      router.refresh();
+    } finally {
+      setIsUpdatingClass(false);
     }
   };
 
@@ -327,6 +423,15 @@ export function ClassesManager({
                   />
                 </div>
               </div>
+
+              <JpDurationInputs
+                jpPerMinggu={jpPerMinggu}
+                menitPerJp={menitPerJp}
+                onJpChange={setJpPerMinggu}
+                onMenitChange={setMenitPerJp}
+                disabled={isCreatingClass}
+                idPrefix="create-class"
+              />
             </div>
 
             <Button
@@ -374,21 +479,38 @@ export function ClassesManager({
                           <BookOpen className="size-3 shrink-0" />
                           <span>{cls.mata_pelajaran}</span>
                           <span>•</span>
+                          <span>{cls.jp_per_minggu ?? 2} JP ({cls.menit_per_jp ?? 45}m)</span>
+                          <span>•</span>
                           <span>{count} Siswa</span>
                         </p>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteClass(cls.id);
-                        }}
-                        aria-label={`Hapus kelas ${cls.nama_kelas}`}
-                        className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openEditClassModal(cls);
+                          }}
+                          aria-label={`Edit kelas ${cls.nama_kelas}`}
+                          title="Edit Kelas"
+                          className="p-2 rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
+                        >
+                          <Pencil className="size-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteClass(cls.id);
+                          }}
+                          aria-label={`Hapus kelas ${cls.nama_kelas}`}
+                          title="Hapus Kelas"
+                          className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
@@ -416,46 +538,75 @@ export function ClassesManager({
                 </span>
               </div>
 
-              <form onSubmit={handleAddStudent} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                <div className="sm:col-span-5">
-                  <Input
-                    value={studentName}
-                    onChange={(e) => setStudentName(e.target.value)}
-                    placeholder="Nama Lengkap Siswa"
-                    required
-                    inputSize="default"
-                  />
+              <form onSubmit={handleAddStudent} className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                  <div className="sm:col-span-7">
+                    <Input
+                      value={studentName}
+                      onChange={(e) => setStudentName(e.target.value)}
+                      placeholder="Nama Lengkap Siswa"
+                      required
+                      inputSize="default"
+                    />
+                  </div>
+                  <div className="sm:col-span-5">
+                    <Input
+                      value={studentNisn}
+                      onChange={(e) => setStudentNisn(e.target.value)}
+                      placeholder="NISN (Opsional)"
+                      inputSize="default"
+                    />
+                  </div>
                 </div>
-                <div className="sm:col-span-3">
-                  <Input
-                    value={studentNisn}
-                    onChange={(e) => setStudentNisn(e.target.value)}
-                    placeholder="NISN (Opsional)"
-                    inputSize="default"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <select
-                    value={studentGender}
-                    onChange={(e) => setStudentGender(e.target.value as "L" | "P")}
-                    className="w-full h-11 rounded-[10px] border border-[#CBD5E1] bg-white px-2.5 text-sm font-medium text-slate-900"
-                  >
-                    <option value="L">L</option>
-                    <option value="P">P</option>
-                  </select>
-                </div>
-                <div className="sm:col-span-2">
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0">
+                      Jenis Kelamin:
+                    </span>
+                    <div
+                      role="group"
+                      aria-label="Jenis Kelamin Siswa"
+                      className="inline-grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700"
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={studentGender === "L"}
+                        onClick={() => setStudentGender("L")}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          studentGender === "L"
+                            ? "bg-white dark:bg-slate-900 text-[#2563EB] dark:text-blue-400 shadow-2xs"
+                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                        }`}
+                      >
+                        Laki-laki
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={studentGender === "P"}
+                        onClick={() => setStudentGender("P")}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          studentGender === "P"
+                            ? "bg-white dark:bg-slate-900 text-[#2563EB] dark:text-blue-400 shadow-2xs"
+                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                        }`}
+                      >
+                        Perempuan
+                      </button>
+                    </div>
+                  </div>
+
                   <button
                     type="submit"
                     disabled={isAddingStudent}
-                    className="w-full h-11 rounded-[10px] bg-slate-900 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                    className="h-10 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 shadow-xs shrink-0"
                   >
                     {isAddingStudent ? (
                       <Loader2 className="size-4 animate-spin" />
                     ) : (
                       <>
                         <UserPlus className="size-3.5" />
-                        <span>Tambah</span>
+                        <span>Tambah Siswa</span>
                       </>
                     )}
                   </button>
@@ -515,6 +666,129 @@ export function ClassesManager({
           )}
         </div>
       </div>
+
+      {editingClass && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-class-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
+          onClick={() => !isUpdatingClass && setEditingClass(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div>
+                <h2
+                  id="edit-class-modal-title"
+                  className="font-display text-lg font-bold text-slate-900 dark:text-white"
+                >
+                  Edit Data Kelas
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Perbarui nama kelas, mata pelajaran, beban JP, dan durasi per JP.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={isUpdatingClass}
+                onClick={() => setEditingClass(null)}
+                aria-label="Tutup dialog edit kelas"
+                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateClass} className="p-5 space-y-3.5">
+              {editErrorMessage && (
+                <div
+                  role="alert"
+                  className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
+                >
+                  <AlertCircle className="size-4 shrink-0 text-rose-600" />
+                  <span>{editErrorMessage}</span>
+                </div>
+              )}
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  Nama Kelas / Rombel
+                </label>
+                <Input
+                  value={editNamaKelas}
+                  onChange={(e) => setEditNamaKelas(e.target.value)}
+                  required
+                  inputSize="default"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  Mata Pelajaran
+                </label>
+                <Input
+                  value={editMataPelajaran}
+                  onChange={(e) => setEditMataPelajaran(e.target.value)}
+                  required
+                  inputSize="default"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                    Tingkat (Opsional)
+                  </label>
+                  <Input
+                    value={editTingkat}
+                    onChange={(e) => setEditTingkat(e.target.value)}
+                    placeholder="cth: X / VII / 4"
+                    inputSize="default"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                    Tahun Ajaran
+                  </label>
+                  <Input
+                    value={editTahunAjaran}
+                    onChange={(e) => setEditTahunAjaran(e.target.value)}
+                    placeholder="2026/2027"
+                    inputSize="default"
+                  />
+                </div>
+              </div>
+
+              <JpDurationInputs
+                jpPerMinggu={editJpPerMinggu}
+                menitPerJp={editMenitPerJp}
+                onJpChange={setEditJpPerMinggu}
+                onMenitChange={setEditMenitPerJp}
+                disabled={isUpdatingClass}
+                idPrefix="edit-class"
+              />
+
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isUpdatingClass}
+                  onClick={() => setEditingClass(null)}
+                >
+                  Batal
+                </Button>
+                <Button type="submit" variant="cobalt" size="sm" isLoading={isUpdatingClass}>
+                  Simpan Perubahan
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -75,7 +75,7 @@ export function TeachingTimelineRail({
                         index === 0 ? "text-blue-100" : "text-slate-500 dark:text-slate-400"
                       }`}
                     >
-                      {cls.mata_pelajaran}
+                      {cls.mata_pelajaran} • {cls.jp_per_minggu ?? 2} JP ({cls.menit_per_jp ?? 45}m)
                     </p>
                   </div>
                   <ChevronRight

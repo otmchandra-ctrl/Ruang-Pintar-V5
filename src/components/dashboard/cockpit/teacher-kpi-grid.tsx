@@ -15,6 +15,7 @@ export interface TeacherKpiGridProps {
   uniqueMapelsCount: number;
   totalSiswaBinaan: number;
   totalJamMinggu: number;
+  totalMenitMinggu?: number;
   totalTugasPerluDiperiksa: number;
   totalCbtAktif: number;
 }
@@ -26,6 +27,7 @@ export function TeacherKpiGrid({
   uniqueMapelsCount,
   totalSiswaBinaan,
   totalJamMinggu,
+  totalMenitMinggu = 0,
   totalTugasPerluDiperiksa,
   totalCbtAktif,
 }: TeacherKpiGridProps) {
@@ -103,7 +105,9 @@ export function TeacherKpiGrid({
                 JP / Minggu
               </div>
               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                Estimasi Jam Mengajar
+                {totalMenitMinggu > 0
+                  ? `${totalMenitMinggu} Menit / Minggu`
+                  : "Belum Ada Jam Mengajar"}
               </p>
             </div>
           </InteractiveCard>

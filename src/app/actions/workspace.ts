@@ -112,6 +112,8 @@ export async function completeTeacherOnboardingAction(
       mata_pelajaran: payload.mataPelajaran.trim(),
       tingkat: payload.tingkat.trim() || null,
       tahun_ajaran: "2026/2027",
+      jp_per_minggu: payload.jpPerMinggu ?? 2,
+      menit_per_jp: payload.menitPerJp ?? 45,
     }),
   ]);
 

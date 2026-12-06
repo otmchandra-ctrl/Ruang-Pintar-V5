@@ -25,6 +25,7 @@ export default async function KelasSayaPage({
     <ClassesManager
       teacherId={user.id}
       schoolId={profile.school_id}
+      schoolJenjang={user.school_jenjang}
       initialClasses={classes}
       initialStudents={students}
       initialQuery={params.q || ""}

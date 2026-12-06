@@ -136,6 +136,8 @@ export interface OnboardingWizardPayload {
   mataPelajaran: string;
   namaKelas: string;
   tingkat: string;
+  jpPerMinggu?: number;
+  menitPerJp?: number;
 }
 
 /**
@@ -155,6 +157,20 @@ export function validateOnboardingWizardPayload(input: OnboardingWizardPayload):
 
   if (input.namaKelas.trim().length < 2) {
     return { valid: false, error: "Nama kelas minimal 2 karakter." };
+  }
+
+  if (
+    input.jpPerMinggu !== undefined &&
+    (!Number.isInteger(input.jpPerMinggu) || input.jpPerMinggu < 1 || input.jpPerMinggu > 40)
+  ) {
+    return { valid: false, error: "Beban JP per minggu harus antara 1 sampai 40 JP." };
+  }
+
+  if (
+    input.menitPerJp !== undefined &&
+    (!Number.isInteger(input.menitPerJp) || input.menitPerJp < 15 || input.menitPerJp > 120)
+  ) {
+    return { valid: false, error: "Durasi per JP harus antara 15 sampai 120 menit." };
   }
 
   return { valid: true, error: null };
