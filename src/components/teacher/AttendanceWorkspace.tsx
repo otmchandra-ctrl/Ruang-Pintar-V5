@@ -22,6 +22,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { TimePicker24H } from "@/components/ui/time-picker-24h";
+import { useWorkspaceToast } from "@/components/ui/workspace-toast";
 import {
   deleteAttendanceSessionAction,
   saveAttendanceSessionAction,
@@ -68,6 +69,7 @@ export function AttendanceWorkspace({
   todayDateStr,
 }: AttendanceWorkspaceProps) {
   const router = useRouter();
+  const toast = useWorkspaceToast();
   const resolvedToday = todayDateStr || getTodayJakartaDateString();
 
   const [sessions, setSessions] = React.useState<TeachingSessionRow[]>(initialSessions);
@@ -244,11 +246,11 @@ export function AttendanceWorkspace({
         ...savedRecords,
       ]);
 
-      setSuccessMessage(
-        editingSessionId
-          ? "Perubahan sesi presensi & jurnal berhasil disimpan."
-          : `Presensi & jurnal ${classMap.get(selectedClassId)?.nama_kelas || ""} berhasil disimpan.`
-      );
+      const msg = editingSessionId
+        ? "Perubahan sesi presensi & jurnal berhasil disimpan."
+        : `Presensi & jurnal ${classMap.get(selectedClassId)?.nama_kelas || ""} berhasil disimpan.`;
+      setSuccessMessage(msg);
+      toast.success(editingSessionId ? "Sesi presensi diperbarui" : "Presensi & jurnal tersimpan", msg);
       resetForm();
       router.refresh();
     } finally {
@@ -268,6 +270,7 @@ export function AttendanceWorkspace({
 
     setSessions((prev) => prev.filter((s) => s.id !== sessionId));
     setRecords((prev) => prev.filter((r) => r.session_id !== sessionId));
+    toast.info("Sesi presensi & jurnal dihapus.");
     if (editingSessionId === sessionId) {
       resetForm();
     }

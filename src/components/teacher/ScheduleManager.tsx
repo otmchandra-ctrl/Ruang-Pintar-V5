@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useWorkspaceToast } from "@/components/ui/workspace-toast";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { revalidateWorkspaceRoutes } from "@/app/actions/workspace";
 import type { ClassSummaryRow } from "@/lib/teacher/classes";
@@ -46,6 +47,7 @@ export function ScheduleManager({
   initialSchedules,
 }: ScheduleManagerProps) {
   const router = useRouter();
+  const toast = useWorkspaceToast();
   const [schedules, setSchedules] = React.useState<TeachingScheduleRow[]>(initialSchedules);
   const [selectedDayFilter, setSelectedDayFilter] = React.useState<"ALL" | HariBelajar>("ALL");
 
@@ -201,6 +203,10 @@ export function ScheduleManager({
 
         const updated = data as TeachingScheduleRow;
         setSchedules((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+        toast.success(
+          "Jadwal mengajar diperbarui",
+          `${activeClass?.nama_kelas || "Kelas"} • ${HARI_LABELS[updated.hari]}, ${updated.jam_mulai}–${updated.jam_selesai} WIB.`
+        );
         resetForm();
         await revalidateWorkspaceRoutes();
         router.refresh();
@@ -243,6 +249,10 @@ export function ScheduleManager({
       }
 
       setSchedules((prev) => [...prev, ...(data as TeachingScheduleRow[])]);
+      toast.success(
+        `${rows.length} sesi jadwal disimpan`,
+        `${activeClass?.nama_kelas || "Kelas"} langsung tersinkron ke Lini Masa Dashboard.`
+      );
       resetForm();
       await revalidateWorkspaceRoutes();
       router.refresh();
@@ -268,6 +278,7 @@ export function ScheduleManager({
     }
 
     setSchedules((prev) => prev.filter((item) => item.id !== id));
+    toast.info("Jadwal mengajar dihapus.");
     if (editingId === id) {
       resetForm();
     }

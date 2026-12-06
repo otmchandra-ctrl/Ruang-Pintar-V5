@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useWorkspaceToast } from "@/components/ui/workspace-toast";
 import {
   deleteMaterialAction,
   saveMaterialAction,
@@ -50,6 +51,7 @@ export function MaterialsWorkspace({
   initialClassId = null,
 }: MaterialsWorkspaceProps) {
   const router = useRouter();
+  const toast = useWorkspaceToast();
   const [materials, setMaterials] = React.useState<LearningMaterialRow[]>(initialMaterials);
 
   const defaultClassId =
@@ -150,9 +152,11 @@ export function MaterialsWorkspace({
           : [saved, ...prev];
       });
 
-      setSuccessMessage(
-        editingId ? "Materi ajar berhasil diperbarui." : `Materi "${saved.judul}" berhasil disimpan.`
-      );
+      const msg = editingId
+        ? "Materi ajar berhasil diperbarui."
+        : `Materi "${saved.judul}" berhasil disimpan.`;
+      setSuccessMessage(msg);
+      toast.success(editingId ? "Materi diperbarui" : "Materi ajar tersimpan", msg);
       resetForm();
       router.refresh();
     } finally {
@@ -174,6 +178,10 @@ export function MaterialsWorkspace({
     setMaterials((prev) =>
       prev.map((m) => (m.id === item.id ? { ...m, status: nextStatus } : m))
     );
+    toast.success(
+      nextStatus === "TERPUBLIKASI" ? "Materi dipublikasikan" : "Materi dijadikan Draft",
+      item.judul
+    );
     router.refresh();
   };
 
@@ -187,6 +195,7 @@ export function MaterialsWorkspace({
     }
 
     setMaterials((prev) => prev.filter((m) => m.id !== materialId));
+    toast.info("Materi ajar dihapus.");
     if (editingId === materialId) {
       resetForm();
     }

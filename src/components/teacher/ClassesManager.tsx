@@ -7,6 +7,8 @@ import {
   AlertCircle,
   ArrowUpRight,
   BookOpen,
+  Calendar,
+  CheckCircle2,
   Loader2,
   Pencil,
   Plus,
@@ -18,6 +20,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useWorkspaceToast } from "@/components/ui/workspace-toast";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { revalidateWorkspaceRoutes } from "@/app/actions/workspace";
 import {
@@ -48,6 +51,7 @@ export function ClassesManager({
 }: ClassesManagerProps) {
   const defaultMenit = getDefaultMinutesPerJp(schoolJenjang);
   const router = useRouter();
+  const toast = useWorkspaceToast();
   const [classes, setClasses] = React.useState<ClassSummaryRow[]>(initialClasses);
   const [students, setStudents] = React.useState<StudentSummaryRow[]>(initialStudents);
   const [selectedClassId, setSelectedClassId] = React.useState<string>(
@@ -79,6 +83,7 @@ export function ClassesManager({
   const [isAddingStudent, setIsAddingStudent] = React.useState(false);
 
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+  const [recentlyCreatedClassId, setRecentlyCreatedClassId] = React.useState<string | null>(null);
 
   const filteredClasses = React.useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -141,18 +146,27 @@ export function ClassesManager({
         .single();
 
       if (error || !data) {
-        setErrorMessage(error?.message || "Gagal menambahkan kelas.");
+        const msg = error?.message || "Gagal menambahkan kelas.";
+        setErrorMessage(msg);
+        toast.error("Gagal menyimpan kelas", msg);
         return;
       }
 
       const created = data as ClassSummaryRow;
       setClasses((prev) => [created, ...prev]);
       setSelectedClassId(created.id);
+      setRecentlyCreatedClassId(created.id);
       setNamaKelas("");
       setMataPelajaran("");
       setTingkat("");
       setJpPerMinggu(2);
       setMenitPerJp(defaultMenit);
+      toast.success(
+        `Kelas "${created.nama_kelas}" berhasil ditambahkan`,
+        `Mapel ${created.mata_pelajaran} (${created.jp_per_minggu ?? jpPerMinggu} JP • ${
+          created.menit_per_jp ?? menitPerJp
+        } mnt/JP) siap dikelola.`
+      );
       await revalidateWorkspaceRoutes();
       router.refresh();
     } finally {
@@ -222,6 +236,12 @@ export function ClassesManager({
       const updated = data as ClassSummaryRow;
       setClasses((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
       setEditingClass(null);
+      toast.success(
+        `Perubahan kelas "${updated.nama_kelas}" disimpan`,
+        `${updated.mata_pelajaran} (${updated.jp_per_minggu ?? 2} JP • ${
+          updated.menit_per_jp ?? defaultMenit
+        } mnt/JP).`
+      );
       await revalidateWorkspaceRoutes();
       router.refresh();
     } finally {
@@ -241,10 +261,13 @@ export function ClassesManager({
       .eq("teacher_id", teacherId);
 
     if (error) {
-      setErrorMessage(error.message || "Gagal menghapus kelas.");
+      const msg = error.message || "Gagal menghapus kelas.";
+      setErrorMessage(msg);
+      toast.error("Gagal menghapus kelas", msg);
       return;
     }
 
+    const deletedClass = classes.find((c) => c.id === classId);
     setClasses((prev) => {
       const next = prev.filter((c) => c.id !== classId);
       if (selectedClassId === classId) {
@@ -252,7 +275,12 @@ export function ClassesManager({
       }
       return next;
     });
+    if (recentlyCreatedClassId === classId) setRecentlyCreatedClassId(null);
     setStudents((prev) => prev.filter((s) => s.class_id !== classId));
+    toast.info(
+      `Kelas "${deletedClass?.nama_kelas || ""}" dihapus`,
+      "Data kelas beserta daftar siswanya telah dihapus."
+    );
     await revalidateWorkspaceRoutes();
     router.refresh();
   };
@@ -290,13 +318,20 @@ export function ClassesManager({
         .single();
 
       if (error || !data) {
-        setErrorMessage(error?.message || "Gagal menambahkan siswa.");
+        const msg = error?.message || "Gagal menambahkan siswa.";
+        setErrorMessage(msg);
+        toast.error("Gagal menambahkan siswa", msg);
         return;
       }
 
-      setStudents((prev) => [...prev, data as StudentSummaryRow]);
+      const added = data as StudentSummaryRow;
+      setStudents((prev) => [...prev, added]);
       setStudentName("");
       setStudentNisn("");
+      toast.success(
+        `Siswa "${added.nama_lengkap}" berhasil ditambahkan`,
+        `Terdaftar di kelas ${activeClass.nama_kelas} (${activeClass.mata_pelajaran}).`
+      );
       await revalidateWorkspaceRoutes();
       router.refresh();
     } finally {
@@ -316,11 +351,18 @@ export function ClassesManager({
       .eq("teacher_id", teacherId);
 
     if (error) {
-      setErrorMessage(error.message || "Gagal menghapus siswa.");
+      const msg = error.message || "Gagal menghapus siswa.";
+      setErrorMessage(msg);
+      toast.error("Gagal menghapus siswa", msg);
       return;
     }
 
+    const removed = students.find((s) => s.id === studentId);
     setStudents((prev) => prev.filter((s) => s.id !== studentId));
+    toast.info(
+      `Siswa "${removed?.nama_lengkap || ""}" dihapus`,
+      `Dihapus dari daftar kelas ${activeClass?.nama_kelas || "ini"}.`
+    );
     await revalidateWorkspaceRoutes();
     router.refresh();
   };
@@ -525,14 +567,43 @@ export function ClassesManager({
         <div className="lg:col-span-7 rounded-[24px] bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5">
           {activeClass ? (
             <>
+              {recentlyCreatedClassId === activeClass.id && (
+                <div
+                  role="status"
+                  className="rounded-2xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/80 dark:bg-emerald-950/30 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
+                >
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <p className="font-bold text-emerald-900 dark:text-emerald-200">
+                        Kelas &ldquo;{activeClass.nama_kelas}&rdquo; berhasil disimpan!
+                      </p>
+                      <p className="text-emerald-800/90 dark:text-emerald-300/90">
+                        Anda bisa menambahkan daftar siswa di bawah ini (opsional), atau langsung atur jadwal mengajarnya.
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    href="/jadwal-saya"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-[11px] font-bold shrink-0 self-start sm:self-center"
+                  >
+                    <Calendar className="size-3.5" />
+                    <span>Atur Jadwal</span>
+                  </Link>
+                </div>
+              )}
+
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600">
                     {activeClass.mata_pelajaran}
                   </span>
                   <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
-                    Siswa Kelas {activeClass.nama_kelas}
+                    Kelola Siswa • {activeClass.nama_kelas}
                   </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Masukkan nama siswa satu per satu di bawah ini (dapat diisi atau dilengkapi kapan saja).
+                  </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-bold text-slate-700 dark:text-slate-300">

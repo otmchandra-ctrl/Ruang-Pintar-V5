@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useWorkspaceToast } from "@/components/ui/workspace-toast";
 import type { ShellUser } from "@/components/shell/navigation";
 import {
   AVATAR_PRESETS,
@@ -53,6 +54,7 @@ export function TeacherOnboardingModal({
   onClose,
 }: TeacherOnboardingModalProps) {
   const router = useRouter();
+  const toast = useWorkspaceToast();
   const [step, setStep] = React.useState<1 | 2 | 3 | 4>(1);
 
   const initialJenjang: WizardSchoolJenjang = user.school_jenjang ?? "SMA";
@@ -178,6 +180,10 @@ export function TeacherOnboardingModal({
         return;
       }
 
+      toast.success(
+        "Ruang mengajar siap dipakai!",
+        `Kelas ${namaKelas.trim()} & jadwal mengajar Anda sudah aktif di Dashboard.`
+      );
       onClose();
       router.refresh();
     } finally {
@@ -189,6 +195,10 @@ export function TeacherOnboardingModal({
     setIsSaving(true);
     try {
       await skipTeacherOnboardingAction({ avatarId });
+      toast.info(
+        "Persiapan awal dilewati",
+        "Anda dapat membuat kelas dan jadwal kapan saja melalui menu Kelas Saya."
+      );
       onClose();
       router.refresh();
     } finally {

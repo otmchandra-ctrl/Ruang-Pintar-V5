@@ -3,6 +3,7 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import { ThemeProvider } from "./theme-provider";
+import { WorkspaceToastProvider } from "@/components/ui/workspace-toast";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 import { MobileDrawer } from "./mobile-drawer";
@@ -43,38 +44,40 @@ export function AcademicShell({
 
   return (
     <ThemeProvider>
-      <div
-        className={`flex h-screen w-full overflow-hidden bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 transition-colors duration-200 ${
-          isTeacherWorkspace ? "teacher-workspace" : ""
-        }`}
-      >
-        <Sidebar user={user} isCollapsed={isSidebarCollapsed} />
+      <WorkspaceToastProvider>
+        <div
+          className={`flex h-screen w-full overflow-hidden bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 transition-colors duration-200 ${
+            isTeacherWorkspace ? "teacher-workspace" : ""
+          }`}
+        >
+          <Sidebar user={user} isCollapsed={isSidebarCollapsed} />
 
-        <MobileDrawer
-          isOpen={isMobileDrawerOpen}
-          onClose={() => setIsMobileDrawerOpen(false)}
-          userRole={user.role}
-        />
-
-        <div className="flex flex-1 flex-col overflow-hidden relative bg-[#F8FAFC] dark:bg-[#090D16]">
-          <Topbar
-            user={user}
-            breadcrumbItems={breadcrumbItems}
-            onOpenMobileDrawer={() => setIsMobileDrawerOpen(true)}
-            isSidebarCollapsed={isSidebarCollapsed}
-            onToggleSidebar={() => setIsSidebarCollapsed((prev) => !prev)}
+          <MobileDrawer
+            isOpen={isMobileDrawerOpen}
+            onClose={() => setIsMobileDrawerOpen(false)}
+            userRole={user.role}
           />
 
-          <main className="flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6 lg:px-8 pb-24 md:pb-12 pt-2">
-            <div className="w-full">{children}</div>
-          </main>
-        </div>
+          <div className="flex flex-1 flex-col overflow-hidden relative bg-[#F8FAFC] dark:bg-[#090D16]">
+            <Topbar
+              user={user}
+              breadcrumbItems={breadcrumbItems}
+              onOpenMobileDrawer={() => setIsMobileDrawerOpen(true)}
+              isSidebarCollapsed={isSidebarCollapsed}
+              onToggleSidebar={() => setIsSidebarCollapsed((prev) => !prev)}
+            />
 
-        <MobileBottomNav
-          userRole={user.role}
-          onOpenMenu={() => setIsMobileDrawerOpen(true)}
-        />
-      </div>
+            <main className="flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6 lg:px-8 pb-24 md:pb-12 pt-2">
+              <div className="w-full">{children}</div>
+            </main>
+          </div>
+
+          <MobileBottomNav
+            userRole={user.role}
+            onOpenMenu={() => setIsMobileDrawerOpen(true)}
+          />
+        </div>
+      </WorkspaceToastProvider>
     </ThemeProvider>
   );
 }

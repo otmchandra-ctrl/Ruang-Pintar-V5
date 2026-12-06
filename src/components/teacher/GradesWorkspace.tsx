@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useWorkspaceToast } from "@/components/ui/workspace-toast";
 import {
   deleteAssessmentAction,
   saveAssessmentAction,
@@ -59,6 +60,7 @@ export function GradesWorkspace({
   todayDateStr,
 }: GradesWorkspaceProps) {
   const router = useRouter();
+  const toast = useWorkspaceToast();
   const resolvedToday = todayDateStr || getTodayJakartaDateString();
 
   const [assessments, setAssessments] = React.useState<AssessmentRow[]>(initialAssessments);
@@ -207,11 +209,11 @@ export function GradesWorkspace({
           : [saved, ...prev];
       });
       setActiveAssessmentId(saved.id);
-      setSuccessMessage(
-        editingAssessmentId
-          ? `Penilaian "${saved.judul}" diperbarui.`
-          : `Penilaian "${saved.judul}" dibuat. Silakan isi nilai siswa di sebelah kanan.`
-      );
+      const msg = editingAssessmentId
+        ? `Penilaian "${saved.judul}" diperbarui.`
+        : `Penilaian "${saved.judul}" dibuat. Silakan isi nilai siswa di sebelah kanan.`;
+      setSuccessMessage(msg);
+      toast.success(editingAssessmentId ? "Penilaian diperbarui" : "Kolom penilaian ditambahkan", msg);
       resetAssessmentForm();
       router.refresh();
     } finally {
@@ -231,6 +233,7 @@ export function GradesWorkspace({
     const remaining = assessments.filter((a) => a.id !== assessmentId);
     setAssessments(remaining);
     setEntries((prev) => prev.filter((e) => e.assessment_id !== assessmentId));
+    toast.info("Penilaian dihapus.");
     if (editingAssessmentId === assessmentId) resetAssessmentForm();
     if (activeAssessmentId === assessmentId) {
       const next = remaining.find((a) => a.class_id === selectedClassId);
@@ -284,9 +287,9 @@ export function GradesWorkspace({
         return next;
       });
 
-      setSuccessMessage(
-        `Nilai untuk "${resolvedActiveAssessment.judul}" berhasil disimpan (${studentsInClass.length} siswa).`
-      );
+      const msg = `Nilai untuk "${resolvedActiveAssessment.judul}" berhasil disimpan (${studentsInClass.length} siswa).`;
+      setSuccessMessage(msg);
+      toast.success("Daftar nilai tersimpan", msg);
       router.refresh();
     } finally {
       setIsSavingGrades(false);
@@ -309,6 +312,7 @@ export function GradesWorkspace({
     a.download = `leger-nilai-${safeName}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+    toast.success("Leger diunduh (.CSV)", `File nilai ${activeClass.nama_kelas} siap dibuka di Excel.`);
   };
 
   const classEntries = React.useMemo(

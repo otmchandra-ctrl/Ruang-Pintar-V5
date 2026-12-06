@@ -18,6 +18,7 @@ import {
   Users,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { useWorkspaceToast } from "@/components/ui/workspace-toast";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { revalidateWorkspaceRoutes } from "@/app/actions/workspace";
 import {
@@ -67,6 +68,7 @@ export function ClassHubDetail({
   todayDateStr,
 }: ClassHubDetailProps) {
   const router = useRouter();
+  const toast = useWorkspaceToast();
   const [activeTab, setActiveTab] = React.useState<ClassHubTab>(initialTab);
   const [students, setStudents] = React.useState<StudentSummaryRow[]>(initialStudents);
 
@@ -117,9 +119,14 @@ export function ClassHubDetail({
         return;
       }
 
-      setStudents((prev) => [...prev, data as StudentSummaryRow]);
+      const added = data as StudentSummaryRow;
+      setStudents((prev) => [...prev, added]);
       setStudentName("");
       setStudentNisn("");
+      toast.success(
+        `Siswa "${added.nama_lengkap}" ditambahkan`,
+        `Masuk ke kelas ${classItem.nama_kelas}.`
+      );
       await revalidateWorkspaceRoutes();
       router.refresh();
     } finally {
@@ -143,7 +150,9 @@ export function ClassHubDetail({
       return;
     }
 
+    const removed = students.find((s) => s.id === studentId);
     setStudents((prev) => prev.filter((s) => s.id !== studentId));
+    toast.info(`Siswa "${removed?.nama_lengkap || ""}" dihapus dari kelas.`);
     await revalidateWorkspaceRoutes();
     router.refresh();
   };
