@@ -16,10 +16,12 @@
   - Vercel Alias Branch: `https://ruang-pintarv5-git-main-chandra-f87a.vercel.app`
   - Referensi Desain Lama (V4): `https://ruang-pintar.otmchandra.workers.dev`
   - Supabase Project Ref: `owupuhtjbigbixtgltiz`
-- **Status Terakhir Sebelum Handoff (`2026-12-07`):**
-  - Commit terbaru di `main`: `44453b6` (`feat(attendance): mobile-first 3-tab Presensi & Jurnal with 1-tap H/T/S/I/A, WA recap, and sticky mobile save bar`)
-  - Deployment Vercel `dpl_Gpe4ywuC1hJbDHnK1i5GS9C7wV6o`: **`READY`**
-  - Unit Test: **`57/57` lulus** (`29` suite) via `node --test src/lib/auth/*.test.ts src/lib/teacher/*.test.ts`
+- **Status Terakhir Sesi Ini (`2026-12-07 10:22 WIB`):**
+  - **Versi Online Live di Vercel (`main` commit `44453b6`):** Masih versi sebelum Fase 3A, poles UI/UX, Fase 3B, dan Fase 3C (`dpl_Gpe4ywuC1hJbDHnK1i5GS9C7wV6o`, **`READY`**).
+  - **Perubahan Lokal Belum Di-Commit/Deploy (`d:\ruang-pintar-v5` di hardisk eksternal pada laptop kantor):**
+    - Fase 3A (`Pembelajaran & Tugas /sesi-pembelajaran`, `Impor Siswa Massal`, `Ekspor Presensi CSV`), perbaikan audit UI/UX, **Fase 3B (`CBT & Bank Soal /cbt-ujian` + `/ujian/[kode]`)**, serta **Fase 3C (`Dashboard Super Admin SaaS /super-admin`)** sudah selesai dan lulus verifikasi lokal.
+    - **Lingkungan Laptop Kantor Saat Ini:** `Node.js LTS v26.14.0` sudah dipasang di `C:\Program Files\nodejs` dan `npm install` sudah melengkapi `@supabase/*`, namun **`git` dan `.env.local` belum tersedia** di laptop kantor ini.
+    - **Bukti Verifikasi Lokal Terakhir:** Unit Test **`86/86` lulus** (`42` suite), `npx tsc --noEmit` **PASS**, `npm run lint` **PASS** (0 error/warning), dan `npm run build` **PASS** (`28/28` halaman statis + seluruh rute dinamis termasuk `/cbt-ujian`, `/ujian/[kode]`, dan `/super-admin`).
 
 ---
 
@@ -85,11 +87,49 @@
   - Tab **`Leger Kelas`:** Hitung **Nilai Akhir Tertimbang**, **Predikat** Kurikulum Merdeka, status **Tuntas / Belum Tuntas**, dan unduh **Ekspor Leger (`.CSV`)** aman dari *CSV formula injection*.
 - **Dashboard `Ketuntasan Penilaian`:** Grafik batang `PerformanceBarChart` dan KPI *Koreksi Tugas* tersambung ke data penilaian nyata.
 
+### F. Fase 3A: `Pembelajaran & Tugas` (`/sesi-pembelajaran`), Impor Siswa Massal & Ekspor Presensi CSV *(Terverifikasi Lokal `68/68` Test & Build `PASS`; Menunggu Eksekusi Migrasi `0010` di Supabase & Deploy)*
+- **Pembelajaran & Tugas (`/sesi-pembelajaran` — `AssignmentsWorkspace.tsx`):**
+  - 3 Tab ramah ponsel (`Daftar Tugas`, `Periksa & Nilai`, `Rekap Kelas`), tenggat tanggal + jam 24 jam WIB (`TimePicker24H`), tautan eksternal tervalidasi (`http:` / `https:`), serta opsi **Hubungkan Otomatis ke Buku Nilai** (`assessments` + sinkron `grade_entries`).
+  - Kontrol 1-ketuk status pengumpulan (`Kumpul | Telat | Revisi | Belum`), input nilai `0–100`, tombol `Tandai Semua Kumpul`, `Rekap WA` (`buildAssignmentWhatsAppRecap`), dan bar simpan *sticky* di HP.
+- **Impor Siswa Massal (`ClassHubDetail.tsx` Tab `Siswa`):** Panel salin-tempel daftar siswa dari Excel/CSV (`parseBulkStudentsInput`) dengan pratinjau baris valid/duplikat/error dan simpan batch via `bulkInsertStudentsAction`.
+- **Ekspor Presensi & Jurnal `.CSV` (`AttendanceWorkspace.tsx`):** Tombol `Ekspor CSV` (`buildAttendanceRecapCsv`) aman dari *CSV formula injection*.
+
+### G. Audit UI/UX Live & Perbaikan Menyeluruh (`2026-12-07` — Belum Di-Deploy)
+- Dilakukan audit browser langsung terhadap versi online (Halaman Depan, `/masuk`, `/daftar`, serta seluruh halaman guru terautentikasi di `1280×800` dan `390×844`), lalu seluruh temuan diperbaiki:
+  - **Halaman Depan (`ModernLandingView.tsx`, `motion-elements.tsx`):** Tombol `"Masuk"` bertuliskan label jelas di navbar (`z-[70]`), ikon dekorasi judul digeser agar tidak menimpa `"Tapi"`, lencana `"Presensi Kilat 15 Detik"` dinaikkan agar tidak terpotong di `1280×800`, orbit Komunitas diubah menjadi grid 2×2 di HP agar tidak bertabrakan, scroll reveal dipercepat, pin peta fokus ke wilayah Indonesia, CTA trial konsisten ke `/daftar?paket=trial`, alignment tombol CTA & badge `"PILIHAN PALING POPULER"` di `#biaya` dirapikan, dan placeholder FAQ tidak terpotong di HP.
+  - **Masuk & Daftar (`LoginForm.tsx`, `RegisterForm.tsx`, `RoleSchoolSelector.tsx`, `daftar/page.tsx`):** Jargon *"Supabase Auth"* diganti bahasa awam, casing *"Kata Sandi"* seragam, link daftar tidak orphan kata `"Mandiri)"`, tombol pilihan peran & `"Gabung Sekolah?"` serta input di `/daftar` dinaikkan ke target sentuh ramah HP (`min-h-[44px]`), dan link masuk ganda dikurangi.
+  - **Shell, Dashboard & Ruang Kerja Guru:**
+    - `sidebar.tsx`: Tinggi item & footer disesuaikan agar menu `Kalender Akademik` dan kartu `Masa Uji Coba` tidak terpotong di laptop `1280×800`.
+    - `topbar.tsx`: Breadcrumb `/kelas-saya/[id]` menampilkan `Dashboard > Kelas Saya > Ruang Kelas`.
+    - `teacher-kpi-grid.tsx` & `teaching-timeline-rail.tsx`: Subjudul 5 kartu KPI diringkas agar tidak terpotong `...`, kartu `Koreksi Tugas` mengarah ke `/sesi-pembelajaran`, dan subjudul `Jadwal Mengajar` turun rapi di bawah judul.
+    - `ClassesManager.tsx` & `ClassHubDetail.tsx`: Nama mapel boleh 2 baris agar tidak terpotong, form tambah siswa memberi ruang penuh untuk tombol `Laki-laki / Perempuan` + `+ Tambah` tanpa tabrakan, dan judul Pengaturan `Kode Akses` tidak terjepit di HP.
+    - `ScheduleSessionBuilder.tsx`, `AttendanceWorkspace.tsx`, `MaterialsWorkspace.tsx`, `GradesWorkspace.tsx`, `AssignmentsWorkspace.tsx`: Menghapus scroll ganda jadwal di HP, menata baris siswa presensi HP agar nama tampil penuh di atas dan 5 tombol `H/T/S/I/A` (`h-10`) lebar di bawahnya, 3-tab Presensi & Tugas rapi 1 baris di HP, tanda backtick `` `.CSV` `` di `/penilaian` dihapus, dan vertical alignment `<select>` dirapikan.
+
+### H. Fase 3B: `CBT Ujian Online & Bank Soal` (`/cbt-ujian` & `/ujian/[kode]`) *(Terverifikasi Lokal `79/79` Test & Build `PASS`; Menunggu Eksekusi Migrasi `0010` & `0011` di Supabase & Deploy)*
+- **Kokpit Guru (`/cbt-ujian` — `CbtWorkspace.tsx`):**
+  - **Tab `Bank Soal`:** CRUD butir soal Pilihan Ganda (4–5 opsi), Benar/Salah, dan Esai Singkat dengan bobot poin `1–100`, tingkat kesulitan, topik, pembahasan, dan filter mapel/tipe/kesulitan.
+  - **Tab `Paket Ujian`:** Merakit paket ujian dari Bank Soal, pengaturan jadwal buka–tutup 24 jam WIB (`TimePicker24H`), durasi `5–300` menit, KKM `1–100`, kode ruang otomatis (`/ujian/CBT-XXXXXX`), token akses acak, opsi acak soal/opsi/tampilkan skor, tautan otomatis ke **Buku Nilai** (`assessments` kategori `SUMATIF`), pratinjau soal, salin link/token, dan bagikan undangan via **WhatsApp** (`buildCbtWhatsAppShare`).
+  - **Tab `Hasil & Koreksi`:** Pemantauan progres siswa per kelas, counter pindah tab (`tab_switch_count`), durasi pengerjaan, koreksi manual butir esai (`gradeCbtEssayAndSyncAction`), reset sesi siswa untuk remedial/mengulang, sinkronisasi batch ke Buku Nilai, dan ekspor `.CSV` aman formula injection (`buildCbtResultsCsv`).
+- **Portal Ujian Siswa Tanpa Login (`/ujian/[kode]` — `StudentExamPortal.tsx`):**
+  - Terhubung via RPC PostgreSQL `SECURITY DEFINER` (`get_cbt_exam_portal_info`, `start_cbt_exam_session`, `submit_cbt_exam_attempt`) sehingga `kunci_jawaban` dan daftar siswa tidak pernah bocor ke publik.
+  - Verifikasi identitas dengan **Nama Lengkap/NISN** + **Token Ujian**, timer hitung mundur nyata, pengacakan soal & opsi deterministik (`shuffleWithSeed`), simpan draf sementara di `sessionStorage`, deteksi pindah tab ringan (`visibilitychange`), kirim otomatis saat waktu habis, dan skor PG/Benar-Salah instan.
+- **Integrasi Dashboard (`/dashboard`):** Kartu KPI **CBT Aktif** membaca jumlah paket ujian berstatus `AKTIF` secara nyata.
+
+### I. Fase 3C: `Dashboard Super Admin SaaS Tahap 1` (`/super-admin`) *(Terverifikasi Lokal `86/86` Test & Build `PASS`; Menunggu Eksekusi Migrasi `0010`–`0012` di Supabase & Deploy)*
+- **Keamanan Pemilik Platform (`platform_admins`):**
+  - Wewenang `Super Admin` disimpan terpisah di `public.platform_admins` (hanya `SELECT` oleh pemilik ID, tanpa `INSERT/UPDATE/DELETE` dari klien), sehingga tidak bisa dimanipulasi dari form registrasi atau API profil.
+  - Terintegrasi ke `requireWorkspaceContext()`, `src/lib/supabase/proxy.ts`, serta tautan cepat **Super Admin SaaS** di Sidebar & Mobile Drawer khusus untuk pemilik platform.
+- **Kokpit `/super-admin` (`SuperAdminWorkspace.tsx`) — 4 Tab:**
+  - **Tab `Ringkasan SaaS`:** KPI Sekolah, Guru & Akun Pro/AI/Trial/Lisensi Sekolah, Total Siswa & Kelas, Aktivitas Harian, Estimasi Pendapatan/Bulan (`MRR`), Alokasi Dana Insentif Guru Sekolah (`Rp 3.000/siswa`), serta daftar guru yang masa trial-nya ≤ 5 hari atau baru habis.
+  - **Tab `Manajemen Guru`:** Filter status paket, pencarian, perpanjangan trial (`+30 Hari`), aktivasi paket **Guru Pro (`Rp 15.000`)** atau **Guru Pintar AI (`Rp 35.000`)**, atur detail durasi/catatan, suspend/pulihkan, serta ekspor `.CSV` aman formula injection.
+  - **Tab `Sekolah & Lisensi`:** Edit profil sekolah (nama, jenjang, NPSN, lokasi), gabungkan sekolah duplikat (`super_admin_merge_schools`), dan atur lisensi sekolah (`Gratis`, `Sekolah Hemat Rp 5.000/siswa`, `Sekolah Penuh + Insentif Guru Rp 15.000/siswa` dengan kalkulator otomatis dana insentif Rp 3.000/siswa).
+  - **Tab `Log Aktivitas`:** Audit log kronologis setiap perubahan paket/data oleh Super Admin (`admin_audit_logs`).
+
 ---
 
-## 4. Daftar Migrasi Database Supabase (Sudah Diterapkan)
+## 4. Daftar Migrasi Database Supabase
 
-Semua file ada di `supabase/migrations/` dan sudah aktif dengan PostgreSQL RLS pada proyek `owupuhtjbigbixtgltiz`:
+File 1–12 seluruhnya sudah diterapkan pada proyek `owupuhtjbigbixtgltiz` (`2026-12-07 10:42 WIB`):
 
 1. `0001_auth_profiles_schools.sql` — `schools`, `profiles`, helper RLS & trigger profil
 2. `0002_schools_created_by_idx.sql` — Indeks `created_by` pada `schools`
@@ -100,6 +140,9 @@ Semua file ada di `supabase/migrations/` dan sudah aktif dengan PostgreSQL RLS p
 7. `0007_attendance_and_journals.sql` — `teaching_sessions` dan `attendance_records` + RLS
 8. `0008_materials_and_grades.sql` — `learning_materials`, `assessments`, `grade_entries` + RLS
 9. `0009_class_join_code.sql` — Kolom unik `join_code` pada `classes`
+10. `0010_assignments_and_submissions.sql` — `assignments` dan `assignment_submissions` + RLS per guru & tautan opsional ke `assessments`
+11. `0011_cbt_bank_and_exams.sql` — `cbt_question_bank`, `cbt_exams`, `cbt_exam_questions`, `cbt_attempts` + RLS guru & 3 RPC `SECURITY DEFINER` portal ujian siswa
+12. `0012_super_admin_saas.sql` — `platform_admins`, `school_subscriptions`, `teacher_subscriptions`, `admin_audit_logs`, plus `get_super_admin_overview` & `super_admin_merge_schools` (akun pemilik terdaftar di `platform_admins`)
 
 *(Catatan Security Advisor: seluruh tabel bebas error/warning RLS; tersisa satu peringatan tingkat auth proyek `auth_leaked_password_protection` yang diaktifkan dari dashboard Supabase bila diperlukan).*
 
@@ -117,17 +160,20 @@ Semua file ada di `supabase/migrations/` dan sudah aktif dengan PostgreSQL RLS p
 - `phase2-materials-and-grades.md`
 - `unified-class-and-students-hub.md`
 - `mobile-first-attendance-ux.md`
+- `phase3-assignments-and-productivity.md`
+- `phase3b-cbt-and-question-bank.md`
+- `phase3c-super-admin-saas.md`
 
 ---
 
 ## 6. Rencana Fase Selanjutnya (Belum Dikerjakan)
 
 Modul yang saat ini masih berupa placeholder dan siap dibangun pada **Fase 3+**:
-1. **Pembelajaran & Tugas (`/sesi-pembelajaran`):** Penugasan terstruktur per kelas, tenggat pengumpulan, dan integrasi penilaian.
-2. **CBT & Bank Soal (`/cbt-ujian`):** Pembuatan paket ujian/kuis, bank soal, durasi ujian, dan skor otomatis ke Buku Nilai.
-3. **Kalender Akademik (`/kalender-akademik`):** Agenda sekolah, libur akademik, dan jadwal evaluasi semester.
-4. **Pesan & Pengumuman (`/pengumuman`):** Komunikasi pengajar dan pembaruan untuk peran **Wali Murid** (`/dashboard` `GuardianDashboard`).
-5. **Portal Gabung Siswa via `join_code`:** Alur bagi murid untuk bergabung ke kelas memakai kode `XDKV1-...` yang sudah disiapkan di Tab Pengaturan kelas.
+1. **Pesan & Pengumuman (`/pengumuman`):** Komunikasi pengajar dan pembaruan untuk peran **Wali Murid** (`/dashboard` `GuardianDashboard`).
+2. **Portal Siswa Sekolah Berlangganan (Login NISN/Kode Siswa tanpa Gmail):** Siswa langsung masuk melihat tugas belum selesai, membaca materi di HP, memantau presensi & nilai, serta ikut ujian CBT.
+3. **Kalender Akademik (`/kalender-akademik`):** Agenda sekolah, libur akademik, dan jadwal evaluasi semester *(ditunda setelah modul prioritas lain)*.
+
+*(Langkah berikutnya: (1) Commit & push seluruh perubahan Fase 3A, audit UI/UX, Fase 3B, dan Fase 3C ke `origin main` dan pastikan Vercel `READY`; (2) Uji visual langsung `/sesi-pembelajaran`, `/cbt-ujian`, `/ujian/[kode]`, dan `/super-admin`, lalu lanjut ke `/pengumuman` atau Portal Siswa).*
 
 ---
 

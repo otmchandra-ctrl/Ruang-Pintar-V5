@@ -12,6 +12,18 @@ import type { TeachingScheduleRow } from "@/lib/teacher/schedules";
 import type { AttendanceRecordRow, TeachingSessionRow } from "@/lib/teacher/attendance";
 import type { LearningMaterialRow } from "@/lib/teacher/materials";
 import type { AssessmentRow, GradeEntryRow } from "@/lib/teacher/grades";
+import type {
+  AssignmentRow,
+  AssignmentSubmissionRow,
+} from "@/lib/teacher/assignments";
+import type {
+  CbtAttemptRow,
+  CbtExamQuestionRow,
+  CbtExamRow,
+  CbtOptionItem,
+  CbtQuestionBankRow,
+} from "@/lib/teacher/cbt";
+import type { SuperAdminOverviewPayload } from "@/lib/admin/super-admin";
 
 export interface WorkspaceSessionContext {
   user: ShellUser;
@@ -40,6 +52,17 @@ export const requireWorkspaceContext = cache(async (): Promise<WorkspaceSessionC
     redirect("/lengkapi-profil");
   }
 
+  let isSuperAdmin = false;
+  const { data: adminRow, error: adminErr } = await supabase
+    .from("platform_admins")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (!adminErr && adminRow) {
+    isSuperAdmin = true;
+  }
+
   const trialStatus = calculateTrialStatus(profile.trial_ends_at);
   const schoolName = profile.school
     ? `${profile.school.nama} (${profile.school.jenjang})`
@@ -60,6 +83,7 @@ export const requireWorkspaceContext = cache(async (): Promise<WorkspaceSessionC
       onboarding_completed_at: profile.onboarding_completed_at,
       trial_days_remaining: trialStatus.daysRemaining,
       is_trial_active: trialStatus.isActive,
+      is_super_admin: isSuperAdmin,
     },
   };
 });
@@ -205,5 +229,194 @@ export async function fetchTeacherGradesData(teacherId: string): Promise<{
       ...entry,
       nilai: entry.nilai === null || entry.nilai === undefined ? null : Number(entry.nilai),
     })),
+  };
+}
+
+/**
+ * Fetches assignments and submission records owned by the authenticated teacher under RLS.
+ * Degrades gracefully when migration 0010 has not yet been applied.
+ */
+export async function fetchTeacherAssignmentsData(teacherId: string): Promise<{
+  assignments: AssignmentRow[];
+  submissions: AssignmentSubmissionRow[];
+  schemaReady: boolean;
+}> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return { assignments: [], submissions: [], schemaReady: false };
+  }
+
+  const [assignmentsRes, submissionsRes] = await Promise.all([
+    supabase
+      .from("assignments")
+      .select(
+        "id, class_id, linked_assessment_id, judul, jenis, deskripsi, tautan_url, tanggal_tenggat, jam_tenggat, status, created_at"
+      )
+      .eq("teacher_id", teacherId)
+      .order("tanggal_tenggat", { ascending: true })
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("assignment_submissions")
+      .select(
+        "id, assignment_id, class_id, student_id, status, nilai, catatan, dikumpulkan_at, created_at"
+      )
+      .eq("teacher_id", teacherId),
+  ]);
+
+  if (assignmentsRes.error || submissionsRes.error) {
+    return { assignments: [], submissions: [], schemaReady: false };
+  }
+
+  const rawSubs = (submissionsRes.data || []) as Array<
+    Omit<AssignmentSubmissionRow, "nilai"> & { nilai: number | string | null }
+  >;
+
+  return {
+    assignments: (assignmentsRes.data || []) as AssignmentRow[],
+    submissions: rawSubs.map((sub) => ({
+      ...sub,
+      nilai: sub.nilai === null || sub.nilai === undefined ? null : Number(sub.nilai),
+    })),
+    schemaReady: true,
+  };
+}
+
+/**
+ * Fetches CBT question bank items, exam packages, exam questions, and student attempts under RLS.
+ * Degrades gracefully when migration 0011 has not yet been applied.
+ */
+export async function fetchTeacherCbtData(teacherId: string): Promise<{
+  questionBank: CbtQuestionBankRow[];
+  exams: CbtExamRow[];
+  examQuestions: CbtExamQuestionRow[];
+  attempts: CbtAttemptRow[];
+  schemaReady: boolean;
+}> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return {
+      questionBank: [],
+      exams: [],
+      examQuestions: [],
+      attempts: [],
+      schemaReady: false,
+    };
+  }
+
+  const [questionsRes, examsRes, examQuestionsRes, attemptsRes] = await Promise.all([
+    supabase
+      .from("cbt_question_bank")
+      .select(
+        "id, class_id, mata_pelajaran, topik, tipe, tingkat_kesulitan, pertanyaan, opsi_json, kunci_jawaban, poin, pembahasan, created_at"
+      )
+      .eq("teacher_id", teacherId)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("cbt_exams")
+      .select(
+        "id, class_id, linked_assessment_id, kode_ujian, token_akses, judul, deskripsi, durasi_menit, tanggal_mulai, jam_mulai, tanggal_selesai, jam_selesai, acak_soal, acak_opsi, tampilkan_skor, kkm, status, created_at"
+      )
+      .eq("teacher_id", teacherId)
+      .order("tanggal_mulai", { ascending: false })
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("cbt_exam_questions")
+      .select("id, exam_id, question_id, urutan, tipe, pertanyaan, opsi_json, kunci_jawaban, poin")
+      .eq("teacher_id", teacherId)
+      .order("urutan", { ascending: true }),
+    supabase
+      .from("cbt_attempts")
+      .select(
+        "id, exam_id, class_id, student_id, status, jawaban_json, skor_esai_json, skor_otomatis, skor_akhir, jumlah_benar, jumlah_soal, tab_switch_count, durasi_detik, mulai_at, selesai_at, catatan_guru"
+      )
+      .eq("teacher_id", teacherId),
+  ]);
+
+  if (
+    questionsRes.error ||
+    examsRes.error ||
+    examQuestionsRes.error ||
+    attemptsRes.error
+  ) {
+    return {
+      questionBank: [],
+      exams: [],
+      examQuestions: [],
+      attempts: [],
+      schemaReady: false,
+    };
+  }
+
+  const rawQuestions = (questionsRes.data || []) as Array<
+    Omit<CbtQuestionBankRow, "opsi_json"> & { opsi_json: CbtOptionItem[] | null }
+  >;
+
+  const rawExamQuestions = (examQuestionsRes.data || []) as Array<
+    Omit<CbtExamQuestionRow, "opsi_json"> & { opsi_json: CbtOptionItem[] | null }
+  >;
+
+  const rawAttempts = (attemptsRes.data || []) as Array<
+    Omit<CbtAttemptRow, "skor_otomatis" | "skor_akhir" | "jawaban_json" | "skor_esai_json"> & {
+      skor_otomatis: number | string;
+      skor_akhir: number | string | null;
+      jawaban_json: Record<string, string> | null;
+      skor_esai_json: Record<string, number> | null;
+    }
+  >;
+
+  return {
+    questionBank: rawQuestions.map((q) => ({
+      ...q,
+      opsi_json: Array.isArray(q.opsi_json) ? q.opsi_json : [],
+    })),
+    exams: (examsRes.data || []) as CbtExamRow[],
+    examQuestions: rawExamQuestions.map((eq) => ({
+      ...eq,
+      opsi_json: Array.isArray(eq.opsi_json) ? eq.opsi_json : [],
+    })),
+    attempts: rawAttempts.map((a) => ({
+      ...a,
+      jawaban_json: a.jawaban_json ?? {},
+      skor_esai_json: a.skor_esai_json ?? {},
+      skor_otomatis: Number(a.skor_otomatis ?? 0),
+      skor_akhir:
+        a.skor_akhir === null || a.skor_akhir === undefined ? null : Number(a.skor_akhir),
+    })),
+    schemaReady: true,
+  };
+}
+
+/**
+ * Loads cross-tenant SaaS overview data via SECURITY DEFINER RPC for verified Super Admins.
+ * Degrades gracefully when migration 0012 has not yet been applied.
+ */
+export async function fetchSuperAdminOverview(): Promise<{
+  overview: SuperAdminOverviewPayload | null;
+  authorized: boolean;
+  schemaReady: boolean;
+}> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return { overview: null, authorized: false, schemaReady: false };
+  }
+
+  const { data, error } = await supabase.rpc("get_super_admin_overview");
+  if (error) {
+    return { overview: null, authorized: false, schemaReady: false };
+  }
+
+  if (!data || data.ok === false) {
+    return { overview: null, authorized: false, schemaReady: true };
+  }
+
+  return {
+    overview: {
+      counts: data.counts,
+      schools: Array.isArray(data.schools) ? data.schools : [],
+      teachers: Array.isArray(data.teachers) ? data.teachers : [],
+      audit_logs: Array.isArray(data.audit_logs) ? data.audit_logs : [],
+    } as SuperAdminOverviewPayload,
+    authorized: true,
+    schemaReady: true,
   };
 }

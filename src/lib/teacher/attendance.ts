@@ -1,3 +1,4 @@
+import { escapeCsvCell } from "./csv.ts";
 import {
   HARI_LABELS,
   calculateEndTime,
@@ -491,4 +492,97 @@ export function buildAttendancePerClassRecap(
       alpa,
     };
   });
+}
+
+const STATUS_EXPORT_LABEL: Record<Exclude<AttendanceStatus, "HADIR">, string> = {
+  TERLAMBAT: "Terlambat",
+  SAKIT: "Sakit",
+  IZIN: "Izin",
+  ALPA: "Alpa",
+};
+
+/**
+ * Generates an Excel-friendly UTF-8 BOM CSV export of KBM journals and attendance tallies.
+ */
+export function buildAttendanceRecapCsv(
+  classes: Array<{ id: string; nama_kelas: string; mata_pelajaran: string }>,
+  sessions: Array<
+    Pick<
+      TeachingSessionRow,
+      "id" | "class_id" | "tanggal" | "jam_mulai" | "jam_selesai" | "topik_jurnal" | "catatan"
+    >
+  >,
+  students: Array<{ id: string; nama_lengkap?: string }>,
+  records: Array<Pick<AttendanceRecordRow, "session_id" | "student_id" | "status">>
+): string {
+  const classMap = new Map(classes.map((c) => [c.id, c]));
+  const studentMap = new Map(students.map((s) => [s.id, s.nama_lengkap || "Siswa"]));
+
+  const header = [
+    "Tanggal",
+    "Jam (WIB)",
+    "Kelas",
+    "Mata Pelajaran",
+    "Topik Jurnal",
+    "Catatan",
+    "Hadir",
+    "Terlambat",
+    "Sakit",
+    "Izin",
+    "Alpa",
+    "Tingkat Kehadiran (%)",
+    "Siswa Tidak Hadir / Terlambat",
+  ];
+
+  const rows = [header.map(escapeCsvCell).join(",")];
+
+  for (const ses of sessions) {
+    const cls = classMap.get(ses.class_id);
+    const sesRecords = records.filter((r) => r.session_id === ses.id);
+
+    let hadir = 0;
+    let terlambat = 0;
+    let sakit = 0;
+    let izin = 0;
+    let alpa = 0;
+    const flaggedNotes: string[] = [];
+
+    for (const rec of sesRecords) {
+      if (rec.status === "HADIR") {
+        hadir++;
+      } else {
+        if (rec.status === "TERLAMBAT") terlambat++;
+        else if (rec.status === "SAKIT") sakit++;
+        else if (rec.status === "IZIN") izin++;
+        else if (rec.status === "ALPA") alpa++;
+
+        const studentName = studentMap.get(rec.student_id) || "Siswa";
+        flaggedNotes.push(`${studentName} (${STATUS_EXPORT_LABEL[rec.status]})`);
+      }
+    }
+
+    const rate = computeAttendanceRate(sesRecords);
+
+    rows.push(
+      [
+        ses.tanggal,
+        `${ses.jam_mulai}-${ses.jam_selesai}`,
+        cls?.nama_kelas || "-",
+        cls?.mata_pelajaran || "-",
+        ses.topik_jurnal || "-",
+        ses.catatan || "-",
+        hadir,
+        terlambat,
+        sakit,
+        izin,
+        alpa,
+        rate === null ? "-" : rate,
+        flaggedNotes.length > 0 ? flaggedNotes.join("; ") : "Semua Hadir",
+      ]
+        .map(escapeCsvCell)
+        .join(",")
+    );
+  }
+
+  return `\uFEFF${rows.join("\n")}`;
 }

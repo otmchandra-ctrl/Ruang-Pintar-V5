@@ -347,7 +347,7 @@ export function MaterialsWorkspace({
                 value={classId}
                 disabled={isSaving}
                 onChange={(e) => setClassId(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100"
+                className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 leading-snug text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100"
               >
                 {classes.map((cls) => (
                   <option key={cls.id} value={cls.id}>
@@ -369,7 +369,7 @@ export function MaterialsWorkspace({
                 value={judul}
                 disabled={isSaving}
                 onChange={(e) => setJudul(e.target.value)}
-                placeholder="cth: Modul 01 — Persamaan Linear Satu Variabel"
+                placeholder="cth: Modul 01 — Persamaan Linear"
                 required
                 inputSize="default"
               />
@@ -405,7 +405,7 @@ export function MaterialsWorkspace({
                   value={tipe}
                   disabled={isSaving}
                   onChange={(e) => setTipe(e.target.value as MaterialType)}
-                  className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-xs font-semibold text-slate-900 dark:text-slate-100"
+                  className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 leading-snug text-xs font-semibold text-slate-900 dark:text-slate-100"
                 >
                   {MATERIAL_TYPE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>

@@ -14,6 +14,7 @@ import {
   ClipboardCheck,
   Clock,
   Copy,
+  FileSpreadsheet,
   KeyRound,
   Loader2,
   RefreshCw,
@@ -29,10 +30,14 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useWorkspaceToast } from "@/components/ui/workspace-toast";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { revalidateWorkspaceRoutes } from "@/app/actions/workspace";
+import {
+  bulkInsertStudentsAction,
+  revalidateWorkspaceRoutes,
+} from "@/app/actions/workspace";
 import {
   countStudentGenderRatio,
   generateClassJoinCode,
+  parseBulkStudentsInput,
   validateClassInput,
   validateStudentInput,
   type ClassSummaryRow,
@@ -68,6 +73,7 @@ export interface ClassHubDetailProps {
   initialSessions: TeachingSessionRow[];
   initialRecords: AttendanceRecordRow[];
   materialsCount?: number;
+  activeAssignmentsCount?: number;
   classAssessments?: AssessmentRow[];
   classGradeEntries?: GradeEntryRow[];
   classAverageScore?: number | null;
@@ -92,6 +98,7 @@ export function ClassHubDetail({
   initialSessions,
   initialRecords,
   materialsCount = 0,
+  activeAssignmentsCount = 0,
   classAssessments = [],
   classGradeEntries = [],
   classAverageScore = null,
@@ -110,6 +117,16 @@ export function ClassHubDetail({
   const [studentNisn, setStudentNisn] = React.useState("");
   const [studentGender, setStudentGender] = React.useState<"L" | "P">("L");
   const [isAddingStudent, setIsAddingStudent] = React.useState(false);
+
+  // Bulk student import state
+  const [isBulkOpen, setIsBulkOpen] = React.useState(false);
+  const [bulkRawText, setBulkRawText] = React.useState("");
+  const [isImportingBulk, setIsImportingBulk] = React.useState(false);
+
+  const bulkParsed = React.useMemo(
+    () => parseBulkStudentsInput(bulkRawText, students),
+    [bulkRawText, students]
+  );
 
   // Filters for Ringkasan right roster & Siswa tab table
   const [rosterSearch, setRosterSearch] = React.useState("");
@@ -246,6 +263,43 @@ export function ClassHubDetail({
       router.refresh();
     } finally {
       setIsAddingStudent(false);
+    }
+  };
+
+  const handleBulkImportStudents = async () => {
+    setErrorMessage(null);
+    if (bulkParsed.validRows.length === 0) {
+      toast.error(
+        "Belum ada data siswa valid",
+        "Tempel minimal 1 nama siswa yang belum terdaftar di kelas ini."
+      );
+      return;
+    }
+
+    setIsImportingBulk(true);
+    try {
+      const res = await bulkInsertStudentsAction({
+        classId: classItem.id,
+        students: bulkParsed.validRows,
+      });
+
+      if (!res.ok || !res.inserted) {
+        const msg = res.error || "Gagal mengimpor daftar siswa.";
+        setErrorMessage(msg);
+        toast.error("Gagal impor siswa", msg);
+        return;
+      }
+
+      setStudents((prev) => [...prev, ...res.inserted!]);
+      setBulkRawText("");
+      setIsBulkOpen(false);
+      toast.success(
+        `${res.inserted.length} siswa berhasil diimpor`,
+        `Daftar murid kelas ${classItem.nama_kelas} sudah diperbarui.`
+      );
+      router.refresh();
+    } finally {
+      setIsImportingBulk(false);
     }
   };
 
@@ -529,7 +583,7 @@ export function ClassHubDetail({
                       Penilaian &amp; Materi Kelas
                     </h2>
                     <p className="text-[11px] text-slate-500">
-                      {classAssessments.length} penilaian • {materialsCount} materi ajar
+                      {classAssessments.length} penilaian • {materialsCount} materi • {activeAssignmentsCount} tugas aktif
                     </p>
                   </div>
                   <Link
@@ -552,16 +606,22 @@ export function ClassHubDetail({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 pt-1">
+                <div className="flex flex-wrap items-center gap-2 pt-1">
                   <Link
                     href={`/materi?classId=${classItem.id}`}
-                    className="flex-1 text-center py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-blue-400"
+                    className="flex-1 text-center py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-blue-400"
                   >
-                    Buka Materi
+                    Materi
+                  </Link>
+                  <Link
+                    href={`/sesi-pembelajaran?classId=${classItem.id}`}
+                    className="flex-1 text-center py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-blue-400"
+                  >
+                    Tugas
                   </Link>
                   <Link
                     href={`/penilaian?classId=${classItem.id}`}
-                    className="flex-1 text-center py-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100"
+                    className="flex-1 text-center py-2 px-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100"
                   >
                     Buku Nilai
                   </Link>
@@ -854,8 +914,8 @@ export function ClassHubDetail({
             onSubmit={handleAddStudent}
             className="rounded-2xl bg-slate-50/80 dark:bg-slate-950/40 border border-slate-200/80 dark:border-slate-800 p-4 space-y-3"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-              <div className="sm:col-span-6">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+              <div className="md:col-span-4">
                 <Input
                   value={studentName}
                   onChange={(e) => setStudentName(e.target.value)}
@@ -864,7 +924,7 @@ export function ClassHubDetail({
                   inputSize="sm"
                 />
               </div>
-              <div className="sm:col-span-3">
+              <div className="md:col-span-2">
                 <Input
                   value={studentNisn}
                   onChange={(e) => setStudentNisn(e.target.value)}
@@ -872,17 +932,17 @@ export function ClassHubDetail({
                   inputSize="sm"
                 />
               </div>
-              <div className="sm:col-span-3 flex items-center gap-2">
+              <div className="md:col-span-4">
                 <div
                   role="group"
                   aria-label="Jenis Kelamin Siswa"
-                  className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex-1"
+                  className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700"
                 >
                   <button
                     type="button"
                     aria-pressed={studentGender === "L"}
                     onClick={() => setStudentGender("L")}
-                    className={`py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`py-1.5 px-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                       studentGender === "L"
                         ? "bg-blue-600 text-white"
                         : "text-slate-600 dark:text-slate-300"
@@ -894,7 +954,7 @@ export function ClassHubDetail({
                     type="button"
                     aria-pressed={studentGender === "P"}
                     onClick={() => setStudentGender("P")}
-                    className={`py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`py-1.5 px-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                       studentGender === "P"
                         ? "bg-blue-600 text-white"
                         : "text-slate-600 dark:text-slate-300"
@@ -903,10 +963,12 @@ export function ClassHubDetail({
                     Perempuan
                   </button>
                 </div>
+              </div>
+              <div className="md:col-span-2">
                 <button
                   type="submit"
                   disabled={isAddingStudent}
-                  className="h-9.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60 shrink-0"
+                  className="h-9.5 w-full px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 whitespace-nowrap"
                 >
                   {isAddingStudent ? (
                     <Loader2 className="size-4 animate-spin" />
@@ -920,6 +982,74 @@ export function ClassHubDetail({
               </div>
             </div>
           </form>
+
+          {/* Impor Siswa Massal (Salin-Tempel Excel / CSV) */}
+          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <FileSpreadsheet className="size-4 text-emerald-600 shrink-0" />
+                <div>
+                  <p className="text-xs font-bold text-slate-900 dark:text-white">
+                    Tambah Siswa Sekaligus (Salin dari Excel / CSV)
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    Cocok untuk menyalin puluhan nama murid langsung dari daftar kelas / Dapodik.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsBulkOpen((prev) => !prev)}
+                className="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-100 cursor-pointer shrink-0 self-start sm:self-center"
+              >
+                {isBulkOpen ? "Tutup Panel Impor" : "+ Impor Massal"}
+              </button>
+            </div>
+
+            {isBulkOpen && (
+              <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <textarea
+                  rows={5}
+                  value={bulkRawText}
+                  onChange={(e) => setBulkRawText(e.target.value)}
+                  placeholder={"Tempel langsung dari Excel atau ketik per baris:\nAhmad Fauzi\t0081112223\tL\nBela Kartika\t0084445556\tP"}
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950 px-3 py-2 text-xs font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                  disabled={isImportingBulk}
+                />
+
+                {bulkRawText.trim().length > 0 && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold">
+                      <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">
+                        {bulkParsed.validRows.length} Siap Diimpor
+                      </span>
+                      {bulkParsed.duplicateLines.length > 0 && (
+                        <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800">
+                          {bulkParsed.duplicateLines.length} Duplikat Dilewati
+                        </span>
+                      )}
+                      {bulkParsed.invalidLines.length > 0 && (
+                        <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">
+                          {bulkParsed.invalidLines.length} Baris Tidak Valid
+                        </span>
+                      )}
+                    </div>
+
+                    <Button
+                      type="button"
+                      variant="cobalt"
+                      size="sm"
+                      isLoading={isImportingBulk}
+                      disabled={bulkParsed.validRows.length === 0}
+                      onClick={handleBulkImportStudents}
+                    >
+                      Impor {bulkParsed.validRows.length} Siswa
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
 
           {/* Search & Quick Filter Pills */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -1074,13 +1204,13 @@ export function ClassHubDetail({
         <div className="space-y-5">
           {/* Kode Akses & Pendaftaran Mandiri Murid */}
           <div className="rounded-[24px] bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start sm:items-center gap-2.5 min-w-0">
                 <div className="size-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center shrink-0">
                   <KeyRound className="size-4" />
                 </div>
-                <div>
-                  <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                <div className="min-w-0">
+                  <h2 className="font-display text-base font-bold text-slate-900 dark:text-white leading-snug">
                     Kode Akses &amp; Gabung Mandiri Murid
                   </h2>
                   <p className="text-xs text-slate-500">
@@ -1095,7 +1225,7 @@ export function ClassHubDetail({
                 size="sm"
                 isLoading={isUpdatingCode}
                 onClick={handleGenerateJoinCode}
-                className="gap-1.5 shrink-0"
+                className="gap-1.5 shrink-0 self-start sm:self-center"
               >
                 <RefreshCw className="size-3.5" />
                 <span>{joinCode ? "Acak Kode Baru" : "Buat Kode Kelas"}</span>

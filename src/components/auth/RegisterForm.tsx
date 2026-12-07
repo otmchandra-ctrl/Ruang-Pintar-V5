@@ -219,8 +219,8 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
             placeholder={
               role === "GUARDIAN" ? "cth: Hendra Setiawan" : "cth: Drs. Budi Setiawan, M.Pd"
             }
-            inputSize="sm"
-            className="h-9.5 text-xs sm:text-[13.5px] shadow-2xs"
+            inputSize="default"
+            className="min-h-[44px] h-11 text-sm shadow-2xs"
           />
         </div>
 
@@ -237,12 +237,12 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
             onChange={(e) => setEmail(e.target.value)}
             disabled={isPending}
             placeholder="nama@email.com"
-            inputSize="sm"
-            className="h-9.5 text-xs sm:text-[13.5px] shadow-2xs"
+            inputSize="default"
+            className="min-h-[44px] h-11 text-sm shadow-2xs"
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div className="flex flex-col gap-1">
             <label htmlFor="password" className="text-xs font-semibold text-[#0F172A] select-none">
               Kata Sandi
@@ -255,8 +255,8 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
               onChange={(e) => setPassword(e.target.value)}
               disabled={isPending}
               placeholder="Min. 8 karakter"
-              inputSize="sm"
-              className="h-9.5 text-xs sm:text-[13.5px] shadow-2xs"
+              inputSize="default"
+              className="min-h-[44px] h-11 text-sm shadow-2xs"
             />
           </div>
 
@@ -275,8 +275,8 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
               onChange={(e) => setConfirmPassword(e.target.value)}
               disabled={isPending}
               placeholder="Ulangi sandi"
-              inputSize="sm"
-              className="h-9.5 text-xs sm:text-[13.5px] shadow-2xs"
+              inputSize="default"
+              className="min-h-[44px] h-11 text-sm shadow-2xs"
             />
           </div>
         </div>
@@ -285,7 +285,7 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
           <button
             type="submit"
             disabled={isPending}
-            className="h-10.5 w-full flex items-center justify-center gap-2 rounded-xl bg-[#1E293B] hover:bg-[#2B3B52] active:scale-[0.99] text-white font-semibold text-xs sm:text-sm shadow-md shadow-slate-900/10 focus:outline-none focus:ring-3 focus:ring-slate-900/20 disabled:opacity-70 disabled:cursor-not-allowed transition-all cursor-pointer"
+            className="min-h-[46px] h-11.5 w-full flex items-center justify-center gap-2 rounded-xl bg-[#1E293B] hover:bg-[#2B3B52] active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-slate-900/10 focus:outline-none focus:ring-3 focus:ring-slate-900/20 disabled:opacity-70 disabled:cursor-not-allowed transition-all cursor-pointer"
           >
             {isPending ? (
               <>

@@ -334,7 +334,7 @@ export function SpotlightCard({
         aria-hidden="true"
       />
 
-      <div className="relative z-10 size-full">{children}</div>
+      <div className="relative z-10 size-full flex flex-col justify-between">{children}</div>
     </motion.div>
   );
 }

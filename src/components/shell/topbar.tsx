@@ -30,11 +30,19 @@ const ROUTE_TITLES: Record<string, string> = {
   "/kalender-akademik": "Kalender Akademik",
   "/profil": "Profil Saya",
   "/bantuan": "Pusat Bantuan",
+  "/super-admin": "Super Admin SaaS",
 };
 
 function resolveBreadcrumbs(pathname: string): BreadcrumbItem[] {
   if (pathname === "/dashboard") {
     return [{ label: "Dashboard", href: "/dashboard", isCurrent: true }];
+  }
+  if (pathname.startsWith("/kelas-saya/")) {
+    return [
+      { label: "Dashboard", href: "/dashboard" },
+      { label: "Kelas Saya", href: "/kelas-saya" },
+      { label: "Ruang Kelas", href: pathname, isCurrent: true },
+    ];
   }
   const title = ROUTE_TITLES[pathname];
   if (!title) {

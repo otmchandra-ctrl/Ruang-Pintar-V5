@@ -24,8 +24,12 @@
 | Pengunjung Anonim | `public.profiles` | Select / Insert / Update | **Ditolak oleh RLS** (`auth.uid() = id` tidak terpenuhi) |
 | Pengguna Terautentikasi | `public.profiles` | Select / Insert / Update | Diizinkan **hanya untuk baris miliknya sendiri** (`auth.uid() = id`) |
 | Pengguna Terautentikasi | `public.schools` | Insert | Diizinkan **hanya jika** `auth.uid() = created_by` |
-| Pengguna Terautentikasi | `public.schools` | Update / Delete | **Ditolak** di tahap ini (sampai peran Admin Sekolah diaktifkan) |
+| Pengguna Terautentikasi | `public.schools` | Update / Delete | **Ditolak** untuk pengguna biasa; **Diizinkan hanya untuk Super Admin** (`public.is_platform_super_admin()`) |
 | Guru Terautentikasi | `public.classes`, `public.students` | Select / Insert / Update / Delete | Diizinkan **hanya untuk baris miliknya sendiri** (`(select auth.uid()) = teacher_id` serta verifikasi kepemilikan `class_id` saat insert siswa) |
+| Guru Terautentikasi | `public.assignments`, `public.assignment_submissions` | Select / Insert / Update / Delete | Diizinkan **hanya untuk baris miliknya sendiri** (`(select auth.uid()) = teacher_id` serta verifikasi kepemilikan `class_id` / `assignments` / `assessments`) |
+| Guru Terautentikasi | `public.cbt_question_bank`, `public.cbt_exams`, `public.cbt_exam_questions`, `public.cbt_attempts` | Select / Insert / Update / Delete | Diizinkan **hanya untuk baris miliknya sendiri** (`(select auth.uid()) = teacher_id`); `anon` tidak memiliki akses tabel langsung |
+| Siswa (Anonim di `/ujian/[kode]`) | RPC `get_cbt_exam_portal_info`, `start_cbt_exam_session`, `submit_cbt_exam_attempt` | Execute RPC | `SECURITY DEFINER` (`set search_path = ''`); wajib cocok `kode_ujian` + `token_akses` + Nama/NISN kelas aktif; `kunci_jawaban` tidak pernah dikirim ke klien |
+| Pemilik Platform (`platform_admins`) | `/super-admin`, `school_subscriptions`, `teacher_subscriptions`, `admin_audit_logs`, RPC `get_super_admin_overview` | Kelola SaaS & Lisensi | Diverifikasi melalui `public.is_platform_super_admin()`; pengguna non-admin tidak bisa menulis `platform_admins` maupun tabel langganan |
 
 ## 3. Ancaman Utama & Mitigasi
 - **Open Redirect pada `/auth/callback` (`?next=...`):**

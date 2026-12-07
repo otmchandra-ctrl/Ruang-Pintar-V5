@@ -18,6 +18,7 @@ import {
   PlayCircle,
   School,
   LogOut,
+  ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
 import { getFilteredNavigation, type ShellRole } from "./navigation";
@@ -40,9 +41,15 @@ export interface MobileDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   userRole: ShellRole;
+  isSuperAdmin?: boolean;
 }
 
-export function MobileDrawer({ isOpen, onClose, userRole }: MobileDrawerProps) {
+export function MobileDrawer({
+  isOpen,
+  onClose,
+  userRole,
+  isSuperAdmin = false,
+}: MobileDrawerProps) {
   const pathname = usePathname();
   const navigationGroups = getFilteredNavigation(userRole);
 
@@ -138,7 +145,22 @@ export function MobileDrawer({ isOpen, onClose, userRole }: MobileDrawerProps) {
           ))}
         </div>
 
-        <div className="p-3 border-t border-white/10">
+        <div className="p-3 border-t border-white/10 space-y-1.5">
+          {isSuperAdmin && (
+            <Link
+              href="/super-admin"
+              prefetch={true}
+              onClick={onClose}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-colors ${
+                pathname.startsWith("/super-admin")
+                  ? "bg-white text-[#1D4ED8] shadow-sm"
+                  : "bg-amber-400/20 text-amber-100 border border-amber-300/30 hover:bg-amber-400/30"
+              }`}
+            >
+              <ShieldCheck className="h-4 w-4 shrink-0" />
+              <span>Super Admin SaaS</span>
+            </Link>
+          )}
           <form action="/api/auth/logout" method="POST">
             <button
               type="submit"

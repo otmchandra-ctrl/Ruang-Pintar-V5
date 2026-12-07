@@ -8,6 +8,7 @@ import {
   fetchTeacherAttendanceData,
   fetchTeacherMaterials,
   fetchTeacherGradesData,
+  fetchTeacherAssignmentsData,
 } from "@/lib/auth/workspace-context";
 import { getTodayJakartaDateString } from "@/lib/teacher/attendance";
 import { computeClassPerformanceSummary } from "@/lib/teacher/grades";
@@ -36,12 +37,14 @@ export default async function ClassHubPage({
     { sessions, records },
     materials,
     { assessments, gradeEntries },
+    { assignments },
   ] = await Promise.all([
     fetchTeacherClassesAndStudents(user.id),
     fetchTeacherSchedules(user.id),
     fetchTeacherAttendanceData(user.id),
     fetchTeacherMaterials(user.id),
     fetchTeacherGradesData(user.id),
+    fetchTeacherAssignmentsData(user.id),
   ]);
 
   const classItem = classes.find((c) => c.id === id);
@@ -56,6 +59,9 @@ export default async function ClassHubPage({
       : "RINGKASAN";
 
   const classMaterials = materials.filter((m) => m.class_id === classItem.id);
+  const activeAssignmentsCount = assignments.filter(
+    (a) => a.class_id === classItem.id && a.status === "AKTIF"
+  ).length;
   const classAssessments = assessments.filter((a) => a.class_id === classItem.id);
   const classGradeEntries = gradeEntries.filter((g) => g.class_id === classItem.id);
   const perf = computeClassPerformanceSummary(
@@ -74,6 +80,7 @@ export default async function ClassHubPage({
       initialSessions={sessions.filter((s) => s.class_id === classItem.id)}
       initialRecords={records.filter((r) => r.class_id === classItem.id)}
       materialsCount={classMaterials.length}
+      activeAssignmentsCount={activeAssignmentsCount}
       classAssessments={classAssessments}
       classGradeEntries={classGradeEntries}
       classAverageScore={perf.perClassAverage.get(classItem.id) ?? null}

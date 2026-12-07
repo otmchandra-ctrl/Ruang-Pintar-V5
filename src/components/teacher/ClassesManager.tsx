@@ -415,7 +415,7 @@ export function ClassesManager({
                           </span>
                         )}
                       </div>
-                      <p className="text-xs font-medium text-slate-600 dark:text-slate-400 truncate mt-0.5">
+                      <p className="text-xs font-medium text-slate-600 dark:text-slate-400 line-clamp-2 mt-0.5">
                         {cls.mata_pelajaran}
                       </p>
                     </div>
@@ -508,8 +508,8 @@ export function ClassesManager({
                       </span>
                     </div>
                     {teacherName && (
-                      <p className="text-[10.5px] text-slate-500 truncate">
-                        Pengampu: {teacherName}
+                      <p className="text-[10.5px] text-slate-500 line-clamp-1">
+                        {teacherName}
                       </p>
                     )}
                   </div>

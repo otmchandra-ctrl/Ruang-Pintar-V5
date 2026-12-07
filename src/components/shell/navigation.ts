@@ -13,6 +13,7 @@ export interface ShellUser {
   onboarding_completed_at?: string | null;
   trial_days_remaining: number;
   is_trial_active: boolean;
+  is_super_admin?: boolean;
 }
 
 export interface NavItem {

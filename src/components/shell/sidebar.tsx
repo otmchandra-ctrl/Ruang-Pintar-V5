@@ -20,6 +20,7 @@ import {
   User,
   LogOut,
   ArrowUpRight,
+  ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
 import { getFilteredNavigation, type ShellUser } from "./navigation";
@@ -57,7 +58,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
       }`}
     >
       <div
-        className={`flex h-20 items-center gap-3.5 flex-shrink-0 ${
+        className={`flex h-16 items-center gap-3 flex-shrink-0 ${
           isCollapsed ? "justify-center px-0" : "justify-center xl:justify-start px-0 xl:px-5"
         }`}
       >
@@ -69,16 +70,16 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
         >
           <div
             className={`flex items-center justify-center bg-white shadow-[0_4px_12px_rgba(0,0,0,0.12)] p-1.5 flex-shrink-0 ${
-              isCollapsed ? "h-11 w-11 rounded-full" : "h-10 w-10 rounded-full xl:rounded-xl"
+              isCollapsed ? "h-10 w-10 rounded-full" : "h-9.5 w-9.5 rounded-full xl:rounded-xl"
             }`}
           >
             <Image
               src="/brand/ruang-pintar-mark.png"
               alt="Logo Ruang Pintar"
-              width={26}
-              height={26}
+              width={28}
+              height={28}
               priority
-              className="h-auto w-auto object-contain"
+              className="size-full object-contain"
             />
           </div>
           {!isCollapsed && (
@@ -94,9 +95,9 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
         </Link>
       </div>
 
-      <div className="flex-1 overflow-y-auto overflow-x-hidden pt-2 pb-4 space-y-4 no-scrollbar">
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pt-1 pb-4 space-y-3 no-scrollbar">
         {navigationGroups.map((group) => (
-          <div key={group.id} className="space-y-1">
+          <div key={group.id} className="space-y-0.5">
             {!isCollapsed && (
               <h4 className="hidden xl:block px-5 text-[10px] font-bold text-blue-200/75 uppercase tracking-wider mb-1 truncate">
                 {group.title}
@@ -114,14 +115,14 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
                     <Link
                       href={item.href}
                       prefetch={true}
-                      className={`flex items-center transition-all duration-150 min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
+                      className={`flex items-center transition-all duration-150 min-h-[41px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
                         isActive
                           ? isCollapsed
                             ? "ml-3 mr-0 pl-0 pr-0 justify-center bg-[#F8FAFC] dark:bg-[#090D16] text-[#2563EB] dark:text-blue-400 font-bold rounded-l-2xl relative z-10 shadow-[-2px_0_10px_rgba(0,0,0,0.03)]"
                             : "ml-3 xl:ml-3.5 mr-0 pl-0 xl:pl-3.5 pr-0 xl:pr-3.5 justify-center xl:justify-start bg-[#F8FAFC] dark:bg-[#090D16] text-[#0F172A] dark:text-white font-bold rounded-l-2xl relative z-10 shadow-[-2px_0_10px_rgba(0,0,0,0.03)] gap-0 xl:gap-3"
                           : isCollapsed
-                            ? "mx-3 p-3 justify-center rounded-xl text-blue-100/90 hover:bg-white/10 hover:text-white font-medium"
-                            : "mx-3 xl:mx-3.5 px-0 xl:px-3.5 py-3 justify-center xl:justify-start rounded-xl text-blue-100/90 hover:bg-white/10 hover:text-white font-medium gap-0 xl:gap-3"
+                            ? "mx-3 p-2.5 justify-center rounded-xl text-blue-100/90 hover:bg-white/10 hover:text-white font-medium"
+                            : "mx-3 xl:mx-3.5 px-0 xl:px-3.5 py-2 justify-center xl:justify-start rounded-xl text-blue-100/90 hover:bg-white/10 hover:text-white font-medium gap-0 xl:gap-3"
                       }`}
                       aria-current={isActive ? "page" : undefined}
                     >
@@ -161,16 +162,16 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
         ))}
 
         {showUpgradeCard && (
-          <div className="hidden xl:flex mx-3.5 my-3 p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[0_8px_20px_rgba(0,0,0,0.06)] flex-col gap-2.5">
-            <div className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0 text-white">
-                <GraduationCap className="h-4 w-4" />
+          <div className="hidden xl:flex mx-3.5 my-2 p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[0_8px_20px_rgba(0,0,0,0.06)] flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <div className="h-7 w-7 rounded-lg bg-white/20 flex items-center justify-center flex-shrink-0 text-white">
+                <GraduationCap className="h-3.5 w-3.5" />
               </div>
               <div className="flex flex-col overflow-hidden">
-                <span className="text-xs font-bold text-white leading-tight">
-                  Tingkatkan Pengalaman
+                <span className="text-[11px] font-bold text-white leading-tight">
+                  Masa Uji Coba
                 </span>
-                <span className="text-[10px] text-blue-100/80 leading-tight truncate">
+                <span className="text-[10px] text-blue-100/85 leading-tight truncate">
                   {user.is_trial_active
                     ? `Sisa trial ${user.trial_days_remaining} hari`
                     : "Aktifkan Guru Pro"}
@@ -179,7 +180,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
             </div>
             <Link
               href="/#biaya"
-              className="w-full mt-1 py-2 rounded-xl bg-white text-[#2563EB] hover:bg-blue-50 text-xs font-bold shadow-sm transition-all text-center flex items-center justify-center gap-1.5"
+              className="w-full py-1.5 rounded-lg bg-white text-[#2563EB] hover:bg-blue-50 text-[11px] font-bold shadow-sm transition-all text-center flex items-center justify-center gap-1"
             >
               <ArrowUpRight className="h-3.5 w-3.5" />
               <span>Lihat Paket Pro</span>
@@ -188,16 +189,39 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
         )}
       </div>
 
-      <div className="p-2 sm:p-3 border-t border-white/10 flex flex-col gap-0.5 flex-shrink-0">
+      <div className="p-2 border-t border-white/10 flex flex-col gap-0.5 flex-shrink-0">
+        {user.is_super_admin && (
+          <Link
+            href="/super-admin"
+            prefetch={true}
+            aria-label="Super Admin SaaS"
+            title="Super Admin SaaS"
+            className={`flex items-center gap-3 rounded-xl text-xs font-bold transition-colors min-h-[36px] ${
+              pathname.startsWith("/super-admin")
+                ? "bg-white text-[#1D4ED8] shadow-sm"
+                : "bg-amber-400/20 text-amber-100 hover:bg-amber-400/30 hover:text-white border border-amber-300/30"
+            } ${
+              isCollapsed
+                ? "justify-center p-1.5"
+                : "justify-center xl:justify-start p-1.5 xl:px-3 xl:py-1.5"
+            }`}
+          >
+            <ShieldCheck className="h-4 w-4 flex-shrink-0" />
+            {!isCollapsed && (
+              <span className="hidden xl:inline truncate flex-1">Super Admin SaaS</span>
+            )}
+          </Link>
+        )}
+
         <Link
           href="/profil"
           prefetch={true}
           aria-label="Profil Saya"
           title="Profil Saya"
-          className={`flex items-center gap-3 rounded-xl text-xs font-medium text-blue-100/90 hover:bg-white/10 hover:text-white transition-colors min-h-[40px] ${
+          className={`flex items-center gap-3 rounded-xl text-xs font-medium text-blue-100/90 hover:bg-white/10 hover:text-white transition-colors min-h-[36px] ${
             isCollapsed
-              ? "justify-center p-2"
-              : "justify-center xl:justify-start p-2 xl:px-3 xl:py-2"
+              ? "justify-center p-1.5"
+              : "justify-center xl:justify-start p-1.5 xl:px-3 xl:py-1.5"
           }`}
         >
           <User className="h-4 w-4 text-blue-200/90 flex-shrink-0" />
@@ -209,10 +233,10 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
           prefetch={true}
           aria-label="Pusat Bantuan"
           title="Pusat Bantuan"
-          className={`flex items-center gap-3 rounded-xl text-xs font-medium text-blue-100/85 hover:bg-white/10 hover:text-white transition-colors min-h-[40px] ${
+          className={`flex items-center gap-3 rounded-xl text-xs font-medium text-blue-100/85 hover:bg-white/10 hover:text-white transition-colors min-h-[36px] ${
             isCollapsed
-              ? "justify-center p-2"
-              : "justify-center xl:justify-start p-2 xl:px-3 xl:py-2"
+              ? "justify-center p-1.5"
+              : "justify-center xl:justify-start p-1.5 xl:px-3 xl:py-1.5"
           }`}
         >
           <HelpCircle className="h-4 w-4 text-blue-200/90 flex-shrink-0" />
@@ -226,10 +250,10 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
             type="submit"
             aria-label="Keluar"
             title="Keluar"
-            className={`flex items-center gap-3 rounded-xl text-xs font-medium text-blue-100/80 hover:bg-rose-500/20 hover:text-rose-200 transition-colors min-h-[40px] cursor-pointer text-left w-full ${
+            className={`flex items-center gap-3 rounded-xl text-xs font-medium text-blue-100/80 hover:bg-rose-500/20 hover:text-rose-200 transition-colors min-h-[36px] cursor-pointer text-left w-full ${
               isCollapsed
-                ? "justify-center p-2"
-                : "justify-center xl:justify-start p-2 xl:px-3 xl:py-2"
+                ? "justify-center p-1.5"
+                : "justify-center xl:justify-start p-1.5 xl:px-3 xl:py-1.5"
             }`}
           >
             <LogOut className="h-4 w-4 text-blue-200/80 flex-shrink-0" />

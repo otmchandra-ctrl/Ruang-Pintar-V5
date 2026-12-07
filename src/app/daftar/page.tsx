@@ -18,7 +18,6 @@ export default function DaftarPage() {
       title="Daftar Akun Ruang Pintar"
       description="Buat akun baru dengan Google atau email untuk memulai administrasi dan pembelajaran terpadu."
       badge="Registrasi Cepat"
-      backLink={{ href: "/masuk", label: "Kembali ke Masuk" }}
       topAction={{ href: "/masuk", label: "Masuk Akun" }}
       wideForm
     >

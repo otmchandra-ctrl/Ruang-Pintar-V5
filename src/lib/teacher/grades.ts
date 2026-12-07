@@ -1,3 +1,5 @@
+import { escapeCsvCell } from "./csv.ts";
+
 export type AssessmentCategory = "FORMATIF" | "SUMATIF" | "TUGAS" | "PROYEK";
 export type AssessmentStatus = "DRAFT" | "AKTIF" | "SELESAI";
 
@@ -281,16 +283,6 @@ export function computeClassPerformanceSummary(
     perClassAverage,
     pendingGradingCount,
   };
-}
-
-function escapeCsvCell(raw: string | number | null | undefined): string {
-  const str = raw === null || raw === undefined ? "" : String(raw);
-  // Prevent CSV formula injection (=, +, -, @, tab, CR)
-  const formulaSafe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
-  if (/[",\n\r]/.test(formulaSafe)) {
-    return `"${formulaSafe.replace(/"/g, '""')}"`;
-  }
-  return formulaSafe;
 }
 
 /**

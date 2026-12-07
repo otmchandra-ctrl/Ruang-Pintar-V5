@@ -7,6 +7,7 @@ import {
   getDefaultMinutesPerJp,
   generateClassJoinCode,
   countStudentGenderRatio,
+  parseBulkStudentsInput,
 } from "./classes.ts";
 
 describe("validateClassInput", () => {
@@ -154,5 +155,47 @@ describe("generateClassJoinCode & countStudentGenderRatio", () => {
       { jenis_kelamin: null },
     ]);
     assert.deepEqual(ratio, { male: 1, female: 2, total: 4 });
+  });
+});
+
+describe("parseBulkStudentsInput", () => {
+  it("mengurai daftar siswa dari salinan Excel (tab), CSV (koma/titik koma), melewati header dan nomor urut", () => {
+    const raw = [
+      "No\tNama Lengkap\tNISN\tL/P",
+      "1\tAhmad Fauzi\t0081112223\tL",
+      "2\tBela Kartika\t0084445556\tPerempuan",
+      "Siti Aminah, P",
+      "Dedi Setiawan; 0087778889; Laki-laki",
+    ].join("\n");
+
+    const parsed = parseBulkStudentsInput(raw, [
+      { nama_lengkap: "Ahmad Fauzi", nisn: "0081112223" },
+    ]);
+
+    assert.equal(parsed.duplicateLines.length, 1);
+    assert.equal(parsed.validRows.length, 3);
+    assert.deepEqual(parsed.validRows[0], {
+      namaLengkap: "Bela Kartika",
+      nisn: "0084445556",
+      jenisKelamin: "P",
+    });
+    assert.deepEqual(parsed.validRows[1], {
+      namaLengkap: "Siti Aminah",
+      nisn: null,
+      jenisKelamin: "P",
+    });
+    assert.deepEqual(parsed.validRows[2], {
+      namaLengkap: "Dedi Setiawan",
+      nisn: "0087778889",
+      jenisKelamin: "L",
+    });
+  });
+
+  it("menandai baris yang namanya kurang dari 2 karakter atau duplikat di batch yang sama", () => {
+    const raw = ["X", "Rina Putri", "Rina Putri"].join("\n");
+    const parsed = parseBulkStudentsInput(raw, []);
+    assert.equal(parsed.validRows.length, 1);
+    assert.equal(parsed.invalidLines.length, 1);
+    assert.equal(parsed.duplicateLines.length, 1);
   });
 });

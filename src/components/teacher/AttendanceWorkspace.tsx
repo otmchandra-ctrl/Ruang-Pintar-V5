@@ -15,6 +15,7 @@ import {
   ChevronUp,
   ClipboardCheck,
   Clock,
+  Download,
   History,
   MessageSquareShare,
   Pencil,
@@ -42,6 +43,7 @@ import {
 import {
   ATTENDANCE_STATUS_OPTIONS,
   buildAttendancePerClassRecap,
+  buildAttendanceRecapCsv,
   buildAttendanceWhatsAppRecap,
   computeAttendanceTally,
   getTodayJakartaDateString,
@@ -391,6 +393,27 @@ export function AttendanceWorkspace({
     });
   }, [sessions, historyClassFilter, lockedClassId, historySearch, classMap]);
 
+  const handleExportAttendanceCsv = () => {
+    const targetSessions = filteredSessions.length > 0 ? filteredSessions : sessions;
+    if (targetSessions.length === 0) {
+      toast.info("Belum ada riwayat sesi untuk diekspor.");
+      return;
+    }
+
+    const csvContent = buildAttendanceRecapCsv(classes, targetSessions, students, records);
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `rekap-presensi-jurnal-${resolvedToday}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success(
+      "Rekap presensi & jurnal diunduh (.CSV)",
+      `${targetSessions.length} sesi KBM siap dibuka di Excel.`
+    );
+  };
+
   const totalPages = Math.max(1, Math.ceil(filteredSessions.length / SESSIONS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
   const paginatedSessions = filteredSessions.slice(
@@ -456,13 +479,30 @@ export function AttendanceWorkspace({
       <div
         role="tablist"
         aria-label="Navigasi Presensi dan Jurnal"
-        className="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 shadow-2xs w-full sm:w-fit"
+        className="grid grid-cols-3 sm:inline-flex gap-1.5 p-1.5 rounded-2xl bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 shadow-2xs w-full sm:w-fit"
       >
         {[
-          { id: "CATAT" as const, label: "Catat Presensi", icon: ClipboardCheck },
-          { id: "RIWAYAT" as const, label: `Riwayat (${sessions.length})`, icon: History },
+          {
+            id: "CATAT" as const,
+            label: "Catat Presensi",
+            mobileLabel: "Presensi",
+            icon: ClipboardCheck,
+          },
+          {
+            id: "RIWAYAT" as const,
+            label: `Riwayat (${sessions.length})`,
+            mobileLabel: `Riwayat (${sessions.length})`,
+            icon: History,
+          },
           ...(!lockedClassId
-            ? [{ id: "REKAP" as const, label: `Rekap Rombel (${classes.length})`, icon: BarChart3 }]
+            ? [
+                {
+                  id: "REKAP" as const,
+                  label: `Rekap Rombel (${classes.length})`,
+                  mobileLabel: `Rekap (${classes.length})`,
+                  icon: BarChart3,
+                },
+              ]
             : []),
         ].map((tab) => {
           const Icon = tab.icon;
@@ -474,14 +514,15 @@ export function AttendanceWorkspace({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                 active
                   ? "bg-blue-600 text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
               }`}
             >
               <Icon className="size-3.5 shrink-0" />
-              <span>{tab.label}</span>
+              <span className="sm:hidden">{tab.mobileLabel}</span>
+              <span className="hidden sm:inline">{tab.label}</span>
             </button>
           );
         })}
@@ -670,7 +711,7 @@ export function AttendanceWorkspace({
                 value={topikJurnal}
                 disabled={isSaving}
                 onChange={(e) => setTopikJurnal(e.target.value)}
-                placeholder="cth: Bab 2 — Persamaan Linear & Latihan Soal"
+                placeholder="cth: Bab 2 — Persamaan Linear"
                 inputSize="default"
               />
 
@@ -805,14 +846,14 @@ export function AttendanceWorkspace({
                       return (
                         <div
                           key={student.id}
-                          className={`p-2.5 sm:px-4 sm:py-3 bg-white dark:bg-slate-900/60 flex items-center justify-between gap-2 ${rowBorderAccent}`}
+                          className={`p-3 sm:px-4 sm:py-3 bg-white dark:bg-slate-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 ${rowBorderAccent}`}
                         >
-                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
                             <span className="font-mono size-6 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10.5px] font-bold flex items-center justify-center shrink-0">
                               {originalIdx + 1}
                             </span>
                             <div className="min-w-0">
-                              <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">
+                              <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-snug sm:truncate">
                                 {student.nama_lengkap}
                               </p>
                               {student.nisn && (
@@ -823,11 +864,11 @@ export function AttendanceWorkspace({
                             </div>
                           </div>
 
-                          {/* 1-Tap 5-button grid — stays strictly on 1 single row even on 360px phones */}
+                          {/* 1-Tap 5-button grid — full-width thumb-friendly on phones, compact inline on sm+ */}
                           <div
                             role="group"
                             aria-label={`Status kehadiran ${student.nama_lengkap}`}
-                            className="inline-grid grid-cols-5 gap-1 shrink-0"
+                            className="grid grid-cols-5 sm:inline-grid gap-1.5 sm:gap-1 w-full sm:w-auto shrink-0"
                           >
                             {ATTENDANCE_STATUS_OPTIONS.map((opt) => {
                               const active = currentStatus === opt.value;
@@ -845,14 +886,13 @@ export function AttendanceWorkspace({
                                       [student.id]: opt.value,
                                     }))
                                   }
-                                  className={`h-8 sm:h-9 min-w-[30px] sm:min-w-[42px] px-1.5 sm:px-2.5 rounded-lg text-[11px] font-mono font-bold border transition-all cursor-pointer ${
+                                  className={`h-10 sm:h-9 sm:min-w-[44px] px-2 sm:px-2.5 rounded-xl sm:rounded-lg text-xs sm:text-[11px] font-mono font-bold border transition-all cursor-pointer ${
                                     active
                                       ? opt.activeClass
                                       : "bg-slate-50/70 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300"
                                   }`}
                                 >
-                                  <span className="sm:hidden">{opt.shortLabel}</span>
-                                  <span className="hidden sm:inline">{opt.shortLabel}</span>
+                                  {opt.shortLabel}
                                 </button>
                               );
                             })}
@@ -954,6 +994,17 @@ export function AttendanceWorkspace({
                   ))}
                 </select>
               )}
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleExportAttendanceCsv}
+                disabled={filteredSessions.length === 0}
+              >
+                <Download className="size-3.5 mr-1.5" />
+                Ekspor CSV
+              </Button>
             </div>
           </div>
 

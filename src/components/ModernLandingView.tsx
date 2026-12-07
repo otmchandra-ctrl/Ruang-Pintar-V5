@@ -29,7 +29,6 @@ import { AnimatedCounter } from "@/components/motion/animated-counter";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import {
   motion,
-  AnimatePresence,
   FadeIn,
   SpotlightCard,
   ParallaxTilt,
@@ -127,8 +126,8 @@ const MAP_PINS: MapSchoolPin[] = [
     teachers: 74,
     image: "/images/features/pin-campus.jpg",
     featured: true,
-    x: "62%",
-    y: "50%",
+    x: "76%",
+    y: "60%",
   },
   {
     id: "pin-2",
@@ -140,8 +139,8 @@ const MAP_PINS: MapSchoolPin[] = [
     students: 850,
     teachers: 48,
     image: "/images/illustrations/school-hero-3d.png",
-    x: "20%",
-    y: "42%",
+    x: "81%",
+    y: "62%",
   },
   {
     id: "pin-3",
@@ -153,8 +152,8 @@ const MAP_PINS: MapSchoolPin[] = [
     students: 640,
     teachers: 42,
     image: "/images/illustrations/academic-structure-3d.png",
-    x: "48%",
-    y: "32%",
+    x: "71%",
+    y: "52%",
   },
   {
     id: "pin-4",
@@ -166,8 +165,8 @@ const MAP_PINS: MapSchoolPin[] = [
     students: 1050,
     teachers: 68,
     image: "/images/illustrations/student-lifecycle-3d.png",
-    x: "82%",
-    y: "36%",
+    x: "78%",
+    y: "66%",
   },
   {
     id: "pin-5",
@@ -179,8 +178,8 @@ const MAP_PINS: MapSchoolPin[] = [
     students: 920,
     teachers: 56,
     image: "/images/features/pin-campus.jpg",
-    x: "36%",
-    y: "68%",
+    x: "85%",
+    y: "65%",
   },
 ];
 
@@ -234,12 +233,12 @@ function RevealOnScroll({
 
   return (
     <motion.div
-      initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-30px" }}
+      viewport={{ once: true, amount: "some" }}
       transition={{
-        duration: reduceMotion ? 0 : 0.5,
-        delay: reduceMotion ? 0 : Math.min(delay, 200) / 1000,
+        duration: reduceMotion ? 0 : 0.3,
+        delay: reduceMotion ? 0 : Math.min(delay, 120) / 1000,
         ease: [0.16, 1, 0.3, 1],
       }}
       className={className}
@@ -338,7 +337,7 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
       title: "Solusi Cepat Mengajar & Presensi Kelas",
       desc: "Foto lembar absensi kertas 5 detik, catat jurnal KBM, dan kelola buku nilai Kurikulum Merdeka langsung dari HP.",
       cta: "Coba Gratis 30 Hari",
-      link: "/masuk?paket=trial",
+      link: "/daftar?paket=trial",
     },
     "Wali Kelas": {
       title: "Pusat Perhatian & Monitoring Rombel",
@@ -408,18 +407,18 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
 
       {/* 1. STICKY TOP NAVBAR */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-[70] w-full transition-all duration-300 ${
           isScrolled
-            ? "bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200/80 py-3 sm:py-3.5"
-            : "bg-transparent border-b border-transparent py-4 sm:py-6"
+            ? "bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200/80 py-3 sm:py-3.5"
+            : "bg-[#F8FAFD]/80 backdrop-blur-xs border-b border-transparent py-3.5 sm:py-5"
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="flex items-center gap-2.5 sm:gap-3 group flex-shrink-0"
+            className="flex items-center gap-2 sm:gap-3 group flex-shrink-0 min-w-0"
           >
-            <div className="relative size-10 sm:size-11 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+            <div className="relative size-9 sm:size-11 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
               <Image
                 src="/brand/ruang-pintar-mark.png"
                 alt="Ruang Pintar Official Logo"
@@ -429,16 +428,16 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
                 className="size-full object-contain drop-shadow-sm"
               />
             </div>
-            <div className="flex flex-col text-left">
+            <div className="flex flex-col text-left min-w-0">
               <div className="flex items-baseline gap-0.5">
-                <span className="text-xl sm:text-2xl font-bold font-century text-slate-900 tracking-tight leading-none group-hover:text-blue-600 transition-colors">
+                <span className="text-lg sm:text-2xl font-bold font-century text-slate-900 tracking-tight leading-none group-hover:text-blue-600 transition-colors whitespace-nowrap">
                   Ruang Pintar
                 </span>
-                <span className="text-blue-600 font-bold text-xl leading-none">
+                <span className="text-blue-600 font-bold text-lg sm:text-xl leading-none">
                   .
                 </span>
               </div>
-              <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 tracking-wider uppercase leading-tight mt-0.5 font-century">
+              <span className="text-[8.5px] sm:text-[10px] font-bold text-slate-500 tracking-wider uppercase leading-tight mt-0.5 font-century whitespace-nowrap">
                 School Digital Platform
               </span>
             </div>
@@ -502,29 +501,18 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
               </div>
             ) : (
               <>
-                <div className="relative group/login">
-                  <Link
-                    href="/masuk"
-                    aria-label="Masuk Akun"
-                    title="Masuk Akun"
-                    className="size-9 sm:size-10 flex items-center justify-center rounded-full border border-slate-300/80 bg-white/90 text-slate-700 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50/60 shadow-xs transition-all active:scale-95"
-                  >
-                    <LogIn className="size-4 sm:size-4.5" />
-                    <span className="sr-only">Masuk Akun</span>
-                  </Link>
-
-                  <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 pointer-events-none opacity-0 group-hover/login:opacity-100 group-focus-within/login:opacity-100 group-active/login:opacity-100 transition-all duration-200 z-50 whitespace-nowrap scale-95 group-hover/login:scale-100">
-                    <div className="relative bg-slate-900 text-white text-[11px] font-bold py-1 px-2.5 rounded-lg shadow-xl font-century flex items-center gap-1.5 border border-slate-700">
-                      <LogIn className="size-3 text-blue-400" />
-                      <span>Masuk Akun</span>
-                      <div className="absolute -top-1 left-1/2 -translate-x-1/2 size-2 bg-slate-900 border-t border-l border-slate-700 rotate-45" />
-                    </div>
-                  </div>
-                </div>
+                <Link
+                  href="/masuk"
+                  aria-label="Masuk Akun"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-300/90 bg-white/95 text-slate-800 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50/70 px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold shadow-xs transition-all active:scale-95 font-century whitespace-nowrap"
+                >
+                  <LogIn className="size-3.5 sm:size-4 shrink-0" />
+                  <span>Masuk</span>
+                </Link>
 
                 <Link
                   href="/daftar?paket=trial"
-                  className="inline-flex items-center justify-center rounded-full bg-slate-900 hover:bg-black text-white px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold shadow-md shadow-slate-900/15 transition-all hover:scale-102 active:scale-95 font-century whitespace-nowrap"
+                  className="inline-flex items-center justify-center rounded-full bg-slate-900 hover:bg-black text-white px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold shadow-md shadow-slate-900/15 transition-all hover:scale-102 active:scale-95 font-century whitespace-nowrap"
                 >
                   <span className="sm:hidden">Coba Gratis</span>
                   <span className="hidden sm:inline">Coba Gratis 30 Hari</span>
@@ -599,7 +587,7 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
       {/* 2. HERO SECTION */}
       <section
         id="hero"
-        className="relative pt-24 pb-10 sm:pt-32 sm:pb-20 overflow-hidden bg-[#F8FAFD]"
+        className="relative pt-24 pb-16 sm:pt-28 sm:pb-24 overflow-hidden bg-[#F8FAFD]"
       >
         <div
           className="absolute -top-24 -left-20 w-[700px] sm:w-[900px] h-[700px] sm:h-[900px] rounded-full pointer-events-none z-0 blur-3xl opacity-80"
@@ -640,7 +628,7 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
                     <span className="relative inline-block text-blue-600">
                       Tanpa Ribet!
                       <DoodleUnderline className="absolute -bottom-2 sm:-bottom-3 left-0 w-full text-orange-500" />
-                      <DoodleRays className="absolute -top-7 -right-7 sm:-top-8 sm:-right-8 text-blue-500" />
+                      <DoodleRays className="absolute -top-1 -right-8 sm:-top-2 sm:-right-9 size-7 sm:size-8 text-blue-500" />
                     </span>
                   </h1>
                 </div>
@@ -813,7 +801,7 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
                 </div>
               </div>
 
-              <div className="absolute -bottom-5 right-1 sm:bottom-24 sm:-right-8 z-20 rounded-full border border-slate-300/60 bg-white/75 backdrop-blur-md px-3 sm:px-3.5 py-1.5 shadow-md shadow-slate-900/5 flex items-center gap-2 animate-float-slow group hover:bg-white/95 transition-colors scale-85 sm:scale-100 origin-right">
+              <div className="absolute bottom-2 right-2 sm:bottom-28 sm:right-0 xl:-right-4 z-20 rounded-full border border-slate-300/60 bg-white/85 backdrop-blur-md px-3 sm:px-3.5 py-1.5 shadow-md shadow-slate-900/5 flex items-center gap-2 animate-float-slow group hover:bg-white/95 transition-colors scale-90 sm:scale-100 origin-right">
                 <div className="size-6 rounded-full bg-amber-500/15 text-amber-600 flex items-center justify-center font-bold flex-shrink-0">
                   <Smartphone className="size-3.5" />
                 </div>
@@ -1139,33 +1127,24 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
                     </div>
                   </div>
 
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={`${selectedRole}-${selectedNeed}`}
-                      initial={reduceMotion ? false : { opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
-                      transition={{ duration: 0.2 }}
-                      className="pt-2 flex items-center justify-between gap-4"
+                  <div className="pt-2 flex items-center justify-between gap-4">
+                    <div className="text-left">
+                      <span className="text-sm font-extrabold text-blue-600 font-century">
+                        {roleSolutions[selectedRole]?.title} ({selectedNeed})
+                      </span>
+                      <p className="text-sm text-slate-600 mt-0.5 line-clamp-2">
+                        {roleSolutions[selectedRole]?.desc}
+                      </p>
+                    </div>
+                    <Link
+                      href={roleSolutions[selectedRole]?.link || "/masuk"}
+                      className="size-10 shrink-0 rounded-full bg-slate-900 text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-transform shadow-md"
+                      title="Jelajahi Solusi"
+                      aria-label={roleSolutions[selectedRole]?.cta}
                     >
-                      <div className="text-left">
-                        <span className="text-sm font-extrabold text-blue-600 font-century">
-                          {roleSolutions[selectedRole]?.title} ({selectedNeed})
-                        </span>
-                        <p className="text-sm text-slate-600 mt-0.5 line-clamp-2">
-                          {roleSolutions[selectedRole]?.desc}
-                        </p>
-                      </div>
-                      <Link
-                        href={roleSolutions[selectedRole]?.link || "/masuk"}
-                        className="size-10 shrink-0 rounded-full bg-slate-900 text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-transform shadow-md"
-                        title="Jelajahi Solusi"
-                        aria-label={roleSolutions[selectedRole]?.cta}
-                      >
-                        <ArrowRight className="size-4" />
-                      </Link>
-                    </motion.div>
-                  </AnimatePresence>
+                      <ArrowRight className="size-4" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1193,18 +1172,18 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
           <RevealOnScroll className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 pb-10">
             <div className="text-left space-y-3 max-w-2xl">
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-amber-500/10 text-slate-800">
-                <div className="flex items-center gap-0.5 text-amber-500">
+              <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 px-3.5 py-1.5 rounded-full bg-amber-500/10 text-slate-800">
+                <div className="flex items-center gap-0.5 text-amber-500 shrink-0">
                   {[...Array(5)].map((_, i) => (
                     <Star key={i} className="size-3.5 fill-amber-400 text-amber-400" />
                   ))}
                 </div>
-                <span className="text-xs font-black text-amber-700 font-century">
+                <span className="text-xs font-black text-amber-700 font-century whitespace-nowrap shrink-0">
                   4.9 / 5.0
                 </span>
-                <span className="text-slate-400">•</span>
+                <span className="text-slate-400 hidden sm:inline">•</span>
                 <span className="text-xs font-semibold text-slate-700 font-century">
-                  1.000+ Ulasan Guru & Pimpinan Terverifikasi
+                  1.000+ Ulasan Guru &amp; Pimpinan Terverifikasi
                 </span>
               </div>
 
@@ -1346,52 +1325,90 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
             </RevealOnScroll>
 
             <RevealOnScroll
-              delay={150}
-              className="lg:col-span-6 relative flex items-center justify-center p-8 sm:p-14"
+              delay={100}
+              className="lg:col-span-6 relative flex flex-col items-center justify-center p-4 sm:p-14"
             >
-              <div className="relative z-10 size-24 sm:size-28 rounded-full border-4 border-white bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-2xl shadow-blue-600/30">
-                <GraduationCap className="size-12" />
-                <span className="absolute -bottom-2 bg-slate-900 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-md font-century">
-                  Pendidik
-                </span>
+              <div className="relative flex items-center justify-center sm:min-h-[280px] w-full">
+                <div className="relative z-10 size-24 sm:size-28 rounded-full border-4 border-white bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-2xl shadow-blue-600/30">
+                  <GraduationCap className="size-12" />
+                  <span className="absolute -bottom-2 bg-slate-900 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-md font-century">
+                    Pendidik
+                  </span>
+                </div>
+
+                <div className="hidden sm:block absolute size-72 rounded-full border border-dashed border-slate-300 pointer-events-none animate-spin-slow" />
+
+                <div className="hidden sm:flex absolute -top-2 right-12 z-20 rounded-2xl border border-emerald-200 bg-white p-2.5 shadow-lg items-center gap-2">
+                  <div className="size-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center">
+                    <MessageCircle className="size-4" />
+                  </div>
+                  <span className="text-xs font-bold text-slate-800 whitespace-nowrap font-century">
+                    WA Notifikasi Wali
+                  </span>
+                </div>
+
+                <div className="hidden sm:flex absolute top-1/3 -left-4 z-20 rounded-2xl border border-indigo-200 bg-white p-2.5 shadow-lg items-center gap-2">
+                  <div className="size-8 rounded-xl bg-indigo-500 text-white flex items-center justify-center">
+                    <School className="size-4" />
+                  </div>
+                  <span className="text-xs font-bold text-slate-800 whitespace-nowrap font-century">
+                    Rapor &amp; Arsip Digital
+                  </span>
+                </div>
+
+                <div className="hidden sm:flex absolute -bottom-2 right-16 z-20 rounded-2xl border border-blue-200 bg-white p-2.5 shadow-lg items-center gap-2">
+                  <div className="size-8 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+                    <FileSpreadsheet className="size-4" />
+                  </div>
+                  <span className="text-xs font-bold text-slate-800 whitespace-nowrap font-century">
+                    Ekspor Excel Leger
+                  </span>
+                </div>
+
+                <div className="hidden sm:flex absolute bottom-8 -left-2 z-20 rounded-2xl border border-amber-200 bg-white p-2.5 shadow-lg items-center gap-2">
+                  <div className="size-8 rounded-xl bg-amber-500 text-white flex items-center justify-center">
+                    <BookMarked className="size-4" />
+                  </div>
+                  <span className="text-xs font-bold text-slate-800 whitespace-nowrap font-century">
+                    Kurikulum Merdeka
+                  </span>
+                </div>
               </div>
 
-              <div className="absolute size-64 sm:size-72 rounded-full border border-dashed border-slate-300 pointer-events-none animate-spin-slow" />
-
-              <div className="absolute -top-2 right-12 z-20 rounded-2xl border border-emerald-200 bg-white p-2.5 shadow-lg flex items-center gap-2">
-                <div className="size-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center">
-                  <MessageCircle className="size-4" />
+              {/* Mobile-friendly 2x2 ecosystem cards (no overlapping orbit pills on 390px) */}
+              <div className="grid grid-cols-2 gap-2.5 w-full mt-6 sm:hidden">
+                <div className="rounded-2xl border border-emerald-200 bg-white p-3 shadow-xs flex items-center gap-2">
+                  <div className="size-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                    <MessageCircle className="size-3.5" />
+                  </div>
+                  <span className="text-[11px] font-bold text-slate-800 font-century leading-tight">
+                    WA Notifikasi Wali
+                  </span>
                 </div>
-                <span className="text-xs font-bold text-slate-800 whitespace-nowrap font-century">
-                  WA Notifikasi Wali
-                </span>
-              </div>
-
-              <div className="absolute top-1/3 -left-4 z-20 rounded-2xl border border-indigo-200 bg-white p-2.5 shadow-lg flex items-center gap-2">
-                <div className="size-8 rounded-xl bg-indigo-500 text-white flex items-center justify-center">
-                  <School className="size-4" />
+                <div className="rounded-2xl border border-indigo-200 bg-white p-3 shadow-xs flex items-center gap-2">
+                  <div className="size-7 rounded-lg bg-indigo-500 text-white flex items-center justify-center shrink-0">
+                    <School className="size-3.5" />
+                  </div>
+                  <span className="text-[11px] font-bold text-slate-800 font-century leading-tight">
+                    Rapor &amp; Arsip Digital
+                  </span>
                 </div>
-                <span className="text-xs font-bold text-slate-800 whitespace-nowrap font-century">
-                  Rapor & Arsip Digital
-                </span>
-              </div>
-
-              <div className="absolute -bottom-2 right-16 z-20 rounded-2xl border border-blue-200 bg-white p-2.5 shadow-lg flex items-center gap-2">
-                <div className="size-8 rounded-xl bg-blue-600 text-white flex items-center justify-center">
-                  <FileSpreadsheet className="size-4" />
+                <div className="rounded-2xl border border-blue-200 bg-white p-3 shadow-xs flex items-center gap-2">
+                  <div className="size-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+                    <FileSpreadsheet className="size-3.5" />
+                  </div>
+                  <span className="text-[11px] font-bold text-slate-800 font-century leading-tight">
+                    Ekspor Excel Leger
+                  </span>
                 </div>
-                <span className="text-xs font-bold text-slate-800 whitespace-nowrap font-century">
-                  Ekspor Excel Leger
-                </span>
-              </div>
-
-              <div className="absolute bottom-8 -left-2 z-20 rounded-2xl border border-amber-200 bg-white p-2.5 shadow-lg flex items-center gap-2">
-                <div className="size-8 rounded-xl bg-amber-500 text-white flex items-center justify-center">
-                  <BookMarked className="size-4" />
+                <div className="rounded-2xl border border-amber-200 bg-white p-3 shadow-xs flex items-center gap-2">
+                  <div className="size-7 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
+                    <BookMarked className="size-3.5" />
+                  </div>
+                  <span className="text-[11px] font-bold text-slate-800 font-century leading-tight">
+                    Kurikulum Merdeka
+                  </span>
                 </div>
-                <span className="text-xs font-bold text-slate-800 whitespace-nowrap font-century">
-                  Kurikulum Merdeka
-                </span>
               </div>
             </RevealOnScroll>
           </div>
@@ -1405,9 +1422,12 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               <div className="lg:col-span-5 text-left space-y-4">
                 <div className="relative">
-                  <h3 className="text-3xl sm:text-4xl font-black font-century text-slate-900 tracking-tight leading-tight">
-                    Punya Pertanyaan Seputar Ruang Pintar?
-                    <DoodleRays className="text-blue-500 ml-1" />
+                  <h3 className="text-2xl sm:text-4xl font-black font-century text-slate-900 tracking-tight leading-tight">
+                    Punya Pertanyaan Seputar{" "}
+                    <span className="whitespace-nowrap inline-flex items-center gap-1">
+                      <span>Ruang Pintar?</span>
+                      <DoodleRays className="text-blue-500 size-7 shrink-0" />
+                    </span>
                   </h3>
                 </div>
                 <p className="text-base text-slate-600 leading-relaxed font-sans">
@@ -1425,8 +1445,8 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
                       type="text"
                       value={questionContact}
                       onChange={(e) => setQuestionContact(e.target.value)}
-                      placeholder="Masukkan Email / No. WhatsApp..."
-                      className="grow rounded-full border border-slate-300 bg-white px-5 py-3 text-base font-medium text-slate-900 placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                      placeholder="Email atau No. WhatsApp..."
+                      className="grow rounded-full border border-slate-300 bg-white px-5 py-3 text-sm sm:text-base font-medium text-slate-900 placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                     />
                     <button
                       type="submit"
@@ -1576,14 +1596,13 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
             <RevealOnScroll delay={200} className="h-full">
               <SpotlightCard
                 spotlightColor="rgba(37, 99, 235, 0.16)"
-                className="h-full rounded-[32px] border-2 border-blue-600 bg-white p-8 flex flex-col justify-between shadow-xl relative lg:scale-105 transition-all hover:shadow-2xl"
+                className="h-full rounded-[32px] border-2 border-blue-600 bg-white p-8 flex flex-col justify-between shadow-xl relative lg:scale-[1.03] transition-all hover:shadow-2xl"
               >
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-blue-600 text-white text-[11px] font-extrabold tracking-wide shadow-md whitespace-nowrap font-century">
-                  PILIHAN PALING POPULER
-                </div>
-
                 <div>
-                  <div className="flex items-center justify-between mt-1">
+                  <div className="mb-3 inline-flex items-center px-3 py-1 rounded-full bg-blue-600 text-white text-[10.5px] font-extrabold tracking-wide shadow-xs whitespace-nowrap font-century">
+                    PILIHAN PALING POPULER
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-blue-600 font-century">
                       Mandiri Pendidik
                     </span>

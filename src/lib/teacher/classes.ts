@@ -170,3 +170,139 @@ export function countStudentGenderRatio(
   }
   return { male, female, total: students.length };
 }
+
+export interface ParsedBulkStudentRow {
+  namaLengkap: string;
+  nisn: string | null;
+  jenisKelamin: "L" | "P" | null;
+}
+
+export interface BulkStudentsParseResult {
+  validRows: ParsedBulkStudentRow[];
+  invalidLines: Array<{ lineNumber: number; raw: string; reason: string }>;
+  duplicateLines: Array<{ lineNumber: number; raw: string; reason: string }>;
+}
+
+function normalizeGenderToken(token: string): "L" | "P" | null | "UNKNOWN" {
+  const clean = token.trim().toUpperCase().replace(/[^A-Z]/g, "");
+  if (!clean) return null;
+  if (clean === "L" || clean === "LK" || clean === "LAKILAKI" || clean === "PUTRA" || clean === "M") {
+    return "L";
+  }
+  if (clean === "P" || clean === "PR" || clean === "PEREMPUAN" || clean === "PUTRI" || clean === "F") {
+    return "P";
+  }
+  return "UNKNOWN";
+}
+
+function isHeaderRow(cells: string[]): boolean {
+  const joined = cells.join(" ").toLowerCase();
+  return (
+    /\bnama\b/.test(joined) &&
+    (joined.includes("nisn") ||
+      joined.includes("kelamin") ||
+      joined.includes("l/p") ||
+      joined.includes("no") ||
+      cells.length <= 2)
+  );
+}
+
+/**
+ * Parses multiline Excel/Google Sheets (tab) or CSV/semicolon student rosters cleanly.
+ * Automatically skips table headers and optional leading row numbers (`1`, `2`, ...).
+ */
+export function parseBulkStudentsInput(
+  rawText: string,
+  existingStudents: Array<{ nama_lengkap?: string | null; nisn?: string | null }> = []
+): BulkStudentsParseResult {
+  const validRows: ParsedBulkStudentRow[] = [];
+  const invalidLines: Array<{ lineNumber: number; raw: string; reason: string }> = [];
+  const duplicateLines: Array<{ lineNumber: number; raw: string; reason: string }> = [];
+
+  const seenNames = new Set<string>(
+    existingStudents
+      .map((s) => (s.nama_lengkap || "").trim().toLowerCase())
+      .filter((name) => name.length > 0)
+  );
+  const seenNisns = new Set<string>(
+    existingStudents
+      .map((s) => (s.nisn || "").trim())
+      .filter((nisn) => nisn.length > 0)
+  );
+
+  const lines = rawText.split(/\r?\n/);
+
+  lines.forEach((rawLine, idx) => {
+    const lineNumber = idx + 1;
+    const trimmed = rawLine.trim();
+    if (!trimmed) return;
+
+    const delimiter = trimmed.includes("\t")
+      ? "\t"
+      : trimmed.includes(";")
+        ? ";"
+        : trimmed.includes(",")
+          ? ","
+          : null;
+
+    let cells = (delimiter ? trimmed.split(delimiter) : [trimmed])
+      .map((cell) => cell.trim().replace(/^["']|["']$/g, ""))
+      .filter((cell, cellIdx, arr) => !(cellIdx === arr.length - 1 && cell === ""));
+
+    if (cells.length === 0) return;
+
+    // Skip spreadsheet header row before any parsed data rows
+    if (validRows.length === 0 && invalidLines.length === 0 && isHeaderRow(cells)) {
+      return;
+    }
+
+    // Strip optional leading row number column (e.g. "1\tAhmad Fauzi\t008111\tL")
+    if (cells.length >= 2 && /^\d{1,3}\.?$/.test(cells[0]) && cells[1].trim().length >= 2) {
+      cells = cells.slice(1);
+    }
+
+    const namaLengkap = (cells[0] || "").trim();
+    if (namaLengkap.length < 2) {
+      invalidLines.push({
+        lineNumber,
+        raw: trimmed,
+        reason: "Nama siswa minimal 2 karakter.",
+      });
+      return;
+    }
+
+    let nisn: string | null = null;
+    let jenisKelamin: "L" | "P" | null = null;
+
+    for (const extra of cells.slice(1)) {
+      if (!extra) continue;
+      const g = normalizeGenderToken(extra);
+      if (g === "L" || g === "P") {
+        jenisKelamin = g;
+      } else if (!nisn) {
+        nisn = extra.trim();
+      }
+    }
+
+    const nameKey = namaLengkap.toLowerCase();
+    if (seenNames.has(nameKey) || (nisn && seenNisns.has(nisn))) {
+      duplicateLines.push({
+        lineNumber,
+        raw: trimmed,
+        reason: `Siswa "${namaLengkap}" sudah ada di kelas atau terduplikasi.`,
+      });
+      return;
+    }
+
+    seenNames.add(nameKey);
+    if (nisn) seenNisns.add(nisn);
+
+    validRows.push({
+      namaLengkap,
+      nisn,
+      jenisKelamin,
+    });
+  });
+
+  return { validRows, invalidLines, duplicateLines };
+}

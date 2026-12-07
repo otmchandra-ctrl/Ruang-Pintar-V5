@@ -33,7 +33,7 @@
   - `/lengkapi-profil` (`src/app/lengkapi-profil/page.tsx`) — Menuntaskan peran & sekolah untuk pengguna Google baru.
   - `/dashboard` (`src/app/dashboard/page.tsx`) — Workspace terpadu dengan `AcademicShell`, `TeacherDashboard` (Teaching Command Center), dan `GuardianDashboard`.
   - `/kelas-saya` & `/data-siswa` — Manajemen kelas/rombel dan daftar siswa nyata guru di Supabase.
-  - `/profil`, `/api/auth/logout`, serta halaman modul terarah (`/materi`, `/presensi-kelas`, `/sesi-pembelajaran`, `/penilaian`, `/cbt-ujian`, `/pengumuman`, `/jadwal-saya`, `/kalender-akademik`, `/bantuan`).
+  - `/profil`, `/api/auth/logout`, `/super-admin` (kokpit Super Admin SaaS khusus pemilik platform), `/ujian/[kode]` (portal CBT siswa via kode ruang & token akses), serta halaman modul terarah (`/materi`, `/presensi-kelas`, `/sesi-pembelajaran`, `/penilaian`, `/cbt-ujian`, `/pengumuman`, `/jadwal-saya`, `/kalender-akademik`, `/bantuan`).
 
 ## 3. Alur Data & Autentikasi
 1. **Login / Daftar dengan Google:**
@@ -54,6 +54,9 @@
 - **`public.profiles`**: `id (uuid PK -> auth.users.id)`, `email (text)`, `nama_lengkap (text)`, `role (TEACHER|GUARDIAN)`, `teacher_mode (TRIAL|JOIN nullable)`, `school_id (uuid nullable -> public.schools.id)`, `trial_starts_at (timestamptz nullable)`, `trial_ends_at (timestamptz nullable)`, `created_at (timestamptz)`, `updated_at (timestamptz)`.
 - **`public.classes`**: `id (uuid PK)`, `teacher_id (uuid -> auth.users.id)`, `school_id (uuid nullable -> public.schools.id)`, `nama_kelas (text)`, `mata_pelajaran (text)`, `tingkat (text nullable)`, `tahun_ajaran (text)`, `created_at (timestamptz)`, `updated_at (timestamptz)`.
 - **`public.students`**: `id (uuid PK)`, `class_id (uuid -> public.classes.id)`, `teacher_id (uuid -> auth.users.id)`, `nama_lengkap (text)`, `nisn (text nullable)`, `jenis_kelamin (L|P nullable)`, `created_at (timestamptz)`.
+- **`public.assignments` & `public.assignment_submissions`** (`0010_assignments_and_submissions.sql`): penugasan per kelas (tenggat tanggal + jam 24H WIB, tautan opsional ke `public.assessments`) dan status pengumpulan/nilai per siswa di bawah proteksi RLS.
+- **`public.cbt_question_bank`, `public.cbt_exams`, `public.cbt_exam_questions`, `public.cbt_attempts`** (`0011_cbt_bank_and_exams.sql`): bank soal guru (PG, Benar/Salah, Esai), paket ujian CBT dengan jadwal 24H WIB & token akses, serta hasil/log pengawasan siswa di bawah RLS guru plus 3 RPC `SECURITY DEFINER` (`get_cbt_exam_portal_info`, `start_cbt_exam_session`, `submit_cbt_exam_attempt`) untuk portal siswa `/ujian/[kode]`.
+- **`public.platform_admins`, `public.school_subscriptions`, `public.teacher_subscriptions`, `public.admin_audit_logs`** (`0012_super_admin_saas.sql`): kontrol akses Super Admin SaaS terpisah, langganan sekolah (termasuk alokasi insentif guru), langganan guru mandiri, log aktivitas admin, serta RPC `get_super_admin_overview` dan `super_admin_merge_schools`.
 
 ## 5. Variabel Lingkungan (`Environment Variables`)
 - `NEXT_PUBLIC_SUPABASE_URL` — URL project Supabase (wajib untuk auth & DB aktif).

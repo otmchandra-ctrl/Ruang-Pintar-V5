@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildAttendancePerClassRecap,
+  buildAttendanceRecapCsv,
   buildAttendanceWhatsAppRecap,
   buildClassAttendanceBreakdown,
   computeAttendanceDashboardSummary,
@@ -238,5 +239,36 @@ describe("mobile attendance tally, WhatsApp recap, and per-class recap", () => {
     assert.equal(recap[0].attendanceRate, 50);
     assert.equal(recap[1].sessionsCount, 0);
     assert.equal(recap[1].attendanceRate, null);
+  });
+
+  it("menghasilkan ekspor CSV rekap presensi & jurnal aman dari formula injection spreadsheet", () => {
+    const csv = buildAttendanceRecapCsv(
+      [
+        { id: "c1", nama_kelas: "X TO 1", mata_pelajaran: "KKA" },
+      ],
+      [
+        {
+          id: "ses-1",
+          class_id: "c1",
+          tanggal: "2026-12-07",
+          jam_mulai: "08:00",
+          jam_selesai: "09:30",
+          topik_jurnal: "=SUM(A1)",
+          catatan: "Kondusif",
+        },
+      ],
+      students,
+      [
+        { session_id: "ses-1", student_id: "s1", status: "HADIR" },
+        { session_id: "ses-1", student_id: "s2", status: "SAKIT" },
+        { session_id: "ses-1", student_id: "s3", status: "ALPA" },
+      ]
+    );
+
+    assert.ok(csv.startsWith("\uFEFFTanggal,Jam (WIB),Kelas,"));
+    assert.ok(csv.includes("'=SUM(A1)"));
+    assert.ok(csv.includes("X TO 1"));
+    assert.ok(csv.includes("Bela Kartika (Sakit)"));
+    assert.ok(csv.includes("Cahyo Nugroho (Alpa)"));
   });
 });

@@ -56,6 +56,7 @@ export function AcademicShell({
             isOpen={isMobileDrawerOpen}
             onClose={() => setIsMobileDrawerOpen(false)}
             userRole={user.role}
+            isSuperAdmin={Boolean(user.is_super_admin)}
           />
 
           <div className="flex flex-1 flex-col overflow-hidden relative bg-[#F8FAFC] dark:bg-[#090D16]">

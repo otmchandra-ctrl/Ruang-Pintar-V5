@@ -362,7 +362,7 @@ export function GradesWorkspace({
             Buku Nilai &amp; Leger Kurikulum Merdeka
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-            Kelola penilaian formatif &amp; sumatif, hitung nilai akhir tertimbang, dan ekspor leger `.CSV` untuk Excel.
+            Kelola penilaian formatif &amp; sumatif, hitung nilai akhir tertimbang, dan ekspor leger CSV untuk Excel.
           </p>
         </div>
 
@@ -371,7 +371,7 @@ export function GradesWorkspace({
             value={selectedClassId}
             onChange={(e) => handleClassChange(e.target.value)}
             aria-label="Pilih kelas untuk buku nilai"
-            className="h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-xs sm:text-sm font-bold text-slate-900 dark:text-white"
+            className="h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 leading-snug text-xs sm:text-sm font-bold text-slate-900 dark:text-white"
           >
             {classes.map((cls) => (
               <option key={cls.id} value={cls.id}>
@@ -494,7 +494,7 @@ export function GradesWorkspace({
                     value={kategori}
                     disabled={isSavingAssessment}
                     onChange={(e) => setKategori(e.target.value as AssessmentCategory)}
-                    className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-xs font-semibold text-slate-900 dark:text-slate-100"
+                    className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 leading-snug text-xs font-semibold text-slate-900 dark:text-slate-100"
                   >
                     {ASSESSMENT_CATEGORY_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -576,7 +576,7 @@ export function GradesWorkspace({
                     value={status}
                     disabled={isSavingAssessment}
                     onChange={(e) => setStatus(e.target.value as AssessmentStatus)}
-                    className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 text-xs font-semibold text-slate-900 dark:text-slate-100"
+                    className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-2 leading-snug text-xs font-semibold text-slate-900 dark:text-slate-100"
                   >
                     <option value="AKTIF">Aktif</option>
                     <option value="SELESAI">Selesai</option>

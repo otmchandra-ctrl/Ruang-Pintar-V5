@@ -17,6 +17,7 @@ const PROTECTED_PREFIXES = [
   "/jadwal-saya",
   "/kalender-akademik",
   "/bantuan",
+  "/super-admin",
 ];
 
 /**

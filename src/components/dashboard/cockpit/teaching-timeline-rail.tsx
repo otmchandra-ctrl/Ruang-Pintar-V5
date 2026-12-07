@@ -42,23 +42,22 @@ export function TeachingTimelineRail({
   return (
     <div className="space-y-4 sm:space-y-5">
       <div className="rounded-[28px] bg-white/70 dark:bg-slate-900/70 backdrop-blur-[24px] border border-white/80 dark:border-white/15 p-5 sm:p-6 shadow-[0_20px_50px_rgba(37,99,235,0.08)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)] space-y-3.5">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-          <div>
+        <div className="space-y-1.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tracking-tight">
               Jadwal Mengajar
             </h3>
-            <span className="text-[11px] text-slate-400 dark:text-slate-500">
-              {todayBlocks.length > 0
-                ? `${timelineSummary?.todayLabel}: ${todayBlocks.length} sesi mengajar`
-                : nextBlock
-                  ? `Berikutnya: ${HARI_LABELS[nextBlock.hari]} ${nextBlock.jam_mulai} WIB`
-                  : classes.length > 0
-                    ? `${classes.length} kelas aktif • belum dijadwalkan`
-                    : "Belum ada kelas terjadwal"}
-            </span>
+            <TeacherLiveBadge />
           </div>
-
-          <TeacherLiveBadge />
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            {todayBlocks.length > 0
+              ? `${timelineSummary?.todayLabel}: ${todayBlocks.length} sesi mengajar`
+              : nextBlock
+                ? `Berikutnya: ${HARI_LABELS[nextBlock.hari]} ${nextBlock.jam_mulai} WIB`
+                : classes.length > 0
+                  ? `${classes.length} kelas aktif • belum dijadwalkan`
+                  : "Belum ada kelas terjadwal"}
+          </p>
         </div>
 
         {/* Kondisi 1: Ada sesi mengajar hari ini */}
@@ -229,7 +228,7 @@ export function TeachingTimelineRail({
                     </span>
                     <h4 className="text-sm font-extrabold truncate">{cls.nama_kelas}</h4>
                     <p
-                      className={`text-xs truncate ${
+                      className={`text-xs leading-snug line-clamp-2 ${
                         index === 0 ? "text-blue-100" : "text-slate-500 dark:text-slate-400"
                       }`}
                     >

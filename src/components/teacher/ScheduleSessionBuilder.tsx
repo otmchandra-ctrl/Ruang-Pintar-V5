@@ -111,7 +111,7 @@ export function ScheduleSessionBuilder({
           </p>
         </div>
       ) : (
-        <div className="space-y-2.5 max-h-[270px] overflow-y-auto pr-0.5">
+        <div className="space-y-2.5">
           {sessions.map((row, idx) => {
             const canDelete = allowEmpty || sessions.length > 1;
             return (

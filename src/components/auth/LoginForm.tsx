@@ -158,7 +158,7 @@ export function LoginForm({ supabaseReady }: LoginFormProps) {
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="password" className="text-xs sm:text-sm font-semibold text-[#0F172A]">
-            Kata sandi
+            Kata Sandi
           </Label>
           <PasswordInput
             id="password"
@@ -204,7 +204,7 @@ export function LoginForm({ supabaseReady }: LoginFormProps) {
           </Button>
 
           <p className="text-center text-[11px] sm:text-xs text-[#64748B]">
-            Akun Anda terlindungi oleh enkripsi Supabase Auth &amp; Google OAuth.
+            Akun dan data kelas Anda terlindungi sistem masuk terenkripsi.
           </p>
 
           <div className="text-center pt-3 border-t border-slate-200/80">
@@ -213,9 +213,9 @@ export function LoginForm({ supabaseReady }: LoginFormProps) {
               <Link
                 href={selectedPlanKey ? `/daftar?paket=${encodeURIComponent(selectedPlanKey)}` : "/daftar"}
                 prefetch={false}
-                className="text-[#2563EB] font-semibold hover:underline"
+                className="text-[#2563EB] font-semibold hover:underline whitespace-nowrap"
               >
-                Coba Gratis 30 Hari (Daftar Mandiri)
+                Daftar Gratis 30 Hari
               </Link>
             </p>
           </div>
