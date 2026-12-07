@@ -16,8 +16,8 @@
   - Vercel Alias Branch: `https://ruang-pintarv5-git-main-chandra-f87a.vercel.app`
   - Referensi Desain Lama (V4): `https://ruang-pintar.otmchandra.workers.dev`
   - Supabase Project Ref: `owupuhtjbigbixtgltiz`
-- **Status Terakhir Sesi Ini (`2026-12-07 17:15 WIB`):**
-  - **Status Online & Sinkronisasi:** Seluruh perubahan Fase 3A (`Pembelajaran & Tugas /sesi-pembelajaran`, `Impor Siswa Massal`, `Ekspor Presensi CSV`), perbaikan audit UI/UX (termasuk navbar HP `390px`), **Fase 3B (`CBT & Bank Soal /cbt-ujian` + `/ujian/[kode]`)**, **Fase 3C (`Dashboard Super Admin SaaS /super-admin`)**, dan **Fase 3D (Audit V4 & Penyempurnaan Kokpit Super Admin + `/profil` + `/bantuan` + Sidebar `1024px+`)** disiapkan untuk deploy ke `origin main`. Migrasi `0001`–`0012` sudah diterapkan di Supabase (`owupuhtjbigbixtgltiz`), sedangkan migrasi **`0013_super_admin_analytics_and_controls.sql` belum dijalankan di Supabase SQL Editor** (aplikasi tetap berjalan aman dengan degradasi bertahap sebelum `0013` dijalankan).
+- **Status Terakhir Sesi Ini (`2026-12-07 18:09 WIB`):**
+  - **Status Online & Sinkronisasi:** Seluruh perubahan hingga **Fase 3D (Audit V4 & Penyempurnaan Kokpit Super Admin + `/profil` + `/bantuan` + Sidebar `1024px+`)** sudah di-*push* ke `origin main` (commit `5355efe`) dan **LIVE (`READY`)** di `https://ruang-pintarv5.vercel.app`. Migrasi `0001`–`0012` sudah diterapkan di Supabase (`owupuhtjbigbixtgltiz`), sedangkan migrasi **`0013_super_admin_analytics_and_controls.sql` belum dijalankan di Supabase SQL Editor**. Catatan umpan balik pemilik tentang kebingungan di `/super-admin` sudah disimpan sebagai spec aktif **Fase 3E** (`docs/specs/active/phase3e-super-admin-ux-simplification.md`) untuk langsung dikerjakan pada sesi berikutnya.
   - **Lingkungan Laptop Kantor Saat Ini:** `Node.js LTS v26.14.0`, `MinGit` (`%LOCALAPPDATA%\Programs\MinGit\cmd`), dan `gh` CLI (`%LOCALAPPDATA%\Programs\gh\bin`, terhubung sebagai `otmchandra-ctrl`) sudah siap dipakai. File `.env.local` belum dibuat di laptop kantor ini.
   - **Bukti Verifikasi Lokal Terakhir:** Unit Test **`90/90` lulus** (`43` suite termasuk `src/lib/admin/*.test.ts`), `npx tsc --noEmit` **PASS**, `npm run lint` **PASS** (0 error/warning), dan `npm run build` **PASS** (`28/28` halaman statis + seluruh rute dinamis termasuk `/cbt-ujian`, `/ujian/[kode]`, dan `/super-admin`).
 
@@ -168,12 +168,15 @@ File 1–12 seluruhnya sudah diterapkan pada proyek `owupuhtjbigbixtgltiz` (`202
 
 ## 6. Rencana Fase Selanjutnya (Belum Dikerjakan)
 
-Modul yang saat ini masih berupa placeholder dan siap dibangun pada **Fase 3+**:
+Prioritas terdekat berdasarkan audit langsung:
+0. **Fase 3E — Penyederhanaan Dashboard Super Admin (`/super-admin`):** Lihat [phase3e-super-admin-ux-simplification.md](specs/active/phase3e-super-admin-ux-simplification.md) — mengganti jargon teknis ke bahasa sehari-hari, meringkas 6 KPI menjadi 4 kartu inti, menampilkan daftar sekolah & catatan aktivitas langsung di layar depan (ala 2 kolom V4), menambah tindak lanjut sekolah nonaktif/kadaluarsa + panduan singkat 3 langkah, serta opsi *Mode Dukungan Sekolah*.
+
+Modul pembelajaran yang masih berupa placeholder dan siap dibangun setelahnya:
 1. **Pesan & Pengumuman (`/pengumuman`):** Komunikasi pengajar dan pembaruan untuk peran **Wali Murid** (`/dashboard` `GuardianDashboard`).
 2. **Portal Siswa Sekolah Berlangganan (Login NISN/Kode Siswa tanpa Gmail):** Siswa langsung masuk melihat tugas belum selesai, membaca materi di HP, memantau presensi & nilai, serta ikut ujian CBT.
 3. **Kalender Akademik (`/kalender-akademik`):** Agenda sekolah, libur akademik, dan jadwal evaluasi semester *(ditunda setelah modul prioritas lain)*.
 
-*(Langkah berikutnya: (1) Jalankan `supabase/migrations/0013_super_admin_analytics_and_controls.sql` di Supabase SQL Editor proyek `owupuhtjbigbixtgltiz` agar analitik KBM mingguan, kehadiran ekosistem, dan daftar Wali Murid terisi penuh; (2) Uji visual langsung `/super-admin`, `/profil`, `/bantuan`, `/sesi-pembelajaran`, `/cbt-ujian`, lalu lanjut ke `/pengumuman` atau Portal Siswa).*
+*(Langkah berikutnya: (1) Jalankan `supabase/migrations/0013_super_admin_analytics_and_controls.sql` di Supabase SQL Editor proyek `owupuhtjbigbixtgltiz`; (2) Eksekusi Fase 3E penyederhanaan UX `/super-admin` agar mudah dipahami langsung saat dibuka).*
 
 ---
 
