@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import {
   buildSuperAdminTeachersCsv,
   calculateSchoolBillingSummary,
+  canDeleteOrMergeSchool,
+  computePlatformAttendanceSummary,
   computeSaasOverviewMetrics,
+  computeWeeklyKbmAnalytics,
+  formatAuditLogSummary,
   formatRupiah,
   resolveEffectiveTeacherPlan,
   validateSchoolEditInput,
@@ -220,5 +224,86 @@ describe("validateSchoolEditInput, formatRupiah & buildSuperAdminTeachersCsv", (
     ]);
     assert.ok(csv.startsWith("\uFEFF"));
     assert.match(csv, /'=HYPERLINK/);
+  });
+});
+
+describe("computePlatformAttendanceSummary, computeWeeklyKbmAnalytics, canDeleteOrMergeSchool & formatAuditLogSummary", () => {
+  it("mengembalikan persentase null bila belum ada catatan kehadiran dan menghitung akurat bila ada", () => {
+    const empty = computePlatformAttendanceSummary({
+      total: 0,
+      hadir: 0,
+      terlambat: 0,
+      sakit_izin: 0,
+      alpa: 0,
+    });
+    assert.equal(empty.hadirRate, null);
+
+    const populated = computePlatformAttendanceSummary({
+      total: 100,
+      hadir: 80,
+      terlambat: 10,
+      sakit_izin: 6,
+      alpa: 4,
+    });
+    assert.equal(populated.hadirPlusTerlambat, 90);
+    assert.equal(populated.hadirRate, 90);
+    assert.equal(populated.sakitIzinRate, 6);
+    assert.equal(populated.alpaRate, 4);
+  });
+
+  it("menghitung hari teraktif KBM mingguan dari Senin–Sabtu", () => {
+    const weekly = computeWeeklyKbmAnalytics({
+      SENIN: 5,
+      SELASA: 12,
+      RABU: 12,
+      KAMIS: 8,
+      JUMAT: 4,
+      SABTU: 0,
+    });
+    assert.equal(weekly.totalSessions, 41);
+    assert.equal(weekly.peakDayLabel, "Selasa & Rabu");
+    assert.equal(weekly.points.length, 6);
+  });
+
+  it("melindungi sekolah berlisensi aktif agar tidak terhapus atau tergabung sebagai duplikat", () => {
+    const paidGuard = canDeleteOrMergeSchool({
+      id: "s1",
+      nama: "SMK Maju",
+      jenjang: "SMK",
+      teacher_count: 10,
+      class_count: 5,
+      student_count: 200,
+      subscription: {
+        plan_tier: "SCHOOL_PREMIUM",
+        status: "ACTIVE",
+        price_per_student: 15000,
+        teacher_incentive_per_student: 3000,
+      },
+    });
+    assert.equal(paidGuard.allowed, false);
+
+    const freeGuard = canDeleteOrMergeSchool({
+      id: "s2",
+      nama: "SMA Uji",
+      jenjang: "SMA",
+      teacher_count: 1,
+      class_count: 0,
+      student_count: 0,
+      subscription: null,
+    });
+    assert.equal(freeGuard.allowed, true);
+  });
+
+  it("memformat detail audit log ke kalimat Bahasa Indonesia yang ramah dibaca", () => {
+    const text = formatAuditLogSummary({
+      id: "l1",
+      target_type: "SCHOOL",
+      target_id: "s1",
+      action: "UPDATE_SCHOOL_LICENSE",
+      detail: { plan_tier: "SCHOOL_PREMIUM", seat_limit: 250, status: "ACTIVE" },
+      created_at: "2026-12-07T06:00:00Z",
+    });
+    assert.match(text, /Sekolah Penuh/);
+    assert.match(text, /250/);
   });
 });

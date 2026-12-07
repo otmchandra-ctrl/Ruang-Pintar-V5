@@ -56,12 +56,12 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
     <aside
       aria-label="Navigasi Utama"
       className={`hidden md:flex flex-col bg-gradient-to-b from-[#1D4ED8] via-[#2563EB] to-[#1E40AF] text-white transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] z-30 select-none flex-shrink-0 relative ${
-        isCollapsed ? "w-18" : "w-18 xl:w-64"
+        isCollapsed ? "w-18" : "w-18 lg:w-64"
       }`}
     >
       <div
         className={`flex h-16 items-center gap-3 flex-shrink-0 ${
-          isCollapsed ? "justify-center px-0" : "justify-center xl:justify-start px-0 xl:px-5"
+          isCollapsed ? "justify-center px-0" : "justify-center lg:justify-start px-0 lg:px-5"
         }`}
       >
         <Link
@@ -72,7 +72,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
         >
           <div
             className={`flex items-center justify-center bg-white shadow-[0_4px_12px_rgba(0,0,0,0.12)] p-1.5 flex-shrink-0 ${
-              isCollapsed ? "h-10 w-10 rounded-full" : "h-9.5 w-9.5 rounded-full xl:rounded-xl"
+              isCollapsed ? "h-10 w-10 rounded-full" : "h-9.5 w-9.5 rounded-full lg:rounded-xl"
             }`}
           >
             <Image
@@ -85,7 +85,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
             />
           </div>
           {!isCollapsed && (
-            <div className="hidden xl:flex flex-col overflow-hidden">
+            <div className="hidden lg:flex flex-col overflow-hidden">
               <span className="text-base font-bold text-white tracking-tight leading-tight truncate">
                 Ruang Pintar
               </span>
@@ -101,7 +101,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
         {navigationGroups.map((group) => (
           <div key={group.id} className="space-y-0.5">
             {!isCollapsed && (
-              <h4 className="hidden xl:block px-5 text-[10px] font-bold text-blue-200/75 uppercase tracking-wider mb-1 truncate">
+              <h4 className="hidden lg:block px-5 text-[10px] font-bold text-blue-200/75 uppercase tracking-wider mb-1 truncate">
                 {group.title}
               </h4>
             )}
@@ -121,10 +121,10 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
                         isActive
                           ? isCollapsed
                             ? "ml-3 mr-0 pl-0 pr-0 justify-center bg-[#F8FAFC] dark:bg-[#090D16] text-[#2563EB] dark:text-blue-400 font-bold rounded-l-2xl relative z-10 shadow-[-2px_0_10px_rgba(0,0,0,0.03)]"
-                            : "ml-3 xl:ml-3.5 mr-0 pl-0 xl:pl-3.5 pr-0 xl:pr-3.5 justify-center xl:justify-start bg-[#F8FAFC] dark:bg-[#090D16] text-[#0F172A] dark:text-white font-bold rounded-l-2xl relative z-10 shadow-[-2px_0_10px_rgba(0,0,0,0.03)] gap-0 xl:gap-3"
+                            : "ml-3 lg:ml-3.5 mr-0 pl-0 lg:pl-3.5 pr-0 lg:pr-3.5 justify-center lg:justify-start bg-[#F8FAFC] dark:bg-[#090D16] text-[#0F172A] dark:text-white font-bold rounded-l-2xl relative z-10 shadow-[-2px_0_10px_rgba(0,0,0,0.03)] gap-0 lg:gap-3"
                           : isCollapsed
                             ? "mx-3 p-2.5 justify-center rounded-xl text-blue-100/90 hover:bg-white/10 hover:text-white font-medium"
-                            : "mx-3 xl:mx-3.5 px-0 xl:px-3.5 py-2 justify-center xl:justify-start rounded-xl text-blue-100/90 hover:bg-white/10 hover:text-white font-medium gap-0 xl:gap-3"
+                            : "mx-3 lg:mx-3.5 px-0 lg:px-3.5 py-2 justify-center lg:justify-start rounded-xl text-blue-100/90 hover:bg-white/10 hover:text-white font-medium gap-0 lg:gap-3"
                       }`}
                       aria-current={isActive ? "page" : undefined}
                     >
@@ -147,7 +147,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
                         }`}
                       />
                       {!isCollapsed && (
-                        <span className="hidden xl:inline truncate flex-1 text-xs sm:text-[13px]">
+                        <span className="hidden lg:inline truncate flex-1 text-xs sm:text-[13px]">
                           {item.title}
                         </span>
                       )}
@@ -164,7 +164,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
         ))}
 
         {showUpgradeCard && (
-          <div className="hidden xl:flex mx-3.5 my-2 p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[0_8px_20px_rgba(0,0,0,0.06)] flex-col gap-2">
+          <div className="hidden lg:flex mx-3.5 my-2 p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-[0_8px_20px_rgba(0,0,0,0.06)] flex-col gap-2">
             <div className="flex items-center gap-2">
               <div className="h-7 w-7 rounded-lg bg-white/20 flex items-center justify-center flex-shrink-0 text-white">
                 <GraduationCap className="h-3.5 w-3.5" />
@@ -200,11 +200,11 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
           className={`flex items-center gap-3 rounded-xl text-xs font-medium text-blue-100/90 hover:bg-white/10 hover:text-white transition-colors min-h-[36px] ${
             isCollapsed
               ? "justify-center p-1.5"
-              : "justify-center xl:justify-start p-1.5 xl:px-3 xl:py-1.5"
+              : "justify-center lg:justify-start p-1.5 lg:px-3 lg:py-1.5"
           }`}
         >
           <User className="h-4 w-4 text-blue-200/90 flex-shrink-0" />
-          {!isCollapsed && <span className="hidden xl:inline truncate flex-1">Profil Saya</span>}
+          {!isCollapsed && <span className="hidden lg:inline truncate flex-1">Profil Saya</span>}
         </Link>
 
         <Link
@@ -215,12 +215,12 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
           className={`flex items-center gap-3 rounded-xl text-xs font-medium text-blue-100/85 hover:bg-white/10 hover:text-white transition-colors min-h-[36px] ${
             isCollapsed
               ? "justify-center p-1.5"
-              : "justify-center xl:justify-start p-1.5 xl:px-3 xl:py-1.5"
+              : "justify-center lg:justify-start p-1.5 lg:px-3 lg:py-1.5"
           }`}
         >
           <HelpCircle className="h-4 w-4 text-blue-200/90 flex-shrink-0" />
           {!isCollapsed && (
-            <span className="hidden xl:inline truncate flex-1">Pusat Bantuan</span>
+            <span className="hidden lg:inline truncate flex-1">Pusat Bantuan</span>
           )}
         </Link>
 
@@ -232,11 +232,11 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
             className={`flex items-center gap-3 rounded-xl text-xs font-medium text-blue-100/80 hover:bg-rose-500/20 hover:text-rose-200 transition-colors min-h-[36px] cursor-pointer text-left w-full ${
               isCollapsed
                 ? "justify-center p-1.5"
-                : "justify-center xl:justify-start p-1.5 xl:px-3 xl:py-1.5"
+                : "justify-center lg:justify-start p-1.5 lg:px-3 lg:py-1.5"
             }`}
           >
             <LogOut className="h-4 w-4 text-blue-200/80 flex-shrink-0" />
-            {!isCollapsed && <span className="hidden xl:inline truncate flex-1">Keluar</span>}
+            {!isCollapsed && <span className="hidden lg:inline truncate flex-1">Keluar</span>}
           </button>
         </form>
       </div>

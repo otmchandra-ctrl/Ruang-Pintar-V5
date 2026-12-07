@@ -86,7 +86,7 @@ export function Topbar({
             onClick={onToggleSidebar}
             aria-label={isSidebarCollapsed ? "Perluas Sidebar" : "Ciutkan Sidebar"}
             title={isSidebarCollapsed ? "Perluas Sidebar (Ctrl+B)" : "Ciutkan Sidebar (Ctrl+B)"}
-            className="hidden md:flex h-10 w-10 items-center justify-center text-slate-400 hover:text-[#2563EB] hover:bg-slate-200/60 dark:hover:bg-slate-800 dark:hover:text-blue-400 rounded-xl transition-colors cursor-pointer flex-shrink-0"
+            className="hidden lg:flex h-10 w-10 items-center justify-center text-slate-400 hover:text-[#2563EB] hover:bg-slate-200/60 dark:hover:bg-slate-800 dark:hover:text-blue-400 rounded-xl transition-colors cursor-pointer flex-shrink-0"
           >
             {isSidebarCollapsed ? (
               <PanelLeft className="h-5 w-5" />

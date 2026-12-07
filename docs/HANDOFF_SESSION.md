@@ -16,10 +16,10 @@
   - Vercel Alias Branch: `https://ruang-pintarv5-git-main-chandra-f87a.vercel.app`
   - Referensi Desain Lama (V4): `https://ruang-pintar.otmchandra.workers.dev`
   - Supabase Project Ref: `owupuhtjbigbixtgltiz`
-- **Status Terakhir Sesi Ini (`2026-12-07 13:23 WIB`):**
-  - **Status Online & Sinkronisasi:** Seluruh perubahan Fase 3A (`Pembelajaran & Tugas /sesi-pembelajaran`, `Impor Siswa Massal`, `Ekspor Presensi CSV`), perbaikan audit UI/UX (termasuk navbar HP `390px`), **Fase 3B (`CBT & Bank Soal /cbt-ujian` + `/ujian/[kode]`)**, dan **Fase 3C (`Dashboard Super Admin SaaS /super-admin`)** sudah di-push ke `origin main` dan migrasi `0001`–`0012` sudah diterapkan di Supabase (`owupuhtjbigbixtgltiz`).
+- **Status Terakhir Sesi Ini (`2026-12-07 17:15 WIB`):**
+  - **Status Online & Sinkronisasi:** Seluruh perubahan Fase 3A (`Pembelajaran & Tugas /sesi-pembelajaran`, `Impor Siswa Massal`, `Ekspor Presensi CSV`), perbaikan audit UI/UX (termasuk navbar HP `390px`), **Fase 3B (`CBT & Bank Soal /cbt-ujian` + `/ujian/[kode]`)**, **Fase 3C (`Dashboard Super Admin SaaS /super-admin`)**, dan **Fase 3D (Audit V4 & Penyempurnaan Kokpit Super Admin + `/profil` + `/bantuan` + Sidebar `1024px+`)** disiapkan untuk deploy ke `origin main`. Migrasi `0001`–`0012` sudah diterapkan di Supabase (`owupuhtjbigbixtgltiz`), sedangkan migrasi **`0013_super_admin_analytics_and_controls.sql` belum dijalankan di Supabase SQL Editor** (aplikasi tetap berjalan aman dengan degradasi bertahap sebelum `0013` dijalankan).
   - **Lingkungan Laptop Kantor Saat Ini:** `Node.js LTS v26.14.0`, `MinGit` (`%LOCALAPPDATA%\Programs\MinGit\cmd`), dan `gh` CLI (`%LOCALAPPDATA%\Programs\gh\bin`, terhubung sebagai `otmchandra-ctrl`) sudah siap dipakai. File `.env.local` belum dibuat di laptop kantor ini.
-  - **Bukti Verifikasi Lokal Terakhir:** Unit Test **`86/86` lulus** (`42` suite), `npx tsc --noEmit` **PASS**, `npm run lint` **PASS** (0 error/warning), dan `npm run build` **PASS** (`28/28` halaman statis + seluruh rute dinamis termasuk `/cbt-ujian`, `/ujian/[kode]`, dan `/super-admin`).
+  - **Bukti Verifikasi Lokal Terakhir:** Unit Test **`90/90` lulus** (`43` suite termasuk `src/lib/admin/*.test.ts`), `npx tsc --noEmit` **PASS**, `npm run lint` **PASS** (0 error/warning), dan `npm run build` **PASS** (`28/28` halaman statis + seluruh rute dinamis termasuk `/cbt-ujian`, `/ujian/[kode]`, dan `/super-admin`).
 
 ---
 
@@ -141,6 +141,7 @@ File 1–12 seluruhnya sudah diterapkan pada proyek `owupuhtjbigbixtgltiz` (`202
 10. `0010_assignments_and_submissions.sql` — `assignments` dan `assignment_submissions` + RLS per guru & tautan opsional ke `assessments`
 11. `0011_cbt_bank_and_exams.sql` — `cbt_question_bank`, `cbt_exams`, `cbt_exam_questions`, `cbt_attempts` + RLS guru & 3 RPC `SECURITY DEFINER` portal ujian siswa
 12. `0012_super_admin_saas.sql` — `platform_admins`, `school_subscriptions`, `teacher_subscriptions`, `admin_audit_logs`, plus `get_super_admin_overview` & `super_admin_merge_schools` (akun pemilik terdaftar di `platform_admins`)
+13. `0013_super_admin_analytics_and_controls.sql` — *(Belum dijalankan di Supabase `owupuhtjbigbixtgltiz`)* Perluasan `get_super_admin_overview` (`activity_days` Sen–Sab, `attendance_summary`, `total_cbt_exams`, `total_cbt_attempts`, `total_sessions`, daftar `guardians`, `is_school_owner`, pengecualian `platform_admins` dari daftar guru) & izin pembuatan/kelola sekolah Super Admin (`schools.created_by` nullable + RLS `INSERT`/`UPDATE` Super Admin)
 
 *(Catatan Security Advisor: seluruh tabel bebas error/warning RLS; tersisa satu peringatan tingkat auth proyek `auth_leaked_password_protection` yang diaktifkan dari dashboard Supabase bila diperlukan).*
 
@@ -161,6 +162,7 @@ File 1–12 seluruhnya sudah diterapkan pada proyek `owupuhtjbigbixtgltiz` (`202
 - `phase3-assignments-and-productivity.md`
 - `phase3b-cbt-and-question-bank.md`
 - `phase3c-super-admin-saas.md`
+- `phase3d-super-admin-v4-adaptation.md`
 
 ---
 
@@ -171,7 +173,7 @@ Modul yang saat ini masih berupa placeholder dan siap dibangun pada **Fase 3+**:
 2. **Portal Siswa Sekolah Berlangganan (Login NISN/Kode Siswa tanpa Gmail):** Siswa langsung masuk melihat tugas belum selesai, membaca materi di HP, memantau presensi & nilai, serta ikut ujian CBT.
 3. **Kalender Akademik (`/kalender-akademik`):** Agenda sekolah, libur akademik, dan jadwal evaluasi semester *(ditunda setelah modul prioritas lain)*.
 
-*(Langkah berikutnya: (1) Commit & push seluruh perubahan Fase 3A, audit UI/UX, Fase 3B, dan Fase 3C ke `origin main` dan pastikan Vercel `READY`; (2) Uji visual langsung `/sesi-pembelajaran`, `/cbt-ujian`, `/ujian/[kode]`, dan `/super-admin`, lalu lanjut ke `/pengumuman` atau Portal Siswa).*
+*(Langkah berikutnya: (1) Jalankan `supabase/migrations/0013_super_admin_analytics_and_controls.sql` di Supabase SQL Editor proyek `owupuhtjbigbixtgltiz` agar analitik KBM mingguan, kehadiran ekosistem, dan daftar Wali Murid terisi penuh; (2) Uji visual langsung `/super-admin`, `/profil`, `/bantuan`, `/sesi-pembelajaran`, `/cbt-ujian`, lalu lanjut ke `/pengumuman` atau Portal Siswa).*
 
 ---
 

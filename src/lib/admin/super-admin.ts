@@ -38,6 +38,7 @@ export interface SuperAdminSchoolItem {
   jenjang: SchoolJenjang;
   npsn?: string | null;
   lokasi?: string | null;
+  created_by?: string | null;
   created_at?: string | null;
   teacher_count: number;
   class_count: number;
@@ -53,12 +54,40 @@ export interface SuperAdminTeacherItem {
   school_id?: string | null;
   school_nama?: string | null;
   school_jenjang?: SchoolJenjang | null;
+  is_school_owner?: boolean;
   trial_starts_at?: string | null;
   trial_ends_at?: string | null;
   created_at?: string | null;
   class_count: number;
   student_count: number;
   subscription: TeacherSubscriptionRecord | null;
+}
+
+export interface SuperAdminGuardianItem {
+  id: string;
+  email: string;
+  nama_lengkap: string;
+  school_id?: string | null;
+  school_nama?: string | null;
+  school_jenjang?: SchoolJenjang | null;
+  created_at?: string | null;
+}
+
+export interface SuperAdminActivityDays {
+  SENIN: number;
+  SELASA: number;
+  RABU: number;
+  KAMIS: number;
+  JUMAT: number;
+  SABTU: number;
+}
+
+export interface SuperAdminAttendanceRaw {
+  total: number;
+  hadir: number;
+  terlambat: number;
+  sakit_izin: number;
+  alpa: number;
 }
 
 export interface SuperAdminAuditLogItem {
@@ -76,10 +105,16 @@ export interface SuperAdminOverviewPayload {
     total_classes: number;
     total_students: number;
     active_cbt_exams: number;
+    total_cbt_exams?: number;
+    total_cbt_attempts?: number;
     sessions_today: number;
+    total_sessions?: number;
   };
+  activity_days?: SuperAdminActivityDays;
+  attendance_summary?: SuperAdminAttendanceRaw;
   schools: SuperAdminSchoolItem[];
   teachers: SuperAdminTeacherItem[];
+  guardians?: SuperAdminGuardianItem[];
   audit_logs: SuperAdminAuditLogItem[];
 }
 
@@ -500,4 +535,163 @@ export function buildSuperAdminTeachersCsv(
   });
 
   return "\uFEFF" + [headers.map(escapeCsvCell).join(","), ...rows].join("\n");
+}
+
+export interface PlatformAttendanceMetrics {
+  total: number;
+  hadirPlusTerlambat: number;
+  sakitIzin: number;
+  alpa: number;
+  hadirRate: number | null;
+  sakitIzinRate: number | null;
+  alpaRate: number | null;
+}
+
+/**
+ * Computes honest platform-wide student attendance rates (returning null when 0 records exist).
+ */
+export function computePlatformAttendanceSummary(
+  raw?: Partial<SuperAdminAttendanceRaw> | null
+): PlatformAttendanceMetrics {
+  const total = Math.max(0, Number(raw?.total ?? 0));
+  const hadir = Math.max(0, Number(raw?.hadir ?? 0));
+  const terlambat = Math.max(0, Number(raw?.terlambat ?? 0));
+  const sakitIzin = Math.max(0, Number(raw?.sakit_izin ?? 0));
+  const alpa = Math.max(0, Number(raw?.alpa ?? 0));
+  const hadirPlusTerlambat = hadir + terlambat;
+
+  if (total === 0) {
+    return {
+      total: 0,
+      hadirPlusTerlambat: 0,
+      sakitIzin: 0,
+      alpa: 0,
+      hadirRate: null,
+      sakitIzinRate: null,
+      alpaRate: null,
+    };
+  }
+
+  return {
+    total,
+    hadirPlusTerlambat,
+    sakitIzin,
+    alpa,
+    hadirRate: Math.round((hadirPlusTerlambat / total) * 1000) / 10,
+    sakitIzinRate: Math.round((sakitIzin / total) * 1000) / 10,
+    alpaRate: Math.round((alpa / total) * 1000) / 10,
+  };
+}
+
+export interface WeeklyKbmPoint {
+  day: string;
+  count: number;
+  x: number;
+  y: number;
+}
+
+/**
+ * Builds Monday–Saturday KBM activity coordinates and peak-day summary for SVG wave chart.
+ */
+export function computeWeeklyKbmAnalytics(
+  days?: Partial<SuperAdminActivityDays> | null
+): {
+  totalSessions: number;
+  peakDayLabel: string;
+  points: WeeklyKbmPoint[];
+} {
+  const entries: Array<{ day: string; count: number }> = [
+    { day: "Senin", count: Math.max(0, Number(days?.SENIN ?? 0)) },
+    { day: "Selasa", count: Math.max(0, Number(days?.SELASA ?? 0)) },
+    { day: "Rabu", count: Math.max(0, Number(days?.RABU ?? 0)) },
+    { day: "Kamis", count: Math.max(0, Number(days?.KAMIS ?? 0)) },
+    { day: "Jumat", count: Math.max(0, Number(days?.JUMAT ?? 0)) },
+    { day: "Sabtu", count: Math.max(0, Number(days?.SABTU ?? 0)) },
+  ];
+
+  const totalSessions = entries.reduce((acc, e) => acc + e.count, 0);
+  const maxCount = Math.max(...entries.map((e) => e.count), 1);
+  const xCoords = [35, 120, 205, 295, 385, 465];
+
+  const points: WeeklyKbmPoint[] = entries.map((e, idx) => ({
+    day: e.day,
+    count: e.count,
+    x: xCoords[idx],
+    y: Math.round(105 - (e.count / maxCount) * 80),
+  }));
+
+  if (totalSessions === 0) {
+    return { totalSessions: 0, peakDayLabel: "Belum Ada Sesi", points };
+  }
+
+  const topCount = Math.max(...entries.map((e) => e.count));
+  const peakDays = entries.filter((e) => e.count === topCount).map((e) => e.day);
+  return {
+    totalSessions,
+    peakDayLabel: peakDays.join(" & "),
+    points,
+  };
+}
+
+/**
+ * Safety guard preventing accidental deletion or merge-removal of an actively licensed paid school.
+ */
+export function canDeleteOrMergeSchool(school: SuperAdminSchoolItem): {
+  allowed: boolean;
+  reason: string | null;
+} {
+  const sub = school.subscription;
+  if (sub && sub.plan_tier !== "FREE" && sub.status === "ACTIVE") {
+    return {
+      allowed: false,
+      reason:
+        "Sekolah dengan lisensi berbayar aktif tidak dapat dihapus atau digabung sebagai sekolah asal. Nonaktifkan/akhiri lisensi terlebih dahulu.",
+    };
+  }
+  return { allowed: true, reason: null };
+}
+
+/**
+ * Formats an audit log record into a concise human-readable Indonesian description.
+ */
+export function formatAuditLogSummary(log: SuperAdminAuditLogItem): string {
+  const d = log.detail || {};
+  switch (log.action) {
+    case "EXTEND_TRIAL":
+      return `Perpanjangan masa uji coba +${String(d.days ?? 30)} hari.`;
+    case "UPDATE_TEACHER_PLAN": {
+      const tier = String(d.plan_tier ?? "");
+      const tierLabel =
+        tier === "GURU_AI"
+          ? "Guru Pintar AI"
+          : tier === "GURU_PRO"
+            ? "Guru Pro"
+            : tier === "FREE_LIMITED"
+              ? "Gratis Terbatas"
+              : tier;
+      const status = String(d.status ?? "ACTIVE");
+      return `Paket diubah ke ${tierLabel} (Status: ${status}).`;
+    }
+    case "UPDATE_SCHOOL_LICENSE": {
+      const tier = String(d.plan_tier ?? "");
+      const tierLabel =
+        tier === "SCHOOL_PREMIUM"
+          ? "Sekolah Penuh + Insentif Guru"
+          : tier === "SCHOOL_REGULAR"
+            ? "Sekolah Hemat"
+            : "Gratis";
+      const seats = d.seat_limit ? ` • Kuota ${String(d.seat_limit)} siswa` : "";
+      return `Lisensi ${tierLabel}${seats} (Status: ${String(d.status ?? "ACTIVE")}).`;
+    }
+    case "CREATE_SCHOOL":
+      return `Mendaftarkan sekolah baru "${String(d.nama ?? "-")}" (${String(d.jenjang ?? "-")}).`;
+    case "EDIT_SCHOOL":
+      return `Memperbarui profil sekolah "${String(d.nama ?? "-")}" (${String(d.jenjang ?? "-")}).`;
+    case "TOGGLE_SCHOOL_STATUS":
+      return `Mengubah status operasional sekolah menjadi ${String(d.status ?? "-")}.`;
+    case "MERGE_SCHOOL":
+      return `Menggabungkan "${String(d.source_name ?? "-")}" ke "${String(d.target_name ?? "-")}" (${String(d.moved_profiles ?? 0)} akun, ${String(d.moved_classes ?? 0)} kelas).`;
+    default:
+      return `${log.action}`;
+  }
 }

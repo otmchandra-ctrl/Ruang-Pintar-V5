@@ -17,8 +17,18 @@ export default async function ProfilPage() {
         email={user.email}
         initialName={user.nama_lengkap}
         initialAvatarId={user.avatar_id}
-        roleLabel={user.role === "TEACHER" ? "Guru Mandiri" : "Wali Murid"}
-        schoolLabel={user.school_name || "Ruang Kelas Mandiri"}
+        roleLabel={
+          user.is_super_admin
+            ? "Super Admin SaaS"
+            : user.role === "TEACHER"
+              ? "Guru Mandiri"
+              : "Wali Murid"
+        }
+        schoolLabel={
+          user.is_super_admin
+            ? "Pemilik Platform Ruang Pintar"
+            : user.school_name || "Ruang Kelas Mandiri"
+        }
       />
     </div>
   );

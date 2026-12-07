@@ -2009,3 +2009,146 @@ export async function superAdminMergeSchoolsAction(payload: {
   revalidateAllWorkspacePaths();
   return { ok: true, error: null };
 }
+
+/**
+ * Registers a new partner school tenant directly from the Super Admin cockpit
+ * with an optional initial school subscription plan.
+ */
+export async function superAdminCreateSchoolAction(payload: {
+  nama: string;
+  jenjang: SchoolJenjang;
+  npsn?: string | null;
+  lokasi?: string | null;
+  planTier: SchoolPlanTier;
+  seatLimit?: number | null;
+  pricePerStudent?: number;
+  teacherIncentivePerStudent?: number;
+  durationDays?: number;
+  notes?: string | null;
+}): Promise<{ ok: boolean; error: string | null }> {
+  const check = validateSchoolEditInput({ nama: payload.nama, jenjang: payload.jenjang });
+  if (!check.valid) {
+    return { ok: false, error: check.error || "Data sekolah tidak valid." };
+  }
+
+  const auth = await requireSuperAdminAction();
+  if (!auth.supabase || !auth.user) {
+    return { ok: false, error: auth.error };
+  }
+
+  const { data: createdSchool, error: schoolErr } = await auth.supabase
+    .from("schools")
+    .insert({
+      nama: payload.nama.trim(),
+      jenjang: payload.jenjang,
+      npsn: payload.npsn?.trim() || null,
+      lokasi: payload.lokasi?.trim() || null,
+      created_by: auth.user.id,
+    })
+    .select("id")
+    .single();
+
+  if (schoolErr || !createdSchool) {
+    return { ok: false, error: schoolErr?.message || "Gagal mendaftarkan sekolah baru." };
+  }
+
+  if (payload.planTier !== "FREE") {
+    const days = payload.durationDays && payload.durationDays > 0 ? payload.durationDays : 365;
+    const now = new Date();
+    const endsAt = new Date(now.getTime() + days * 24 * 60 * 60 * 1000).toISOString();
+
+    const { error: subErr } = await auth.supabase.from("school_subscriptions").upsert(
+      {
+        school_id: createdSchool.id,
+        plan_tier: payload.planTier,
+        status: "ACTIVE",
+        seat_limit:
+          payload.seatLimit && payload.seatLimit > 0 ? Math.round(payload.seatLimit) : 100,
+        price_per_student: Math.max(0, Math.round(payload.pricePerStudent ?? 15000)),
+        teacher_incentive_per_student: Math.max(
+          0,
+          Math.round(payload.teacherIncentivePerStudent ?? 3000)
+        ),
+        starts_at: now.toISOString(),
+        ends_at: endsAt,
+        notes: payload.notes?.trim() || "Didaftarkan oleh Super Admin",
+        updated_by: auth.user.id,
+      },
+      { onConflict: "school_id" }
+    );
+
+    if (subErr) {
+      return {
+        ok: false,
+        error: subErr.message || "Sekolah tersimpan, tetapi gagal menyimpan lisensi awal.",
+      };
+    }
+  }
+
+  await auth.supabase.from("admin_audit_logs").insert({
+    admin_id: auth.user.id,
+    target_type: "SCHOOL",
+    target_id: createdSchool.id,
+    action: "CREATE_SCHOOL",
+    detail: {
+      nama: payload.nama.trim(),
+      jenjang: payload.jenjang,
+      plan_tier: payload.planTier,
+    },
+  });
+
+  revalidateAllWorkspacePaths();
+  return { ok: true, error: null };
+}
+
+/**
+ * Toggles a school tenant operational status between ACTIVE and SUSPENDED.
+ */
+export async function superAdminToggleSchoolStatusAction(payload: {
+  schoolId: string;
+  nextStatus: "ACTIVE" | "SUSPENDED";
+  currentPlanTier?: SchoolPlanTier;
+  currentPricePerStudent?: number;
+  currentIncentivePerStudent?: number;
+  currentSeatLimit?: number | null;
+}): Promise<{ ok: boolean; error: string | null }> {
+  if (!payload.schoolId) {
+    return { ok: false, error: "Sekolah tidak valid." };
+  }
+
+  const auth = await requireSuperAdminAction();
+  if (!auth.supabase || !auth.user) {
+    return { ok: false, error: auth.error };
+  }
+
+  const { error } = await auth.supabase.from("school_subscriptions").upsert(
+    {
+      school_id: payload.schoolId,
+      plan_tier: payload.currentPlanTier ?? "FREE",
+      status: payload.nextStatus,
+      seat_limit: payload.currentSeatLimit ?? null,
+      price_per_student: Math.max(0, Math.round(payload.currentPricePerStudent ?? 0)),
+      teacher_incentive_per_student: Math.max(
+        0,
+        Math.round(payload.currentIncentivePerStudent ?? 0)
+      ),
+      updated_by: auth.user.id,
+    },
+    { onConflict: "school_id" }
+  );
+
+  if (error) {
+    return { ok: false, error: error.message || "Gagal mengubah status operasional sekolah." };
+  }
+
+  await auth.supabase.from("admin_audit_logs").insert({
+    admin_id: auth.user.id,
+    target_type: "SCHOOL",
+    target_id: payload.schoolId,
+    action: "TOGGLE_SCHOOL_STATUS",
+    detail: { status: payload.nextStatus },
+  });
+
+  revalidateAllWorkspacePaths();
+  return { ok: true, error: null };
+}

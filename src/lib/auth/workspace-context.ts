@@ -412,8 +412,11 @@ export async function fetchSuperAdminOverview(): Promise<{
   return {
     overview: {
       counts: data.counts,
+      activity_days: data.activity_days,
+      attendance_summary: data.attendance_summary,
       schools: Array.isArray(data.schools) ? data.schools : [],
       teachers: Array.isArray(data.teachers) ? data.teachers : [],
+      guardians: Array.isArray(data.guardians) ? data.guardians : [],
       audit_logs: Array.isArray(data.audit_logs) ? data.audit_logs : [],
     } as SuperAdminOverviewPayload,
     authorized: true,
