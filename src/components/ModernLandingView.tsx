@@ -512,10 +512,9 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
 
                 <Link
                   href="/daftar?paket=trial"
-                  className="inline-flex items-center justify-center rounded-full bg-slate-900 hover:bg-black text-white px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold shadow-md shadow-slate-900/15 transition-all hover:scale-102 active:scale-95 font-century whitespace-nowrap"
+                  className="hidden sm:inline-flex items-center justify-center rounded-full bg-slate-900 hover:bg-black text-white px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold shadow-md shadow-slate-900/15 transition-all hover:scale-102 active:scale-95 font-century whitespace-nowrap"
                 >
-                  <span className="sm:hidden">Coba Gratis</span>
-                  <span className="hidden sm:inline">Coba Gratis 30 Hari</span>
+                  Coba Gratis 30 Hari
                 </Link>
               </>
             )}
@@ -573,13 +572,22 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
             >
               Biaya & Lisensi
             </a>
-            <Link
-              href="/masuk"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-2 text-base font-bold text-blue-600"
-            >
-              Masuk Akun
-            </Link>
+            <div className="pt-2 flex flex-col gap-2 border-t border-slate-100">
+              <Link
+                href="/masuk"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-2 text-base font-bold text-blue-600"
+              >
+                Masuk Akun
+              </Link>
+              <Link
+                href="/daftar?paket=trial"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full inline-flex items-center justify-center rounded-full bg-slate-900 hover:bg-black text-white py-2.5 px-4 text-sm font-bold shadow-sm"
+              >
+                Coba Gratis 30 Hari
+              </Link>
+            </div>
           </div>
         )}
       </header>

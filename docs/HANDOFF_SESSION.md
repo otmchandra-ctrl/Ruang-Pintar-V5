@@ -16,12 +16,10 @@
   - Vercel Alias Branch: `https://ruang-pintarv5-git-main-chandra-f87a.vercel.app`
   - Referensi Desain Lama (V4): `https://ruang-pintar.otmchandra.workers.dev`
   - Supabase Project Ref: `owupuhtjbigbixtgltiz`
-- **Status Terakhir Sesi Ini (`2026-12-07 10:22 WIB`):**
-  - **Versi Online Live di Vercel (`main` commit `44453b6`):** Masih versi sebelum Fase 3A, poles UI/UX, Fase 3B, dan Fase 3C (`dpl_Gpe4ywuC1hJbDHnK1i5GS9C7wV6o`, **`READY`**).
-  - **Perubahan Lokal Belum Di-Commit/Deploy (`d:\ruang-pintar-v5` di hardisk eksternal pada laptop kantor):**
-    - Fase 3A (`Pembelajaran & Tugas /sesi-pembelajaran`, `Impor Siswa Massal`, `Ekspor Presensi CSV`), perbaikan audit UI/UX, **Fase 3B (`CBT & Bank Soal /cbt-ujian` + `/ujian/[kode]`)**, serta **Fase 3C (`Dashboard Super Admin SaaS /super-admin`)** sudah selesai dan lulus verifikasi lokal.
-    - **Lingkungan Laptop Kantor Saat Ini:** `Node.js LTS v26.14.0` sudah dipasang di `C:\Program Files\nodejs` dan `npm install` sudah melengkapi `@supabase/*`, namun **`git` dan `.env.local` belum tersedia** di laptop kantor ini.
-    - **Bukti Verifikasi Lokal Terakhir:** Unit Test **`86/86` lulus** (`42` suite), `npx tsc --noEmit` **PASS**, `npm run lint` **PASS** (0 error/warning), dan `npm run build` **PASS** (`28/28` halaman statis + seluruh rute dinamis termasuk `/cbt-ujian`, `/ujian/[kode]`, dan `/super-admin`).
+- **Status Terakhir Sesi Ini (`2026-12-07 13:23 WIB`):**
+  - **Status Online & Sinkronisasi:** Seluruh perubahan Fase 3A (`Pembelajaran & Tugas /sesi-pembelajaran`, `Impor Siswa Massal`, `Ekspor Presensi CSV`), perbaikan audit UI/UX (termasuk navbar HP `390px`), **Fase 3B (`CBT & Bank Soal /cbt-ujian` + `/ujian/[kode]`)**, dan **Fase 3C (`Dashboard Super Admin SaaS /super-admin`)** sudah di-push ke `origin main` dan migrasi `0001`–`0012` sudah diterapkan di Supabase (`owupuhtjbigbixtgltiz`).
+  - **Lingkungan Laptop Kantor Saat Ini:** `Node.js LTS v26.14.0`, `MinGit` (`%LOCALAPPDATA%\Programs\MinGit\cmd`), dan `gh` CLI (`%LOCALAPPDATA%\Programs\gh\bin`, terhubung sebagai `otmchandra-ctrl`) sudah siap dipakai. File `.env.local` belum dibuat di laptop kantor ini.
+  - **Bukti Verifikasi Lokal Terakhir:** Unit Test **`86/86` lulus** (`42` suite), `npx tsc --noEmit` **PASS**, `npm run lint` **PASS** (0 error/warning), dan `npm run build` **PASS** (`28/28` halaman statis + seluruh rute dinamis termasuk `/cbt-ujian`, `/ujian/[kode]`, dan `/super-admin`).
 
 ---
 
