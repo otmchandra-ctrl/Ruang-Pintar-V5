@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { TeacherDashboard } from "@/components/dashboard/teacher-dashboard";
 import { GuardianDashboard } from "@/components/dashboard/guardian-dashboard";
 import {
@@ -22,6 +23,10 @@ export const metadata: Metadata = {
 
 export default async function DashboardPage() {
   const { user } = await requireWorkspaceContext();
+
+  if (user.is_super_admin) {
+    redirect("/super-admin");
+  }
 
   if (user.role === "GUARDIAN") {
     return <GuardianDashboard user={user} />;

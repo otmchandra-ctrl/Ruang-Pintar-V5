@@ -45,8 +45,9 @@ export function UserMenu({ user }: { user: ShellUser }) {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, isLogoutModalOpen]);
 
-  const roleMeta =
-    user.role === "TEACHER"
+  const roleMeta = user.is_super_admin
+    ? { label: "Super Admin SaaS", variant: "warning" as const }
+    : user.role === "TEACHER"
       ? { label: "Guru", variant: "cobalt" as const }
       : { label: "Wali Murid", variant: "warning" as const };
 

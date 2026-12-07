@@ -34,6 +34,9 @@ const ROUTE_TITLES: Record<string, string> = {
 };
 
 function resolveBreadcrumbs(pathname: string): BreadcrumbItem[] {
+  if (pathname === "/super-admin") {
+    return [{ label: "Super Admin SaaS", href: "/super-admin", isCurrent: true }];
+  }
   if (pathname === "/dashboard") {
     return [{ label: "Dashboard", href: "/dashboard", isCurrent: true }];
   }

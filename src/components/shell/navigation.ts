@@ -135,7 +135,25 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
   },
 ];
 
-export function getFilteredNavigation(role: ShellRole): NavGroup[] {
+export function getFilteredNavigation(role: ShellRole, isSuperAdmin = false): NavGroup[] {
+  if (isSuperAdmin) {
+    return [
+      {
+        id: "super-admin",
+        title: "Pemilik Platform SaaS",
+        items: [
+          {
+            id: "super-admin-cockpit",
+            title: "Super Admin SaaS",
+            href: "/super-admin",
+            iconName: "ShieldCheck",
+            roles: ["TEACHER", "GUARDIAN"],
+          },
+        ],
+      },
+    ];
+  }
+
   return NAVIGATION_GROUPS.map((group) => ({
     ...group,
     items: group.items.filter((item) => item.roles.includes(role)),

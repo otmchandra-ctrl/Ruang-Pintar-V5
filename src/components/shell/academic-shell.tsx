@@ -75,6 +75,7 @@ export function AcademicShell({
 
           <MobileBottomNav
             userRole={user.role}
+            isSuperAdmin={Boolean(user.is_super_admin)}
             onOpenMenu={() => setIsMobileDrawerOpen(true)}
           />
         </div>

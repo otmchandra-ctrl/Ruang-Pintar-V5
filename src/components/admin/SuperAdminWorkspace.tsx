@@ -188,10 +188,15 @@ on conflict (user_id) do nothing;`}
     );
   }
 
-  const metrics = computeSaasOverviewMetrics(overview);
-  const schoolSubMap = new Map(overview.schools.map((s) => [s.id, s.subscription]));
+  const sanitizedOverview: SuperAdminOverviewPayload = {
+    ...overview,
+    teachers: overview.teachers.filter((t) => t.id !== currentUserId),
+  };
 
-  const filteredTeachers = overview.teachers.filter((teacher) => {
+  const metrics = computeSaasOverviewMetrics(sanitizedOverview);
+  const schoolSubMap = new Map(sanitizedOverview.schools.map((s) => [s.id, s.subscription]));
+
+  const filteredTeachers = sanitizedOverview.teachers.filter((teacher) => {
     const schoolSub = teacher.school_id ? schoolSubMap.get(teacher.school_id) ?? null : null;
     const effective = resolveEffectiveTeacherPlan({
       teacherMode: teacher.teacher_mode,
@@ -209,7 +214,7 @@ on conflict (user_id) do nothing;`}
     return true;
   });
 
-  const filteredSchools = overview.schools.filter((school) => {
+  const filteredSchools = sanitizedOverview.schools.filter((school) => {
     const q = schoolSearch.trim().toLowerCase();
     if (!q) return true;
     const hay = `${school.nama} ${school.jenjang} ${school.npsn ?? ""} ${school.lokasi ?? ""}`.toLowerCase();
@@ -375,7 +380,7 @@ on conflict (user_id) do nothing;`}
   };
 
   const handleExportTeachersCsv = () => {
-    const csv = buildSuperAdminTeachersCsv(overview.teachers, overview.schools);
+    const csv = buildSuperAdminTeachersCsv(sanitizedOverview.teachers, sanitizedOverview.schools);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -424,9 +429,9 @@ on conflict (user_id) do nothing;`}
         {(
           [
             { id: "RINGKASAN", label: "Ringkasan SaaS", count: null },
-            { id: "GURU", label: "Manajemen Guru", count: overview.teachers.length },
-            { id: "SEKOLAH", label: "Sekolah & Lisensi", count: overview.schools.length },
-            { id: "LOG", label: "Log Aktivitas", count: overview.audit_logs.length },
+            { id: "GURU", label: "Manajemen Guru", count: sanitizedOverview.teachers.length },
+            { id: "SEKOLAH", label: "Sekolah & Lisensi", count: sanitizedOverview.schools.length },
+            { id: "LOG", label: "Log Aktivitas", count: sanitizedOverview.audit_logs.length },
           ] as const
         ).map((tab) => {
           const active = activeTab === tab.id;
@@ -746,13 +751,13 @@ on conflict (user_id) do nothing;`}
                 className="pl-9 h-10 rounded-xl"
               />
             </div>
-            {overview.schools.length >= 2 && (
+            {sanitizedOverview.schools.length >= 2 && (
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => {
-                  setMergeSourceId(overview.schools[overview.schools.length - 1]?.id ?? "");
-                  setMergeTargetId(overview.schools[0]?.id ?? "");
+                  setMergeSourceId(sanitizedOverview.schools[sanitizedOverview.schools.length - 1]?.id ?? "");
+                  setMergeTargetId(sanitizedOverview.schools[0]?.id ?? "");
                   setMergeModalOpen(true);
                 }}
                 className="rounded-xl min-h-[40px] text-xs font-semibold shrink-0"
@@ -886,13 +891,13 @@ on conflict (user_id) do nothing;`}
             </h2>
           </div>
 
-          {overview.audit_logs.length === 0 ? (
+          {sanitizedOverview.audit_logs.length === 0 ? (
             <p className="text-sm text-slate-500 py-4">
               Belum ada aktivitas perubahan paket atau data sekolah yang tercatat.
             </p>
           ) : (
             <div className="space-y-2.5">
-              {overview.audit_logs.map((log) => (
+              {sanitizedOverview.audit_logs.map((log) => (
                 <div
                   key={log.id}
                   className="rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
@@ -1354,7 +1359,7 @@ on conflict (user_id) do nothing;`}
                   onChange={(e) => setMergeSourceId(e.target.value)}
                   className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm"
                 >
-                  {overview.schools.map((s) => (
+                  {sanitizedOverview.schools.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.nama} ({s.jenjang}) — {s.teacher_count} guru
                     </option>
@@ -1370,7 +1375,7 @@ on conflict (user_id) do nothing;`}
                   onChange={(e) => setMergeTargetId(e.target.value)}
                   className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm"
                 >
-                  {overview.schools.map((s) => (
+                  {sanitizedOverview.schools.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.nama} ({s.jenjang}) — {s.teacher_count} guru
                     </option>

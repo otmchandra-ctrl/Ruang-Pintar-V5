@@ -37,6 +37,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   School,
   PlayCircle,
   CalendarDays,
+  ShieldCheck,
 };
 
 export interface SidebarProps {
@@ -46,9 +47,10 @@ export interface SidebarProps {
 
 export function Sidebar({ user, isCollapsed }: SidebarProps) {
   const pathname = usePathname();
-  const navigationGroups = getFilteredNavigation(user.role);
+  const isSuperAdmin = Boolean(user.is_super_admin);
+  const navigationGroups = getFilteredNavigation(user.role, isSuperAdmin);
   const showUpgradeCard =
-    !isCollapsed && user.role === "TEACHER" && user.teacher_mode === "TRIAL";
+    !isCollapsed && !isSuperAdmin && user.role === "TEACHER" && user.teacher_mode === "TRIAL";
 
   return (
     <aside
@@ -63,7 +65,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
         }`}
       >
         <Link
-          href="/dashboard"
+          href={isSuperAdmin ? "/super-admin" : "/dashboard"}
           prefetch={true}
           className="flex items-center gap-3 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-xl"
           aria-label="Beranda Ruang Pintar"
@@ -190,29 +192,6 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
       </div>
 
       <div className="p-2 border-t border-white/10 flex flex-col gap-0.5 flex-shrink-0">
-        {user.is_super_admin && (
-          <Link
-            href="/super-admin"
-            prefetch={true}
-            aria-label="Super Admin SaaS"
-            title="Super Admin SaaS"
-            className={`flex items-center gap-3 rounded-xl text-xs font-bold transition-colors min-h-[36px] ${
-              pathname.startsWith("/super-admin")
-                ? "bg-white text-[#1D4ED8] shadow-sm"
-                : "bg-amber-400/20 text-amber-100 hover:bg-amber-400/30 hover:text-white border border-amber-300/30"
-            } ${
-              isCollapsed
-                ? "justify-center p-1.5"
-                : "justify-center xl:justify-start p-1.5 xl:px-3 xl:py-1.5"
-            }`}
-          >
-            <ShieldCheck className="h-4 w-4 flex-shrink-0" />
-            {!isCollapsed && (
-              <span className="hidden xl:inline truncate flex-1">Super Admin SaaS</span>
-            )}
-          </Link>
-        )}
-
         <Link
           href="/profil"
           prefetch={true}

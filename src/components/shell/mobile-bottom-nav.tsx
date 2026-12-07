@@ -10,6 +10,8 @@ import {
   School,
   Menu,
   Megaphone,
+  ShieldCheck,
+  User,
   type LucideIcon,
 } from "lucide-react";
 import type { ShellRole } from "./navigation";
@@ -23,14 +25,20 @@ interface MobileNavItem {
 
 export function MobileBottomNav({
   userRole,
+  isSuperAdmin = false,
   onOpenMenu,
 }: {
   userRole: ShellRole;
+  isSuperAdmin?: boolean;
   onOpenMenu: () => void;
 }) {
   const pathname = usePathname();
-  const items: MobileNavItem[] =
-    userRole === "TEACHER"
+  const items: MobileNavItem[] = isSuperAdmin
+    ? [
+        { id: "super-admin", label: "Super Admin", href: "/super-admin", icon: ShieldCheck },
+        { id: "profile", label: "Profil", href: "/profil", icon: User },
+      ]
+    : userRole === "TEACHER"
       ? [
           { id: "home", label: "Beranda", href: "/dashboard", icon: LayoutDashboard },
           { id: "classes", label: "Kelas", href: "/kelas-saya", icon: School },
