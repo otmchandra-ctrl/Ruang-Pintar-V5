@@ -1573,19 +1573,19 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
                   <ul className="mt-6 space-y-3 text-base text-slate-700 font-sans">
                     <li className="flex items-start gap-2.5">
                       <Check className="size-4 text-emerald-600 flex-shrink-0 mt-1" />
-                      <span>Maksimal 5 Rombel / Kelas Aktif</span>
+                      <span>Akses Penuh Seluruh Fitur Mengajar 30 Hari</span>
                     </li>
                     <li className="flex items-start gap-2.5">
                       <Check className="size-4 text-emerald-600 flex-shrink-0 mt-1" />
-                      <span>Photo-to-Class Vision AI (5x Scan)</span>
+                      <span>Impor Siswa Massal dari Excel &amp; Jadwal Anti-Bentrok</span>
                     </li>
                     <li className="flex items-start gap-2.5">
                       <Check className="size-4 text-emerald-600 flex-shrink-0 mt-1" />
-                      <span>Presensi & Jurnal Harian Lengkap</span>
+                      <span>Presensi &amp; Jurnal Harian + Rekap WhatsApp</span>
                     </li>
                     <li className="flex items-start gap-2.5">
                       <Check className="size-4 text-emerald-600 flex-shrink-0 mt-1" />
-                      <span>Buku Nilai & Ekspor ke Excel</span>
+                      <span>Data Tersimpan Aman Seumur Hidup</span>
                     </li>
                   </ul>
                 </div>
@@ -1622,35 +1622,39 @@ export function ModernLandingView({ user = null }: ModernLandingViewProps) {
                     Paket Guru Pro
                   </h3>
                   <p className="text-sm text-slate-600 mt-1 font-sans">
-                    Untuk guru aktif yang ingin kemudahan penuh tanpa batasan
-                    kuota.
+                    Setara segelas kopi sebulan, seluruh administrasi mengajar
+                    rapi otomatis dari HP maupun laptop.
                   </p>
 
                   <div className="mt-6 flex items-baseline gap-1">
                     <span className="text-4xl font-black font-century text-blue-600">
-                      Rp 15.000
+                      Rp 20.000
                     </span>
                     <span className="text-sm text-slate-600 font-medium">
-                      / bulan (ramah guru)
+                      / bulan (setara segelas kopi)
                     </span>
                   </div>
 
                   <ul className="mt-6 space-y-3 text-base text-slate-700 font-sans">
                     <li className="flex items-start gap-2.5 font-bold text-blue-600">
                       <Check className="size-4 flex-shrink-0 mt-1" />
-                      <span>Kelas & Jumlah Siswa Tanpa Batas</span>
+                      <span>Kelas &amp; Jumlah Siswa Tanpa Batas + Impor Excel</span>
                     </li>
                     <li className="flex items-start gap-2.5">
                       <Check className="size-4 text-blue-600 flex-shrink-0 mt-1" />
-                      <span>Vision AI Scan Absensi Tanpa Batas</span>
+                      <span>Jadwal Mengajar Anti-Bentrok &amp; Pengingat Sesi</span>
                     </li>
                     <li className="flex items-start gap-2.5">
                       <Check className="size-4 text-blue-600 flex-shrink-0 mt-1" />
-                      <span>CBT Ujian Online dengan Anti-Curang</span>
+                      <span>Presensi &amp; Jurnal 15 Detik + Rekap WhatsApp</span>
                     </li>
                     <li className="flex items-start gap-2.5">
                       <Check className="size-4 text-blue-600 flex-shrink-0 mt-1" />
-                      <span>Cetak Rapor Kemajuan Belajar Siswa</span>
+                      <span>Materi, Tugas, Buku Nilai &amp; Ekspor Leger CSV</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <Check className="size-4 text-blue-600 flex-shrink-0 mt-1" />
+                      <span>CBT Ujian Online &amp; Bank Soal Tanpa Batas</span>
                     </li>
                   </ul>
                 </div>

@@ -23,7 +23,13 @@ import type {
   CbtOptionItem,
   CbtQuestionBankRow,
 } from "@/lib/teacher/cbt";
-import type { SuperAdminOverviewPayload } from "@/lib/admin/super-admin";
+import {
+  isTeacherPaidPlanCode,
+  resolveEffectiveTeacherPlan,
+  type SchoolSubscriptionRecord,
+  type SuperAdminOverviewPayload,
+  type TeacherSubscriptionRecord,
+} from "@/lib/admin/super-admin";
 
 export interface WorkspaceSessionContext {
   user: ShellUser;
@@ -74,6 +80,44 @@ export const requireWorkspaceContext = cache(async (): Promise<WorkspaceSessionC
     ? `${profile.school.nama} (${profile.school.jenjang})`
     : null;
 
+  let hasPaidPlan = false;
+  let activePlanCode: string | null = null;
+  let activePlanLabel: string | null = null;
+
+  if (!isSuperAdmin && profile.role === "TEACHER") {
+    try {
+      const [tSubRes, sSubRes] = await Promise.all([
+        supabase
+          .from("teacher_subscriptions")
+          .select("plan_tier, status, monthly_price, starts_at, ends_at, notes")
+          .eq("teacher_id", profile.id)
+          .maybeSingle(),
+        profile.school_id
+          ? supabase
+              .from("school_subscriptions")
+              .select(
+                "plan_tier, status, seat_limit, price_per_student, teacher_incentive_per_student, starts_at, ends_at, notes"
+              )
+              .eq("school_id", profile.school_id)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+      ]);
+
+      const effective = resolveEffectiveTeacherPlan({
+        teacherMode: profile.teacher_mode,
+        trialEndsAt: profile.trial_ends_at,
+        teacherSub: (tSubRes.data as TeacherSubscriptionRecord | null) ?? null,
+        schoolSub: (sSubRes.data as SchoolSubscriptionRecord | null) ?? null,
+      });
+
+      hasPaidPlan = isTeacherPaidPlanCode(effective.code);
+      activePlanCode = effective.code;
+      activePlanLabel = effective.label;
+    } catch {
+      // Degrade gracefully when subscription tables have not been migrated yet
+    }
+  }
+
   return {
     profile,
     user: {
@@ -90,6 +134,9 @@ export const requireWorkspaceContext = cache(async (): Promise<WorkspaceSessionC
       trial_days_remaining: trialStatus.daysRemaining,
       is_trial_active: trialStatus.isActive,
       is_super_admin: isSuperAdmin,
+      has_paid_plan: hasPaidPlan,
+      active_plan_code: activePlanCode,
+      active_plan_label: activePlanLabel,
     },
   };
 });

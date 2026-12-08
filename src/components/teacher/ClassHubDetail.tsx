@@ -17,6 +17,7 @@ import {
   FileSpreadsheet,
   KeyRound,
   Loader2,
+  Pencil,
   RefreshCw,
   Save,
   School,
@@ -25,6 +26,7 @@ import {
   Trash2,
   UserPlus,
   Users,
+  X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -35,7 +37,9 @@ import {
   revalidateWorkspaceRoutes,
 } from "@/app/actions/workspace";
 import {
+  buildStudentUpdatePayload,
   countStudentGenderRatio,
+  formatStudentGenderLabel,
   generateClassJoinCode,
   parseBulkStudentsInput,
   validateClassInput,
@@ -117,6 +121,23 @@ export function ClassHubDetail({
   const [studentNisn, setStudentNisn] = React.useState("");
   const [studentGender, setStudentGender] = React.useState<"L" | "P">("L");
   const [isAddingStudent, setIsAddingStudent] = React.useState(false);
+
+  // Edit existing student modal state
+  const [editingStudent, setEditingStudent] = React.useState<StudentSummaryRow | null>(null);
+  const [editStudentName, setEditStudentName] = React.useState("");
+  const [editStudentNisn, setEditStudentNisn] = React.useState("");
+  const [editStudentGender, setEditStudentGender] = React.useState<"L" | "P" | null>(null);
+  const [isSavingStudentEdit, setIsSavingStudentEdit] = React.useState(false);
+
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditingStudent(null);
+    };
+    if (editingStudent) {
+      window.addEventListener("keydown", onKeyDown);
+    }
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editingStudent]);
 
   // Bulk student import state
   const [isBulkOpen, setIsBulkOpen] = React.useState(false);
@@ -300,6 +321,60 @@ export function ClassHubDetail({
       router.refresh();
     } finally {
       setIsImportingBulk(false);
+    }
+  };
+
+  const handleOpenEditStudent = (st: StudentSummaryRow) => {
+    setErrorMessage(null);
+    setEditingStudent(st);
+    setEditStudentName(st.nama_lengkap || "");
+    setEditStudentNisn(st.nisn || "");
+    setEditStudentGender(
+      st.jenis_kelamin === "L" || st.jenis_kelamin === "P" ? st.jenis_kelamin : null
+    );
+  };
+
+  const handleSaveStudentEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingStudent) return;
+    setErrorMessage(null);
+
+    const built = buildStudentUpdatePayload({
+      namaLengkap: editStudentName,
+      nisn: editStudentNisn,
+      jenisKelamin: editStudentGender,
+    });
+    if (!built.ok || !built.payload) {
+      toast.error("Data siswa belum valid", built.error || undefined);
+      return;
+    }
+
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+
+    setIsSavingStudentEdit(true);
+    try {
+      const { data, error } = await supabase
+        .from("students")
+        .update(built.payload)
+        .eq("id", editingStudent.id)
+        .eq("teacher_id", teacherId)
+        .select("id, class_id, nama_lengkap, nisn, jenis_kelamin, created_at")
+        .single();
+
+      if (error || !data) {
+        toast.error("Gagal memperbarui data siswa", error?.message);
+        return;
+      }
+
+      const updated = data as StudentSummaryRow;
+      setStudents((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+      setEditingStudent(null);
+      toast.success("Data siswa diperbarui", updated.nama_lengkap);
+      await revalidateWorkspaceRoutes();
+      router.refresh();
+    } finally {
+      setIsSavingStudentEdit(false);
     }
   };
 
@@ -858,7 +933,7 @@ export function ClassHubDetail({
                           </p>
                           <p className="text-[10.5px] text-slate-500">
                             {st.nisn ? `NISN ${st.nisn} • ` : ""}
-                            {st.jenis_kelamin === "P" ? "Perempuan" : "Laki-laki"}
+                            {formatStudentGenderLabel(st.jenis_kelamin)}
                           </p>
                         </div>
                       </div>
@@ -1135,10 +1210,12 @@ export function ClassHubDetail({
                                   className={
                                     st.jenis_kelamin === "P"
                                       ? "text-rose-600 font-semibold"
-                                      : "text-blue-600 font-semibold"
+                                      : st.jenis_kelamin === "L"
+                                        ? "text-blue-600 font-semibold"
+                                        : "text-slate-400 font-medium"
                                   }
                                 >
-                                  {st.jenis_kelamin === "P" ? "Perempuan" : "Laki-laki"}
+                                  {formatStudentGenderLabel(st.jenis_kelamin)}
                                 </span>
                               </p>
                             </div>
@@ -1165,15 +1242,26 @@ export function ClassHubDetail({
                             : "-"}
                         </td>
                         <td className="py-2.5 px-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteStudent(st.id)}
-                            aria-label={`Hapus siswa ${st.nama_lengkap}`}
-                            title="Hapus Siswa"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
-                          >
-                            <Trash2 className="size-4" />
-                          </button>
+                          <div className="inline-flex items-center justify-end gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditStudent(st)}
+                              aria-label={`Edit siswa ${st.nama_lengkap}`}
+                              title="Edit Data Siswa"
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
+                            >
+                              <Pencil className="size-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteStudent(st.id)}
+                              aria-label={`Hapus siswa ${st.nama_lengkap}`}
+                              title="Hapus Siswa"
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                            >
+                              <Trash2 className="size-4" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -1386,6 +1474,115 @@ export function ClassHubDetail({
                   <span>Hapus Kelas Ini</span>
                 </button>
               )}
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Modal Edit Data Siswa */}
+      {editingStudent && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Edit Data Siswa"
+          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setEditingStudent(null)}
+        >
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={handleSaveStudentEdit}
+            className="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                  Edit Data Siswa
+                </h3>
+                <p className="text-xs text-slate-500">Kelas {classItem.nama_kelas}</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Tutup Dialog Edit Siswa"
+                onClick={() => setEditingStudent(null)}
+                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  Nama Lengkap Siswa *
+                </label>
+                <Input
+                  value={editStudentName}
+                  onChange={(e) => setEditStudentName(e.target.value)}
+                  placeholder="Nama lengkap siswa"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  NISN (Opsional)
+                </label>
+                <Input
+                  value={editStudentNisn}
+                  onChange={(e) => setEditStudentNisn(e.target.value)}
+                  placeholder="Nomor Induk Siswa Nasional"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  Jenis Kelamin
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={editStudentGender === "L"}
+                    onClick={() => setEditStudentGender("L")}
+                    className={`min-h-[42px] px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                      editStudentGender === "L"
+                        ? "bg-blue-600 text-white border-blue-600"
+                        : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                    }`}
+                  >
+                    Laki-laki
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={editStudentGender === "P"}
+                    onClick={() => setEditStudentGender("P")}
+                    className={`min-h-[42px] px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                      editStudentGender === "P"
+                        ? "bg-rose-600 text-white border-rose-600"
+                        : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                    }`}
+                  >
+                    Perempuan
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditingStudent(null)}
+                className="rounded-xl"
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                disabled={isSavingStudentEdit}
+                className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                {isSavingStudentEdit ? "Menyimpan..." : "Simpan Perubahan"}
+              </Button>
             </div>
           </form>
         </div>

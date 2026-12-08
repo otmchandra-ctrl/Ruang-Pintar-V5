@@ -14,6 +14,9 @@ export interface ShellUser {
   trial_days_remaining: number;
   is_trial_active: boolean;
   is_super_admin?: boolean;
+  has_paid_plan?: boolean;
+  active_plan_code?: string | null;
+  active_plan_label?: string | null;
 }
 
 export interface NavItem {

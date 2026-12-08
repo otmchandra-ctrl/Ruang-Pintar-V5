@@ -7,13 +7,29 @@ export interface TeacherTrialPillProps {
   teacherMode: "TRIAL" | "JOIN" | null;
   isTrialActive: boolean;
   daysRemaining: number;
+  hasPaidPlan?: boolean;
+  activePlanLabel?: string | null;
 }
 
 export function TeacherTrialPill({
   teacherMode,
   isTrialActive,
   daysRemaining,
+  hasPaidPlan = false,
+  activePlanLabel,
 }: TeacherTrialPillProps) {
+  if (hasPaidPlan) {
+    return (
+      <div
+        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-mono font-bold border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs"
+        title="Paket langganan aktif"
+      >
+        <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+        <span>{activePlanLabel || "Guru Pro"}</span>
+      </div>
+    );
+  }
+
   if (teacherMode === "JOIN") {
     return (
       <div

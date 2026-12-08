@@ -21,7 +21,9 @@ export default async function ProfilPage() {
           user.is_super_admin
             ? "Super Admin"
             : user.role === "TEACHER"
-              ? "Guru Mandiri"
+              ? user.has_paid_plan
+                ? `Guru (${user.active_plan_label || "Guru Pro"})`
+                : "Guru Mandiri"
               : "Wali Murid"
         }
         schoolLabel={

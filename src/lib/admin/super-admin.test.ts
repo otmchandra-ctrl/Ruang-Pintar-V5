@@ -1,6 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  GURU_PRO_MONTHLY_PRICE,
+  TEACHER_PLAN_PRESETS,
   buildSuperAdminStatusSummary,
   buildSuperAdminTeachersCsv,
   calculateSchoolBillingSummary,
@@ -15,6 +17,7 @@ import {
   formatRupiah,
   getSchoolDetailInspectSummary,
   getSchoolsNeedingAttention,
+  isTeacherPaidPlanCode,
   paginateAuditLogs,
   resolveEffectiveTeacherPlan,
   validateSchoolEditInput,
@@ -528,5 +531,32 @@ describe("Phase 3E: helper ringkasan status, sekolah perhatian, paginasi log, da
     assert.equal(populated.points[3].isPeak, true);
     assert.equal(populated.points[6].isPeak, true);
     assert.equal(populated.points[0].isPeak, false);
+  });
+
+  it("menyeragamkan harga Guru Pro Rp 20.000/bln dan mendeteksi status paket berbayar untuk menyembunyikan kartu Trial", () => {
+    assert.equal(GURU_PRO_MONTHLY_PRICE, 20000);
+    const proPreset = TEACHER_PLAN_PRESETS.find((p) => p.tier === "GURU_PRO");
+    assert.ok(proPreset);
+    assert.equal(proPreset.defaultPrice, 20000);
+
+    const eff = resolveEffectiveTeacherPlan({
+      teacherMode: "TRIAL",
+      trialEndsAt: "2026-12-30T00:00:00.000Z",
+      teacherSub: {
+        plan_tier: "GURU_PRO",
+        status: "ACTIVE",
+        monthly_price: 0,
+        ends_at: "2027-01-08T00:00:00.000Z",
+      },
+      schoolSub: null,
+      now,
+    });
+    assert.equal(eff.code, "GURU_PRO");
+    assert.equal(eff.monthlyPrice, 20000);
+    assert.equal(isTeacherPaidPlanCode(eff.code), true);
+    assert.equal(isTeacherPaidPlanCode("SCHOOL_SPONSORED"), true);
+    assert.equal(isTeacherPaidPlanCode("GURU_AI"), true);
+    assert.equal(isTeacherPaidPlanCode("TRIAL_ACTIVE"), false);
+    assert.equal(isTeacherPaidPlanCode("TRIAL_EXPIRED"), false);
   });
 });

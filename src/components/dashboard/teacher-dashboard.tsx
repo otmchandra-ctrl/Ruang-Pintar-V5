@@ -110,6 +110,8 @@ export function TeacherDashboard({
               teacherMode={user.teacher_mode}
               isTrialActive={user.is_trial_active}
               daysRemaining={user.trial_days_remaining}
+              hasPaidPlan={user.has_paid_plan}
+              activePlanLabel={user.active_plan_label}
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -148,6 +150,8 @@ export function TeacherDashboard({
                     teacherMode={user.teacher_mode}
                     isTrialActive={user.is_trial_active}
                     daysRemaining={user.trial_days_remaining}
+                    hasPaidPlan={user.has_paid_plan}
+                    activePlanLabel={user.active_plan_label}
                   />
                 </div>
 

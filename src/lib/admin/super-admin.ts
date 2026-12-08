@@ -143,6 +143,8 @@ export interface EffectiveTeacherPlan {
   monthlyPrice: number;
 }
 
+export const GURU_PRO_MONTHLY_PRICE = 20000;
+
 export const TEACHER_PLAN_PRESETS: Array<{
   tier: TeacherPlanTier;
   label: string;
@@ -152,14 +154,9 @@ export const TEACHER_PLAN_PRESETS: Array<{
   {
     tier: "GURU_PRO",
     label: "Guru Pro",
-    defaultPrice: 15000,
-    description: "Kelas & siswa tanpa batas, CBT, buku nilai & ekspor leger.",
-  },
-  {
-    tier: "GURU_AI",
-    label: "Guru Pintar AI",
-    defaultPrice: 35000,
-    description: "Semua fitur Guru Pro + Asisten AI pembuat soal, LKPD & materi CP.",
+    defaultPrice: GURU_PRO_MONTHLY_PRICE,
+    description:
+      "Setara segelas kopi: kelas & siswa tanpa batas, presensi WA, CBT ujian online, buku nilai & ekspor leger.",
   },
   {
     tier: "FREE_LIMITED",
@@ -281,7 +278,7 @@ export function resolveEffectiveTeacherPlan(params: {
           "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800",
         isPaidOrActive: true,
         daysRemaining: calculateTrialStatus(tSub.ends_at, now).daysRemaining,
-        monthlyPrice: tSub.monthly_price || 15000,
+        monthlyPrice: tSub.monthly_price || GURU_PRO_MONTHLY_PRICE,
       };
     }
 
@@ -701,6 +698,16 @@ export function formatAuditLogSummary(log: SuperAdminAuditLogItem): string {
     default:
       return `${log.action}`;
   }
+}
+
+/**
+ * Checks whether an effective teacher plan code represents a paid or school-sponsored plan
+ * (so trial upgrade prompts in the teacher sidebar and dashboard should be hidden).
+ */
+export function isTeacherPaidPlanCode(
+  code?: EffectiveTeacherPlanCode | null
+): boolean {
+  return code === "GURU_PRO" || code === "GURU_AI" || code === "SCHOOL_SPONSORED";
 }
 
 /**

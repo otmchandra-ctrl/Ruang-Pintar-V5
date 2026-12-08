@@ -8,6 +8,8 @@ import {
   generateClassJoinCode,
   countStudentGenderRatio,
   parseBulkStudentsInput,
+  formatStudentGenderLabel,
+  buildStudentUpdatePayload,
 } from "./classes.ts";
 
 describe("validateClassInput", () => {
@@ -197,5 +199,47 @@ describe("parseBulkStudentsInput", () => {
     assert.equal(parsed.validRows.length, 1);
     assert.equal(parsed.invalidLines.length, 1);
     assert.equal(parsed.duplicateLines.length, 1);
+  });
+});
+
+describe("formatStudentGenderLabel & buildStudentUpdatePayload", () => {
+  it("menampilkan Belum diisi bila jenis kelamin null dan Laki-laki/Perempuan bila L/P", () => {
+    assert.equal(formatStudentGenderLabel("L"), "Laki-laki");
+    assert.equal(formatStudentGenderLabel("P"), "Perempuan");
+    assert.equal(formatStudentGenderLabel(null), "Belum diisi");
+    assert.equal(formatStudentGenderLabel(undefined), "Belum diisi");
+  });
+
+  it("memvalidasi dan menormalisasi payload edit siswa", () => {
+    const bad = buildStudentUpdatePayload({
+      namaLengkap: " ",
+      nisn: "123",
+      jenisKelamin: "L",
+    });
+    assert.equal(bad.ok, false);
+
+    const good = buildStudentUpdatePayload({
+      namaLengkap: "  Adinda Prischa B.  ",
+      nisn: "  008991122  ",
+      jenisKelamin: "P",
+    });
+    assert.equal(good.ok, true);
+    assert.deepEqual(good.payload, {
+      nama_lengkap: "Adinda Prischa B.",
+      nisn: "008991122",
+      jenis_kelamin: "P",
+    });
+
+    const clearOptional = buildStudentUpdatePayload({
+      namaLengkap: "Faiz Hawari",
+      nisn: "   ",
+      jenisKelamin: null,
+    });
+    assert.equal(clearOptional.ok, true);
+    assert.deepEqual(clearOptional.payload, {
+      nama_lengkap: "Faiz Hawari",
+      nisn: null,
+      jenis_kelamin: null,
+    });
   });
 });

@@ -56,7 +56,11 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
   const isSuperAdmin = Boolean(user.is_super_admin);
   const navigationGroups = getFilteredNavigation(user.role, isSuperAdmin);
   const showUpgradeCard =
-    !isCollapsed && !isSuperAdmin && user.role === "TEACHER" && user.teacher_mode === "TRIAL";
+    !isCollapsed &&
+    !isSuperAdmin &&
+    user.role === "TEACHER" &&
+    !user.has_paid_plan &&
+    user.teacher_mode === "TRIAL";
 
   return (
     <aside

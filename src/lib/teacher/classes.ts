@@ -306,3 +306,54 @@ export function parseBulkStudentsInput(
 
   return { validRows, invalidLines, duplicateLines };
 }
+
+/**
+ * Formats a student's gender code honestly, returning "Belum diisi" when null/undefined.
+ */
+export function formatStudentGenderLabel(
+  jenisKelamin: "L" | "P" | string | null | undefined
+): "Laki-laki" | "Perempuan" | "Belum diisi" {
+  if (jenisKelamin === "L") return "Laki-laki";
+  if (jenisKelamin === "P") return "Perempuan";
+  return "Belum diisi";
+}
+
+/**
+ * Validates and normalizes inputs for updating an existing student row.
+ */
+export function buildStudentUpdatePayload(input: {
+  namaLengkap: string;
+  nisn?: string | null;
+  jenisKelamin?: "L" | "P" | string | null;
+}): {
+  ok: boolean;
+  error: string | null;
+  payload: {
+    nama_lengkap: string;
+    nisn: string | null;
+    jenis_kelamin: "L" | "P" | null;
+  } | null;
+} {
+  const trimmedName = input.namaLengkap.trim();
+  const trimmedNisn = (input.nisn ?? "").trim() || null;
+  const cleanGender = input.jenisKelamin ? input.jenisKelamin.trim() : null;
+
+  const check = validateStudentInput({
+    namaLengkap: trimmedName,
+    nisn: trimmedNisn,
+    jenisKelamin: cleanGender,
+  });
+  if (!check.valid) {
+    return { ok: false, error: check.error, payload: null };
+  }
+
+  return {
+    ok: true,
+    error: null,
+    payload: {
+      nama_lengkap: trimmedName,
+      nisn: trimmedNisn,
+      jenis_kelamin: cleanGender === "L" || cleanGender === "P" ? cleanGender : null,
+    },
+  };
+}

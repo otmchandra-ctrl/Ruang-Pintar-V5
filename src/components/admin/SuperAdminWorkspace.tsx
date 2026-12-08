@@ -15,7 +15,6 @@ import {
   School,
   Search,
   ShieldAlert,
-  Sparkles,
   X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -33,6 +32,7 @@ import {
   superAdminUpdateTeacherPlanAction,
 } from "@/app/actions/workspace";
 import {
+  GURU_PRO_MONTHLY_PRICE,
   SCHOOL_PLAN_PRESETS,
   TEACHER_PLAN_PRESETS,
   buildSuperAdminTeachersCsv,
@@ -118,7 +118,7 @@ export function SuperAdminWorkspace({
   const [editingTeacher, setEditingTeacher] = React.useState<SuperAdminTeacherItem | null>(null);
   const [tPlanTier, setTPlanTier] = React.useState<TeacherPlanTier>("GURU_PRO");
   const [tStatus, setTStatus] = React.useState<SubscriptionStatus>("ACTIVE");
-  const [tPrice, setTPrice] = React.useState<number>(15000);
+  const [tPrice, setTPrice] = React.useState<number>(GURU_PRO_MONTHLY_PRICE);
   const [tDurationDays, setTDurationDays] = React.useState<number>(30);
   const [tNotes, setTNotes] = React.useState<string>("");
 
@@ -330,9 +330,9 @@ on conflict (user_id) do nothing;`}
   const handleOpenTeacherModal = (teacher: SuperAdminTeacherItem) => {
     setEditingTeacher(teacher);
     const currentTier = teacher.subscription?.plan_tier ?? "GURU_PRO";
-    setTPlanTier(currentTier === "TRIAL" || currentTier === "SCHOOL_SPONSORED" ? "GURU_PRO" : currentTier);
+    setTPlanTier(currentTier === "FREE_LIMITED" ? "FREE_LIMITED" : "GURU_PRO");
     setTStatus(teacher.subscription?.status ?? "ACTIVE");
-    setTPrice(teacher.subscription?.monthly_price ?? 15000);
+    setTPrice(teacher.subscription?.monthly_price || GURU_PRO_MONTHLY_PRICE);
     setTDurationDays(30);
     setTNotes(teacher.subscription?.notes ?? "");
   };
@@ -536,7 +536,9 @@ on conflict (user_id) do nothing;`}
           actionLabels={ACTION_LABELS}
           formatTimestamp={formatJakartaTimestamp}
           onExtendTrial={handleQuickExtendTrial}
-          onActivateTeacherPro={(teacher) => handleQuickTeacherPlan(teacher, "GURU_PRO", 15000)}
+          onActivateTeacherPro={(teacher) =>
+            handleQuickTeacherPlan(teacher, "GURU_PRO", GURU_PRO_MONTHLY_PRICE)
+          }
           onToggleSchoolStatus={handleToggleSchoolStatus}
           onOpenSchoolLicense={handleOpenSchoolLicense}
           onEditSchoolMeta={handleOpenEditSchoolMeta}
@@ -614,8 +616,7 @@ on conflict (user_id) do nothing;`}
                   <option value="ALL">Semua Status Paket</option>
                   <option value="TRIAL_ACTIVE">Uji Coba Aktif</option>
                   <option value="TRIAL_EXPIRED">Uji Coba Habis</option>
-                  <option value="GURU_PRO">Guru Pro</option>
-                  <option value="GURU_AI">Guru Pintar AI</option>
+                  <option value="GURU_PRO">Guru Pro (20rb)</option>
                   <option value="SCHOOL_SPONSORED">Paket Sekolah</option>
                   <option value="FREE_LIMITED">Gratis Terbatas</option>
                   <option value="SUSPENDED">Dinonaktifkan</option>
@@ -685,20 +686,12 @@ on conflict (user_id) do nothing;`}
                           size="sm"
                           variant="outline"
                           disabled={isBusy}
-                          onClick={() => handleQuickTeacherPlan(teacher, "GURU_PRO", 15000)}
-                          className="rounded-xl text-xs min-h-[38px] text-emerald-700 border-emerald-200"
+                          onClick={() =>
+                            handleQuickTeacherPlan(teacher, "GURU_PRO", GURU_PRO_MONTHLY_PRICE)
+                          }
+                          className="rounded-xl text-xs min-h-[38px] text-emerald-700 border-emerald-200 font-semibold"
                         >
-                          Pro 15rb
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={isBusy}
-                          onClick={() => handleQuickTeacherPlan(teacher, "GURU_AI", 35000)}
-                          className="rounded-xl text-xs min-h-[38px] text-violet-700 border-violet-200"
-                        >
-                          <Sparkles className="size-3.5 mr-1" /> AI 35rb
+                          Aktifkan Pro (20rb)
                         </Button>
                         <Button
                           type="button"
