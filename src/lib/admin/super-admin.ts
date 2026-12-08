@@ -815,3 +815,42 @@ export function getSchoolDetailInspectSummary(
     teachers: schoolTeachers,
   };
 }
+
+export interface WeeklyKbmBarItem {
+  day: string;
+  shortDay: string;
+  count: number;
+  heightPercent: number;
+}
+
+/**
+ * Computes Monday–Saturday mini bar chart heights (0–100%) for the V4-style platform summary card.
+ */
+export function computeWeeklyKbmBarItems(
+  days?: Partial<SuperAdminActivityDays> | null
+): WeeklyKbmBarItem[] {
+  const entries = [
+    { day: "Senin", shortDay: "Sen", count: Math.max(0, Number(days?.SENIN ?? 0)) },
+    { day: "Selasa", shortDay: "Sel", count: Math.max(0, Number(days?.SELASA ?? 0)) },
+    { day: "Rabu", shortDay: "Rab", count: Math.max(0, Number(days?.RABU ?? 0)) },
+    { day: "Kamis", shortDay: "Kam", count: Math.max(0, Number(days?.KAMIS ?? 0)) },
+    { day: "Jumat", shortDay: "Jum", count: Math.max(0, Number(days?.JUMAT ?? 0)) },
+    { day: "Sabtu", shortDay: "Sab", count: Math.max(0, Number(days?.SABTU ?? 0)) },
+  ];
+  const max = Math.max(...entries.map((e) => e.count), 0);
+  return entries.map((e) => ({
+    ...e,
+    heightPercent: max > 0 && e.count > 0 ? Math.max(14, Math.round((e.count / max) * 100)) : 0,
+  }));
+}
+
+/**
+ * Filters audit logs by target category (ALL, SCHOOL, or TEACHER).
+ */
+export function filterAuditLogsByTarget(
+  logs: SuperAdminAuditLogItem[],
+  targetType: "ALL" | "SCHOOL" | "TEACHER"
+): SuperAdminAuditLogItem[] {
+  if (targetType === "ALL") return logs;
+  return logs.filter((log) => log.target_type === targetType);
+}

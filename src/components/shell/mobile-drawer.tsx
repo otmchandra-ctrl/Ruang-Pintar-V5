@@ -19,6 +19,9 @@ import {
   School,
   LogOut,
   ShieldCheck,
+  Building2,
+  Users,
+  History,
   type LucideIcon,
 } from "lucide-react";
 import { getFilteredNavigation, type ShellRole } from "./navigation";
@@ -36,6 +39,9 @@ const ICON_MAP: Record<string, LucideIcon> = {
   PlayCircle,
   School,
   ShieldCheck,
+  Building2,
+  Users,
+  History,
 };
 
 export interface MobileDrawerProps {
@@ -122,7 +128,9 @@ export function MobileDrawer({
                   const IconComponent = ICON_MAP[item.iconName] || LayoutDashboard;
                   const isActive =
                     pathname === item.href ||
-                    (item.href !== "/dashboard" && pathname.startsWith(item.href));
+                    (item.href !== "/dashboard" &&
+                      item.href !== "/super-admin" &&
+                      pathname.startsWith(`${item.href}/`));
 
                   return (
                     <Link

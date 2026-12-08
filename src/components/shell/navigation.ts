@@ -139,14 +139,41 @@ export function getFilteredNavigation(role: ShellRole, isSuperAdmin = false): Na
   if (isSuperAdmin) {
     return [
       {
-        id: "super-admin",
-        title: "Pemilik Platform",
+        id: "super-admin-main",
+        title: "Menu Utama",
         items: [
           {
-            id: "super-admin-cockpit",
-            title: "Dashboard Super Admin",
+            id: "super-admin-dashboard",
+            title: "Dashboard",
             href: "/super-admin",
-            iconName: "ShieldCheck",
+            iconName: "LayoutDashboard",
+            roles: ["TEACHER", "GUARDIAN"],
+          },
+        ],
+      },
+      {
+        id: "super-admin-manage",
+        title: "Kelola Platform",
+        items: [
+          {
+            id: "super-admin-schools",
+            title: "Sekolah & Paket",
+            href: "/super-admin/sekolah",
+            iconName: "Building2",
+            roles: ["TEACHER", "GUARDIAN"],
+          },
+          {
+            id: "super-admin-users",
+            title: "Guru & Wali Murid",
+            href: "/super-admin/pengguna",
+            iconName: "Users",
+            roles: ["TEACHER", "GUARDIAN"],
+          },
+          {
+            id: "super-admin-logs",
+            title: "Catatan Aktivitas",
+            href: "/super-admin/aktivitas",
+            iconName: "History",
             roles: ["TEACHER", "GUARDIAN"],
           },
         ],

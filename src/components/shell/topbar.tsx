@@ -30,29 +30,33 @@ const ROUTE_TITLES: Record<string, string> = {
   "/kalender-akademik": "Kalender Akademik",
   "/profil": "Profil Saya",
   "/bantuan": "Pusat Bantuan",
-  "/super-admin": "Dashboard Super Admin",
+  "/super-admin": "Dashboard",
+  "/super-admin/sekolah": "Sekolah & Paket",
+  "/super-admin/pengguna": "Guru & Wali Murid",
+  "/super-admin/aktivitas": "Catatan Aktivitas",
 };
 
-function resolveBreadcrumbs(pathname: string): BreadcrumbItem[] {
+function resolveBreadcrumbs(pathname: string, isSuperAdmin: boolean): BreadcrumbItem[] {
+  const homeHref = isSuperAdmin ? "/super-admin" : "/dashboard";
   if (pathname === "/super-admin") {
-    return [{ label: "Dashboard Super Admin", href: "/super-admin", isCurrent: true }];
+    return [{ label: "Dashboard", href: "/super-admin", isCurrent: true }];
   }
   if (pathname === "/dashboard") {
     return [{ label: "Dashboard", href: "/dashboard", isCurrent: true }];
   }
   if (pathname.startsWith("/kelas-saya/")) {
     return [
-      { label: "Dashboard", href: "/dashboard" },
+      { label: "Dashboard", href: homeHref },
       { label: "Kelas Saya", href: "/kelas-saya" },
       { label: "Ruang Kelas", href: pathname, isCurrent: true },
     ];
   }
   const title = ROUTE_TITLES[pathname];
   if (!title) {
-    return [{ label: "Dashboard", href: "/dashboard", isCurrent: true }];
+    return [{ label: "Dashboard", href: homeHref, isCurrent: true }];
   }
   return [
-    { label: "Dashboard", href: "/dashboard" },
+    { label: "Dashboard", href: homeHref },
     { label: title, href: pathname, isCurrent: true },
   ];
 }
@@ -66,7 +70,8 @@ export function Topbar({
 }: TopbarProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const resolvedBreadcrumbs = breadcrumbItems ?? resolveBreadcrumbs(pathname);
+  const resolvedBreadcrumbs =
+    breadcrumbItems ?? resolveBreadcrumbs(pathname, Boolean(user.is_super_admin));
 
   return (
     <header className="sticky top-0 z-40 flex h-20 w-full items-center justify-between bg-[#F8FAFC]/85 dark:bg-[#090D16]/85 backdrop-blur-xl px-4 sm:px-6 lg:px-8 border-b border-slate-200/50 dark:border-white/5 transition-colors duration-200">

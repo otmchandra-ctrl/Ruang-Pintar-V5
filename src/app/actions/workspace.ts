@@ -80,6 +80,7 @@ function revalidateAllWorkspacePaths() {
     revalidatePath(path);
   }
   revalidatePath("/kelas-saya", "layout");
+  revalidatePath("/super-admin", "layout");
 }
 
 /**

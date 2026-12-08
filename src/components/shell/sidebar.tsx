@@ -21,6 +21,9 @@ import {
   LogOut,
   ArrowUpRight,
   ShieldCheck,
+  Building2,
+  Users,
+  History,
   type LucideIcon,
 } from "lucide-react";
 import { getFilteredNavigation, type ShellUser } from "./navigation";
@@ -38,6 +41,9 @@ const ICON_MAP: Record<string, LucideIcon> = {
   PlayCircle,
   CalendarDays,
   ShieldCheck,
+  Building2,
+  Users,
+  History,
 };
 
 export interface SidebarProps {
@@ -110,7 +116,9 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
                 const IconComponent = ICON_MAP[item.iconName] || LayoutDashboard;
                 const isActive =
                   pathname === item.href ||
-                  (item.href !== "/dashboard" && pathname.startsWith(item.href));
+                  (item.href !== "/dashboard" &&
+                    item.href !== "/super-admin" &&
+                    pathname.startsWith(`${item.href}/`));
 
                 return (
                   <div key={item.id} className="relative group">

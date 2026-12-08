@@ -43,7 +43,7 @@ export default async function BantuanPage() {
               Paket Sekolah & Insentif Guru
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Buka tab <strong>Sekolah & Paket</strong> untuk mendaftarkan sekolah baru, mengaktifkan paket{" "}
+              Buka menu <strong>Sekolah & Paket</strong> untuk mendaftarkan sekolah baru, mengaktifkan paket{" "}
               <em>Sekolah Hemat</em> atau <em>Sekolah Penuh (+Rp 3.000 insentif guru/siswa)</em>, meninjau daftar guru di sekolah, serta menggabungkan data sekolah yang duplikat.
             </p>
           </div>
@@ -53,7 +53,7 @@ export default async function BantuanPage() {
               Aktivasi Paket Guru & Uji Coba
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Di tab <strong>Guru & Wali Murid</strong> atau langsung dari <strong>Ringkasan Utama</strong>, Anda dapat memperpanjang masa uji coba guru (+30 hari), mengaktifkan paket{" "}
+              Di menu <strong>Guru & Wali Murid</strong> atau langsung dari <strong>Dashboard</strong>, Anda dapat memperpanjang masa uji coba guru (+30 hari), mengaktifkan paket{" "}
               <em>Guru Pro</em> maupun <em>Guru Pintar AI</em>, serta memantau guru yang masa uji cobanya segera berakhir.
             </p>
           </div>

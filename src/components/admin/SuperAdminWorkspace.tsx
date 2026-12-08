@@ -35,13 +35,11 @@ import {
 import {
   SCHOOL_PLAN_PRESETS,
   TEACHER_PLAN_PRESETS,
-  buildSuperAdminStatusSummary,
   buildSuperAdminTeachersCsv,
   calculateSchoolBillingSummary,
   canDeleteOrMergeSchool,
   computePlatformAttendanceSummary,
   computeSaasOverviewMetrics,
-  computeWeeklyKbmAnalytics,
   formatAuditLogSummary,
   formatRupiah,
   getSchoolsNeedingAttention,
@@ -58,12 +56,14 @@ import {
   type TeacherPlanTier,
 } from "@/lib/admin/super-admin";
 
-type SuperAdminTab = "RINGKASAN" | "SEKOLAH" | "PENGGUNA" | "LOG";
+export type SuperAdminSectionMode = "DASHBOARD" | "SEKOLAH" | "PENGGUNA" | "LOG";
 type UserDirectoryRoleTab = "TEACHER" | "GUARDIAN";
 
 export interface SuperAdminWorkspaceProps {
   currentUserId: string;
   currentUserEmail: string;
+  currentUserName?: string;
+  mode?: SuperAdminSectionMode;
   authorized: boolean;
   schemaReady: boolean;
   overview: SuperAdminOverviewPayload | null;
@@ -100,14 +100,14 @@ function formatJakartaTimestamp(iso: string): string {
 export function SuperAdminWorkspace({
   currentUserId,
   currentUserEmail,
+  currentUserName,
+  mode = "DASHBOARD",
   authorized,
   schemaReady,
   overview,
 }: SuperAdminWorkspaceProps) {
   const router = useRouter();
   const toast = useWorkspaceToast();
-
-  const [activeTab, setActiveTab] = React.useState<SuperAdminTab>("RINGKASAN");
 
   // User directory state (Guru + Wali Murid)
   const [userRoleTab, setUserRoleTab] = React.useState<UserDirectoryRoleTab>("TEACHER");
@@ -241,15 +241,8 @@ on conflict (user_id) do nothing;`}
   };
 
   const metrics = computeSaasOverviewMetrics(sanitizedOverview);
-  const weeklyKbm = computeWeeklyKbmAnalytics(sanitizedOverview.activity_days);
   const attendanceMetrics = computePlatformAttendanceSummary(sanitizedOverview.attendance_summary);
   const attentionSchools = getSchoolsNeedingAttention(sanitizedOverview.schools);
-  const headerStatusSummary = buildSuperAdminStatusSummary({
-    totalSchools: metrics.totalSchools,
-    totalTeachers: metrics.totalTeachers,
-    followUpTeachersCount: metrics.expiringSoonTeachers.length,
-    followUpSchoolsCount: attentionSchools.length,
-  });
   const guardians = sanitizedOverview.guardians ?? [];
   const schoolSubMap = new Map(sanitizedOverview.schools.map((s) => [s.id, s.subscription]));
 
@@ -522,81 +515,19 @@ on conflict (user_id) do nothing;`}
     teacherIncentivePerStudent: sIncentivePerStudent,
   });
 
-  const totalUsersCount = sanitizedOverview.teachers.length + guardians.length;
-
   return (
-    <div className="space-y-6 pb-12">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Dashboard Super Admin
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            {headerStatusSummary}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <Button
-            type="button"
-            onClick={() => setCreateSchoolOpen(true)}
-            className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white min-h-[44px] text-xs font-semibold"
-          >
-            <Plus className="size-4 mr-1.5" /> Tambah Sekolah
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleExportTeachersCsv}
-            className="rounded-xl min-h-[44px] text-xs font-semibold"
-          >
-            <Download className="size-4 mr-1.5" /> Unduh Data Guru (.CSV)
-          </Button>
-        </div>
-      </div>
-
-      {/* 4 Tab Bahasa Sehari-hari */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800">
-        {(
-          [
-            { id: "RINGKASAN", label: "Ringkasan Utama", count: null },
-            { id: "SEKOLAH", label: "Sekolah & Paket", count: sanitizedOverview.schools.length },
-            { id: "PENGGUNA", label: "Guru & Wali Murid", count: totalUsersCount },
-            { id: "LOG", label: "Catatan Aktivitas", count: sanitizedOverview.audit_logs.length },
-          ] as const
-        ).map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                active
-                  ? "bg-white dark:bg-slate-800 text-blue-700 dark:text-blue-300 shadow-xs border border-slate-200/70 dark:border-slate-700"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              <span className="truncate">{tab.label}</span>
-              {tab.count !== null && (
-                <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800">
-                  {tab.count}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ===================== TAB 1: RINGKASAN UTAMA ===================== */}
-      {activeTab === "RINGKASAN" && (
+    <div className="space-y-5 pb-12 max-w-7xl mx-auto w-full">
+      {/* ===================== MODE 1: DASHBOARD UTAMA (GAYA 8/4 V4) ===================== */}
+      {mode === "DASHBOARD" && (
         <OverviewDashboardSection
+          currentUserName={currentUserName ?? "Super Admin"}
           metrics={metrics}
           schools={sanitizedOverview.schools}
           attentionSchools={attentionSchools}
           auditLogs={sanitizedOverview.audit_logs}
-          weeklyKbm={weeklyKbm}
+          activityDays={sanitizedOverview.activity_days}
+          totalSessionsCount={sanitizedOverview.counts.total_sessions ?? metrics.sessionsToday}
+          totalCbtExamsCount={sanitizedOverview.counts.total_cbt_exams ?? metrics.activeCbtExams}
           attendanceMetrics={attendanceMetrics}
           busyTeacherId={busyTeacherId}
           busySchoolId={busySchoolId}
@@ -606,16 +537,34 @@ on conflict (user_id) do nothing;`}
           onActivateTeacherPro={(teacher) => handleQuickTeacherPlan(teacher, "GURU_PRO", 15000)}
           onToggleSchoolStatus={handleToggleSchoolStatus}
           onOpenSchoolLicense={handleOpenSchoolLicense}
+          onEditSchoolMeta={handleOpenEditSchoolMeta}
           onInspectSchool={(school) => setInspectingSchool(school)}
           onOpenCreateSchool={() => setCreateSchoolOpen(true)}
-          onSwitchToSchoolsTab={() => setActiveTab("SEKOLAH")}
           onSelectLog={(log) => setSelectedLog(log)}
         />
       )}
 
-      {/* ===================== TAB 2: MANAJEMEN PENGGUNA (GURU & WALI MURID) ===================== */}
-      {activeTab === "PENGGUNA" && (
+      {/* ===================== MODE 2: GURU & WALI MURID ===================== */}
+      {mode === "PENGGUNA" && (
         <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+                Guru & Wali Murid
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Kelola masa uji coba, aktivasi paket guru, dan daftar akun wali murid.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleExportTeachersCsv}
+              className="rounded-xl min-h-[42px] text-xs font-semibold shrink-0 self-start sm:self-auto"
+            >
+              <Download className="size-4 mr-1.5" /> Unduh Data Guru (.CSV)
+            </Button>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -803,9 +752,19 @@ on conflict (user_id) do nothing;`}
         </div>
       )}
 
-      {/* ===================== TAB 3: SEKOLAH & LISENSI ===================== */}
-      {activeTab === "SEKOLAH" && (
+      {/* ===================== MODE 3: SEKOLAH & PAKET ===================== */}
+      {mode === "SEKOLAH" && (
         <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+                Sekolah & Paket
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Daftarkan sekolah baru, tinjau daftar guru di dalamnya, atau atur paket berlangganan sekolah.
+              </p>
+            </div>
+          </div>
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
               <Search className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -988,15 +947,15 @@ on conflict (user_id) do nothing;`}
         </div>
       )}
 
-      {/* ===================== TAB 4: LOG AKTIVITAS ===================== */}
-      {activeTab === "LOG" && (
+      {/* ===================== MODE 4: CATATAN AKTIVITAS ===================== */}
+      {mode === "LOG" && (
         <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <History className="size-5 text-blue-600" />
-              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-                Riwayat Aktivitas Super Admin
-              </h2>
+              <h1 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                Catatan Aktivitas Super Admin
+              </h1>
             </div>
 
             <select

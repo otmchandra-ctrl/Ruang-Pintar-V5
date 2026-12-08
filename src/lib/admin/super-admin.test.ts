@@ -8,6 +8,8 @@ import {
   computePlatformAttendanceSummary,
   computeSaasOverviewMetrics,
   computeWeeklyKbmAnalytics,
+  computeWeeklyKbmBarItems,
+  filterAuditLogsByTarget,
   formatAuditLogSummary,
   formatRupiah,
   getSchoolDetailInspectSummary,
@@ -464,5 +466,42 @@ describe("Phase 3E: helper ringkasan status, sekolah perhatian, paginasi log, da
     assert.equal(summary.teachers[0].teacher.nama_lengkap, "Ibu Sari");
     assert.equal(summary.teachers[0].effective.code, "SCHOOL_SPONSORED");
     assert.equal(summary.planLabel, "Sekolah Hemat");
+  });
+
+  it("menghitung tinggi persentase mini bar chart Sen–Sab dan memfilter log berdasarkan target", () => {
+    const bars = computeWeeklyKbmBarItems({
+      SENIN: 10,
+      SELASA: 20,
+      RABU: 0,
+      KAMIS: 5,
+      JUMAT: 10,
+      SABTU: 0,
+    });
+    assert.equal(bars.length, 6);
+    assert.equal(bars[1].shortDay, "Sel");
+    assert.equal(bars[1].heightPercent, 100);
+    assert.equal(bars[2].heightPercent, 0);
+
+    const logs = [
+      {
+        id: "1",
+        target_type: "SCHOOL" as const,
+        target_id: "s1",
+        action: "CREATE_SCHOOL",
+        detail: {},
+        created_at: "2026-12-08T01:00:00Z",
+      },
+      {
+        id: "2",
+        target_type: "TEACHER" as const,
+        target_id: "t1",
+        action: "EXTEND_TRIAL",
+        detail: {},
+        created_at: "2026-12-08T02:00:00Z",
+      },
+    ];
+    assert.equal(filterAuditLogsByTarget(logs, "ALL").length, 2);
+    assert.equal(filterAuditLogsByTarget(logs, "SCHOOL").length, 1);
+    assert.equal(filterAuditLogsByTarget(logs, "TEACHER")[0].id, "2");
   });
 });
