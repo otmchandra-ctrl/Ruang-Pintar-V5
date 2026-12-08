@@ -164,7 +164,7 @@ export function TeacherDashboard({
                   </p>
                 </div>
 
-                <TeacherHeroActions />
+                <TeacherHeroActions hasClasses={classes.length > 0} />
               </div>
 
               <div className="relative shrink-0 w-60 sm:w-72 md:w-80 h-48 sm:h-60 md:h-64 mt-4 sm:-mt-24 md:-mt-28 -mb-6 sm:-mb-7 mx-auto md:mr-0 pointer-events-none select-none flex items-end justify-center z-20">

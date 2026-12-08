@@ -170,6 +170,44 @@ describe("getTimelineSummary", () => {
     assert.equal(summary.nextBlock?.hari, "SENIN");
     assert.equal(summary.nextBlock?.nama_kelas, "XI IPA Demo");
   });
+
+  it("mengembalikan seluruh sesi di hari terdekat (nextDayBlocks) saat hari ini kosong serta allTodayFinished saat semua sesi selesai", () => {
+    const schedules = [
+      {
+        id: "r1",
+        class_id: "c1",
+        hari: "RABU" as const,
+        jam_ke_mulai: 1,
+        jam_ke_selesai: 2,
+        jam_mulai: "06:30",
+        jam_selesai: "08:00",
+      },
+      {
+        id: "r2",
+        class_id: "c1",
+        hari: "RABU" as const,
+        jam_ke_mulai: 4,
+        jam_ke_selesai: 5,
+        jam_mulai: "08:45",
+        jam_selesai: "10:30",
+      },
+    ];
+
+    // Tuesday 2026-12-08 18:00 WIB -> today empty, nextDayBlocks has both Wednesday sessions
+    const tuesdayEvening = new Date("2026-12-08T11:00:00Z");
+    const tuesdaySummary = getTimelineSummary(schedules, classes, tuesdayEvening, "Asia/Jakarta");
+    assert.equal(tuesdaySummary.todayBlocks.length, 0);
+    assert.equal(tuesdaySummary.nextDayBlocks.length, 2);
+    assert.equal(tuesdaySummary.nextDayBlocks[0].id, "r1");
+    assert.equal(tuesdaySummary.nextDayBlocks[1].id, "r2");
+    assert.equal(tuesdaySummary.allTodayFinished, false);
+
+    // Wednesday 2026-12-09 18:54 WIB -> all Wednesday sessions finished
+    const wednesdayEvening = new Date("2026-12-09T11:54:00Z");
+    const wedSummary = getTimelineSummary(schedules, classes, wednesdayEvening, "Asia/Jakarta");
+    assert.equal(wedSummary.todayBlocks.length, 2);
+    assert.equal(wedSummary.allTodayFinished, true);
+  });
 });
 
 describe("schedule draft & weekday helpers", () => {

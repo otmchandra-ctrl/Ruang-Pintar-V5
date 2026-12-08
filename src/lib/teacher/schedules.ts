@@ -101,9 +101,11 @@ export interface TimelineSummary {
   todayLabel: string;
   currentHHMM: string;
   todayBlocks: EnrichedScheduleBlock[];
+  allTodayFinished: boolean;
   activeHeroBlock: EnrichedScheduleBlock | null;
   otherTodayBlocks: EnrichedScheduleBlock[];
   nextBlock: EnrichedScheduleBlock | null;
+  nextDayBlocks: EnrichedScheduleBlock[];
   totalSchedulesCount: number;
 }
 
@@ -311,7 +313,11 @@ export function getTimelineSummary(
     ? todayBlocks.filter((b) => b.id !== activeHeroBlock.id)
     : [];
 
+  const allTodayFinished =
+    todayBlocks.length > 0 && todayBlocks.every((b) => b.status === "SELESAI");
+
   let nextBlock: EnrichedScheduleBlock | null = null;
+  const nextDayBlocks: EnrichedScheduleBlock[] = [];
   if (todayBlocks.length === 0 && schedules.length > 0) {
     const todayIdx = Math.max(0, DAY_ORDER.indexOf(todayHari));
     for (let offset = 1; offset <= 7; offset++) {
@@ -322,11 +328,13 @@ export function getTimelineSummary(
       for (const candidate of dayItems) {
         const enriched = enrichBlock(candidate, classMap, "AKAN_DATANG");
         if (enriched) {
-          nextBlock = enriched;
-          break;
+          nextDayBlocks.push(enriched);
         }
       }
-      if (nextBlock) break;
+      if (nextDayBlocks.length > 0) {
+        nextBlock = nextDayBlocks[0];
+        break;
+      }
     }
   }
 
@@ -335,9 +343,11 @@ export function getTimelineSummary(
     todayLabel: HARI_LABELS[todayHari],
     currentHHMM,
     todayBlocks,
+    allTodayFinished,
     activeHeroBlock,
     otherTodayBlocks,
     nextBlock,
+    nextDayBlocks,
     totalSchedulesCount: schedules.length,
   };
 }
