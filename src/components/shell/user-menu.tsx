@@ -46,7 +46,7 @@ export function UserMenu({ user }: { user: ShellUser }) {
   }, [isOpen, isLogoutModalOpen]);
 
   const roleMeta = user.is_super_admin
-    ? { label: "Super Admin SaaS", variant: "warning" as const }
+    ? { label: "Super Admin", variant: "warning" as const }
     : user.role === "TEACHER"
       ? { label: "Guru", variant: "cobalt" as const }
       : { label: "Wali Murid", variant: "warning" as const };

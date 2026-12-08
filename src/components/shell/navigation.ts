@@ -140,11 +140,11 @@ export function getFilteredNavigation(role: ShellRole, isSuperAdmin = false): Na
     return [
       {
         id: "super-admin",
-        title: "Pemilik Platform SaaS",
+        title: "Pemilik Platform",
         items: [
           {
             id: "super-admin-cockpit",
-            title: "Super Admin SaaS",
+            title: "Dashboard Super Admin",
             href: "/super-admin",
             iconName: "ShieldCheck",
             roles: ["TEACHER", "GUARDIAN"],

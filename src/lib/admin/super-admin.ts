@@ -695,3 +695,123 @@ export function formatAuditLogSummary(log: SuperAdminAuditLogItem): string {
       return `${log.action}`;
   }
 }
+
+/**
+ * Resolves a human-readable Indonesian label for a school subscription plan.
+ */
+export function resolveSchoolPlanLabel(
+  subscription?: SchoolSubscriptionRecord | null
+): string {
+  if (!subscription) return "Gratis / Uji Coba";
+  if (subscription.status === "SUSPENDED") return "Ditangguhkan";
+  if (subscription.plan_tier === "SCHOOL_PREMIUM") return "Sekolah Penuh + Insentif Guru";
+  if (subscription.plan_tier === "SCHOOL_REGULAR") return "Sekolah Hemat";
+  return "Gratis / Uji Coba";
+}
+
+export interface SchoolAttentionItem {
+  school: SuperAdminSchoolItem;
+  reason: "Ditangguhkan" | "Paket Kedaluwarsa";
+}
+
+/**
+ * Identifies schools that are suspended or whose paid license has expired.
+ */
+export function getSchoolsNeedingAttention(
+  schools: SuperAdminSchoolItem[],
+  now: Date = new Date()
+): SchoolAttentionItem[] {
+  const results: SchoolAttentionItem[] = [];
+  for (const school of schools) {
+    const sub = school.subscription;
+    if (!sub) continue;
+    if (sub.status === "SUSPENDED") {
+      results.push({ school, reason: "Ditangguhkan" });
+      continue;
+    }
+    const isPaid = sub.plan_tier !== "FREE";
+    const isExpired =
+      isPaid && (sub.status === "EXPIRED" || !isFutureDate(sub.ends_at, now));
+    if (isExpired) {
+      results.push({ school, reason: "Paket Kedaluwarsa" });
+    }
+  }
+  return results;
+}
+
+/**
+ * Builds a single-sentence plain-Indonesian status summary for the Super Admin header.
+ */
+export function buildSuperAdminStatusSummary(params: {
+  totalSchools: number;
+  totalTeachers: number;
+  followUpTeachersCount: number;
+  followUpSchoolsCount: number;
+}): string {
+  const attentionTotal = params.followUpTeachersCount + params.followUpSchoolsCount;
+  if (attentionTotal > 0) {
+    return `Saat ini ada ${params.totalSchools} sekolah terdaftar, ${params.totalTeachers} guru aktif, dan ${attentionTotal} akun/sekolah perlu dicek.`;
+  }
+  return `Saat ini ada ${params.totalSchools} sekolah terdaftar dan ${params.totalTeachers} guru aktif — semuanya berjalan normal.`;
+}
+
+/**
+ * Paginates audit log items with safe page clamping.
+ */
+export function paginateAuditLogs(
+  logs: SuperAdminAuditLogItem[],
+  requestedPage: number,
+  pageSize = 5
+): {
+  items: SuperAdminAuditLogItem[];
+  page: number;
+  totalPages: number;
+  totalItems: number;
+} {
+  const safeSize = Math.max(1, Math.floor(pageSize));
+  const totalItems = logs.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
+  const page = Math.min(Math.max(1, Math.floor(requestedPage) || 1), totalPages);
+  const start = (page - 1) * safeSize;
+  return {
+    items: logs.slice(start, start + safeSize),
+    page,
+    totalPages,
+    totalItems,
+  };
+}
+
+/**
+ * Collects teacher membership and effective plan details for a single school inspection view.
+ */
+export function getSchoolDetailInspectSummary(
+  school: SuperAdminSchoolItem,
+  teachers: SuperAdminTeacherItem[],
+  now: Date = new Date()
+): {
+  school: SuperAdminSchoolItem;
+  planLabel: string;
+  teachers: Array<{
+    teacher: SuperAdminTeacherItem;
+    effective: EffectiveTeacherPlan;
+  }>;
+} {
+  const schoolTeachers = teachers
+    .filter((t) => t.school_id === school.id)
+    .map((teacher) => ({
+      teacher,
+      effective: resolveEffectiveTeacherPlan({
+        teacherMode: teacher.teacher_mode,
+        trialEndsAt: teacher.trial_ends_at,
+        teacherSub: teacher.subscription,
+        schoolSub: school.subscription,
+        now,
+      }),
+    }));
+
+  return {
+    school,
+    planLabel: resolveSchoolPlanLabel(school.subscription),
+    teachers: schoolTeachers,
+  };
+}

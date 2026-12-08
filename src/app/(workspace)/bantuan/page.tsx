@@ -26,13 +26,13 @@ export default async function BantuanPage() {
         <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-3">
           <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">
             <ShieldCheck className="size-3.5" />
-            <span>Panduan Pemilik Platform SaaS</span>
+            <span>Panduan Pemilik Platform</span>
           </div>
           <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
             Pusat Bantuan Super Admin
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Ringkasan alur kerja harian untuk mengelola sekolah mitra, lisensi, dan langganan guru di Ruang Pintar.
+            Ringkasan alur kerja harian untuk mengelola sekolah, paket langganan, dan akun guru di Ruang Pintar.
           </p>
         </div>
 
@@ -40,21 +40,21 @@ export default async function BantuanPage() {
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 space-y-2">
             <Building2 className="size-5 text-blue-600" />
             <h2 className="font-display font-bold text-slate-900 dark:text-white">
-              Lisensi Sekolah & Insentif Guru
+              Paket Sekolah & Insentif Guru
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Buka tab <strong>Sekolah & Lisensi</strong> untuk mendaftarkan sekolah mitra baru, mengaktifkan paket{" "}
-              <em>Sekolah Hemat</em> atau <em>Sekolah Penuh (+Rp 3.000 insentif guru/siswa)</em>, serta menggabungkan data sekolah yang duplikat.
+              Buka tab <strong>Sekolah & Paket</strong> untuk mendaftarkan sekolah baru, mengaktifkan paket{" "}
+              <em>Sekolah Hemat</em> atau <em>Sekolah Penuh (+Rp 3.000 insentif guru/siswa)</em>, meninjau daftar guru di sekolah, serta menggabungkan data sekolah yang duplikat.
             </p>
           </div>
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 space-y-2">
             <KeyRound className="size-5 text-emerald-600" />
             <h2 className="font-display font-bold text-slate-900 dark:text-white">
-              Aktivasi Paket Guru & Trial
+              Aktivasi Paket Guru & Uji Coba
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Di tab <strong>Manajemen Pengguna</strong>, Anda dapat memperpanjang masa uji coba guru (+30 hari), mengaktifkan paket{" "}
-              <em>Guru Pro</em> maupun <em>Guru Pintar AI</em>, serta memantau guru yang masa trial-nya segera berakhir.
+              Di tab <strong>Guru & Wali Murid</strong> atau langsung dari <strong>Ringkasan Utama</strong>, Anda dapat memperpanjang masa uji coba guru (+30 hari), mengaktifkan paket{" "}
+              <em>Guru Pro</em> maupun <em>Guru Pintar AI</em>, serta memantau guru yang masa uji cobanya segera berakhir.
             </p>
           </div>
         </div>
@@ -64,7 +64,7 @@ export default async function BantuanPage() {
           className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-4 min-h-[44px] text-xs font-bold shadow-xs"
         >
           <ArrowLeft className="size-4" />
-          <span>Kembali ke Kokpit Super Admin</span>
+          <span>Kembali ke Dashboard Super Admin</span>
         </Link>
       </div>
     );

@@ -30,12 +30,12 @@ const ROUTE_TITLES: Record<string, string> = {
   "/kalender-akademik": "Kalender Akademik",
   "/profil": "Profil Saya",
   "/bantuan": "Pusat Bantuan",
-  "/super-admin": "Super Admin SaaS",
+  "/super-admin": "Dashboard Super Admin",
 };
 
 function resolveBreadcrumbs(pathname: string): BreadcrumbItem[] {
   if (pathname === "/super-admin") {
-    return [{ label: "Super Admin SaaS", href: "/super-admin", isCurrent: true }];
+    return [{ label: "Dashboard Super Admin", href: "/super-admin", isCurrent: true }];
   }
   if (pathname === "/dashboard") {
     return [{ label: "Dashboard", href: "/dashboard", isCurrent: true }];
@@ -125,7 +125,7 @@ export function Topbar({
         </div>
       </div>
 
-      {user.role === "TEACHER" && (
+      {user.role === "TEACHER" && !user.is_super_admin && (
         <div className="hidden lg:flex items-center flex-1 max-w-xs xl:max-w-sm mx-4">
           <div className="relative w-full">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />

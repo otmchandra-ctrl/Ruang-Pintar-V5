@@ -6,9 +6,9 @@ import {
 } from "@/lib/auth/workspace-context";
 
 export const metadata: Metadata = {
-  title: "Super Admin SaaS — Ruang Pintar",
+  title: "Dashboard Super Admin — Ruang Pintar",
   description:
-    "Kokpit pemilik platform Ruang Pintar untuk manajemen sekolah, lisensi, dan langganan guru.",
+    "Halaman pemilik platform Ruang Pintar untuk mengelola sekolah, paket berlangganan, dan akun guru.",
 };
 
 export default async function SuperAdminPage() {

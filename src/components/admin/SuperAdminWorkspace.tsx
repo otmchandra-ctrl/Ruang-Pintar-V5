@@ -3,15 +3,10 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
-  Activity,
-  AlertTriangle,
   Ban,
-  BarChart3,
-  Building2,
   CheckCircle2,
-  Coins,
-  Crown,
   Download,
+  Eye,
   GitMerge,
   GraduationCap,
   History,
@@ -20,16 +15,14 @@ import {
   School,
   Search,
   ShieldAlert,
-  ShieldCheck,
   Sparkles,
-  TrendingUp,
-  UserCheck,
-  Users,
   X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useWorkspaceToast } from "@/components/ui/workspace-toast";
+import { OverviewDashboardSection } from "./OverviewDashboardSection";
+import { SchoolInspectDrawer } from "./SchoolInspectDrawer";
 import {
   superAdminCreateSchoolAction,
   superAdminEditSchoolAction,
@@ -42,6 +35,7 @@ import {
 import {
   SCHOOL_PLAN_PRESETS,
   TEACHER_PLAN_PRESETS,
+  buildSuperAdminStatusSummary,
   buildSuperAdminTeachersCsv,
   calculateSchoolBillingSummary,
   canDeleteOrMergeSchool,
@@ -50,7 +44,9 @@ import {
   computeWeeklyKbmAnalytics,
   formatAuditLogSummary,
   formatRupiah,
+  getSchoolsNeedingAttention,
   resolveEffectiveTeacherPlan,
+  resolveSchoolPlanLabel,
   type EffectiveTeacherPlanCode,
   type SchoolJenjang,
   type SchoolPlanTier,
@@ -62,7 +58,7 @@ import {
   type TeacherPlanTier,
 } from "@/lib/admin/super-admin";
 
-type SuperAdminTab = "RINGKASAN" | "PENGGUNA" | "SEKOLAH" | "LOG";
+type SuperAdminTab = "RINGKASAN" | "SEKOLAH" | "PENGGUNA" | "LOG";
 type UserDirectoryRoleTab = "TEACHER" | "GUARDIAN";
 
 export interface SuperAdminWorkspaceProps {
@@ -166,6 +162,7 @@ export function SuperAdminWorkspace({
   // Audit Log state
   const [logActionFilter, setLogActionFilter] = React.useState<string>("ALL");
   const [selectedLog, setSelectedLog] = React.useState<SuperAdminAuditLogItem | null>(null);
+  const [inspectingSchool, setInspectingSchool] = React.useState<SuperAdminSchoolItem | null>(null);
 
   // Escape key dismissal for all modals
   React.useEffect(() => {
@@ -177,6 +174,7 @@ export function SuperAdminWorkspace({
       setLicensingSchool(null);
       setMergeModalOpen(false);
       setSelectedLog(null);
+      setInspectingSchool(null);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -186,9 +184,9 @@ export function SuperAdminWorkspace({
     return (
       <div className="max-w-3xl mx-auto py-8">
         <div className="rounded-3xl border border-amber-200 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-800 p-6 flex items-start gap-3">
-          <AlertTriangle className="size-6 text-amber-600 shrink-0 mt-0.5" />
+          <ShieldAlert className="size-6 text-amber-600 shrink-0 mt-0.5" />
           <div className="space-y-1.5 text-sm text-amber-950 dark:text-amber-100">
-            <h1 className="font-display text-lg font-bold">Skema Super Admin Belum Diaktifkan</h1>
+            <h1 className="font-display text-lg font-bold">Pengaturan Database Super Admin Belum Aktif</h1>
             <p>
               Jalankan file migrasi{" "}
               <code className="font-mono px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900">
@@ -215,10 +213,10 @@ export function SuperAdminWorkspace({
           </div>
           <div className="space-y-1">
             <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white">
-              Akses Terbatas Pemilik Platform
+              Akses Khusus Pemilik Platform
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400">
-              Halaman <strong>Super Admin SaaS</strong> hanya dapat dibuka oleh akun pemilik yang terdaftar di{" "}
+              Halaman <strong>Dashboard Super Admin</strong> hanya dapat dibuka oleh akun pemilik yang terdaftar di{" "}
               <code className="font-mono text-xs">public.platform_admins</code>.
             </p>
           </div>
@@ -245,22 +243,15 @@ on conflict (user_id) do nothing;`}
   const metrics = computeSaasOverviewMetrics(sanitizedOverview);
   const weeklyKbm = computeWeeklyKbmAnalytics(sanitizedOverview.activity_days);
   const attendanceMetrics = computePlatformAttendanceSummary(sanitizedOverview.attendance_summary);
+  const attentionSchools = getSchoolsNeedingAttention(sanitizedOverview.schools);
+  const headerStatusSummary = buildSuperAdminStatusSummary({
+    totalSchools: metrics.totalSchools,
+    totalTeachers: metrics.totalTeachers,
+    followUpTeachersCount: metrics.expiringSoonTeachers.length,
+    followUpSchoolsCount: attentionSchools.length,
+  });
   const guardians = sanitizedOverview.guardians ?? [];
   const schoolSubMap = new Map(sanitizedOverview.schools.map((s) => [s.id, s.subscription]));
-
-  const linePath =
-    weeklyKbm.points.length > 0
-      ? weeklyKbm.points.reduce((acc, pt, idx) => {
-          if (idx === 0) return `M ${pt.x} ${pt.y}`;
-          const prev = weeklyKbm.points[idx - 1];
-          const midX = (prev.x + pt.x) / 2;
-          return `${acc} C ${midX} ${prev.y}, ${midX} ${pt.y}, ${pt.x} ${pt.y}`;
-        }, "")
-      : "";
-  const areaPath =
-    linePath && weeklyKbm.points.length > 0
-      ? `${linePath} L ${weeklyKbm.points[weeklyKbm.points.length - 1].x} 115 L ${weeklyKbm.points[0].x} 115 Z`
-      : "";
 
   const filteredTeachers = sanitizedOverview.teachers.filter((teacher) => {
     const schoolSub = teacher.school_id ? schoolSubMap.get(teacher.school_id) ?? null : null;
@@ -538,14 +529,11 @@ on conflict (user_id) do nothing;`}
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-3 py-1 rounded-full mb-2">
-            <ShieldCheck className="size-3.5" /> Kokpit Pemilik Platform SaaS
-          </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Super Admin Ruang Pintar
+            Dashboard Super Admin
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Pantau pertumbuhan, aktivitas KBM ekosistem, lisensi sekolah, dan aktivasi paket guru dari satu layar.
+            {headerStatusSummary}
           </p>
         </div>
 
@@ -563,19 +551,19 @@ on conflict (user_id) do nothing;`}
             onClick={handleExportTeachersCsv}
             className="rounded-xl min-h-[44px] text-xs font-semibold"
           >
-            <Download className="size-4 mr-1.5" /> Ekspor Guru (.CSV)
+            <Download className="size-4 mr-1.5" /> Unduh Data Guru (.CSV)
           </Button>
         </div>
       </div>
 
-      {/* 4 Mobile-First Tabs */}
+      {/* 4 Tab Bahasa Sehari-hari */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800">
         {(
           [
-            { id: "RINGKASAN", label: "Ringkasan SaaS", count: null },
-            { id: "PENGGUNA", label: "Pengguna", count: totalUsersCount },
-            { id: "SEKOLAH", label: "Sekolah & Lisensi", count: sanitizedOverview.schools.length },
-            { id: "LOG", label: "Log Aktivitas", count: sanitizedOverview.audit_logs.length },
+            { id: "RINGKASAN", label: "Ringkasan Utama", count: null },
+            { id: "SEKOLAH", label: "Sekolah & Paket", count: sanitizedOverview.schools.length },
+            { id: "PENGGUNA", label: "Guru & Wali Murid", count: totalUsersCount },
+            { id: "LOG", label: "Catatan Aktivitas", count: sanitizedOverview.audit_logs.length },
           ] as const
         ).map((tab) => {
           const active = activeTab === tab.id;
@@ -584,7 +572,7 @@ on conflict (user_id) do nothing;`}
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 ${
+              className={`min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 active
                   ? "bg-white dark:bg-slate-800 text-blue-700 dark:text-blue-300 shadow-xs border border-slate-200/70 dark:border-slate-700"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -601,309 +589,28 @@ on conflict (user_id) do nothing;`}
         })}
       </div>
 
-      {/* ===================== TAB 1: RINGKASAN SAAS ===================== */}
+      {/* ===================== TAB 1: RINGKASAN UTAMA ===================== */}
       {activeTab === "RINGKASAN" && (
-        <div className="space-y-6">
-          {/* 6 KPI Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-            <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-1">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Sekolah Terdaftar</span>
-                <Building2 className="size-4 text-blue-600" />
-              </div>
-              <p className="font-mono text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-                {metrics.totalSchools}
-              </p>
-              <p className="text-xs text-slate-500">
-                <strong className="text-indigo-600 dark:text-indigo-400">
-                  {metrics.licensedSchoolsCount}
-                </strong>{" "}
-                berlisensi sekolah aktif
-              </p>
-            </div>
-
-            <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-1">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Guru & Akun Pro</span>
-                <UserCheck className="size-4 text-emerald-600" />
-              </div>
-              <p className="font-mono text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-                {metrics.totalTeachers}
-              </p>
-              <p className="text-xs text-slate-500">
-                <strong className="text-emerald-600">{metrics.paidTeachersCount}</strong> Pro/AI •{" "}
-                <strong className="text-indigo-600">{metrics.schoolSponsoredTeachersCount}</strong>{" "}
-                Sekolah • <strong className="text-sky-600">{metrics.trialActiveCount}</strong> Trial
-              </p>
-            </div>
-
-            <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-1">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Total Siswa & Kelas</span>
-                <Users className="size-4 text-sky-600" />
-              </div>
-              <p className="font-mono text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-                {metrics.totalStudents}
-              </p>
-              <p className="text-xs text-slate-500">
-                {metrics.totalClasses} kelas • {metrics.totalGuardians} wali murid
-              </p>
-            </div>
-
-            <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-1">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Aktivitas KBM & CBT</span>
-                <Activity className="size-4 text-violet-600" />
-              </div>
-              <p className="font-mono text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-                {metrics.sessionsToday}
-              </p>
-              <p className="text-xs text-slate-500">
-                Jurnal hari ini • {metrics.activeCbtExams} CBT aktif (
-                {sanitizedOverview.counts.total_cbt_attempts ?? 0} pengerjaan)
-              </p>
-            </div>
-
-            <div className="rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-4 sm:p-5 space-y-1 shadow-md">
-              <div className="flex items-center justify-between text-xs font-semibold text-blue-100">
-                <span>Estimasi Pendapatan / Bln</span>
-                <TrendingUp className="size-4 text-blue-200" />
-              </div>
-              <p className="font-mono text-xl sm:text-2xl font-bold">
-                {formatRupiah(metrics.estimatedTotalMrr)}
-              </p>
-              <p className="text-[11px] text-blue-100/90">
-                Guru: {formatRupiah(metrics.estimatedTeacherMrr)} • Sekolah:{" "}
-                {formatRupiah(metrics.estimatedSchoolMrr)}
-              </p>
-            </div>
-
-            <div className="rounded-3xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/70 p-4 sm:p-5 space-y-1">
-              <div className="flex items-center justify-between text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                <span>Alokasi Insentif Guru</span>
-                <Coins className="size-4 text-emerald-600" />
-              </div>
-              <p className="font-mono text-xl sm:text-2xl font-bold text-emerald-700 dark:text-emerald-300">
-                {formatRupiah(metrics.totalTeacherIncentivePool)}
-              </p>
-              <p className="text-[11px] text-slate-500">
-                Dana kembali ke sekolah (Rp 3.000/siswa) untuk soal & koreksi
-              </p>
-            </div>
-          </div>
-
-          {/* V4-Inspired Platform Analytics Row (Weekly KBM Wave + Ecosystem Attendance) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-            <div className="lg:col-span-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <BarChart3 className="size-5 text-blue-600" />
-                    <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                      Aktivitas KBM Ekosistem (Sen–Sab)
-                    </h2>
-                  </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Frekuensi pengisian sesi belajar & jurnal guru lintas sekolah
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[11px] font-bold">
-                  <span className="size-2 rounded-full bg-blue-600" />
-                  Total {weeklyKbm.totalSessions} Sesi
-                </span>
-              </div>
-
-              <div className="w-full overflow-hidden">
-                <svg className="w-full h-36" viewBox="0 0 500 128" aria-label="Grafik KBM Mingguan">
-                  <defs>
-                    <linearGradient id="v5KbmArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#2563EB" stopOpacity="0.28" />
-                      <stop offset="100%" stopColor="#2563EB" stopOpacity="0.02" />
-                    </linearGradient>
-                  </defs>
-                  {areaPath && <path d={areaPath} fill="url(#v5KbmArea)" />}
-                  {linePath && (
-                    <path d={linePath} fill="none" stroke="#2563EB" strokeWidth="3" strokeLinecap="round" />
-                  )}
-                  {weeklyKbm.points.map((pt) => (
-                    <g key={pt.day}>
-                      <circle cx={pt.x} cy={pt.y} r="4.5" fill="#2563EB" stroke="#ffffff" strokeWidth="2" />
-                      <text
-                        x={pt.x}
-                        y={Math.max(14, pt.y - 9)}
-                        textAnchor="middle"
-                        className="fill-slate-700 dark:fill-slate-300 text-[10px] font-mono font-bold"
-                      >
-                        {pt.count}
-                      </text>
-                      <text
-                        x={pt.x}
-                        y="124"
-                        textAnchor="middle"
-                        className="fill-slate-500 text-[10px] font-medium"
-                      >
-                        {pt.day.slice(0, 3)}
-                      </text>
-                    </g>
-                  ))}
-                </svg>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
-                <span className="text-slate-500">
-                  Hari Teraktif:{" "}
-                  <strong className="text-slate-900 dark:text-white">{weeklyKbm.peakDayLabel}</strong>
-                </span>
-                <span className="font-mono text-slate-500">
-                  Paket CBT Total: {sanitizedOverview.counts.total_cbt_exams ?? metrics.activeCbtExams}
-                </span>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 flex flex-col justify-between gap-4">
-              <div>
-                <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                  Keterlibatan Kehadiran Siswa
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Agregasi catatan presensi seluruh kelas aktif ({attendanceMetrics.total} catatan)
-                </p>
-              </div>
-
-              <div className="flex items-baseline justify-between rounded-2xl bg-slate-50 dark:bg-slate-950 p-4 border border-slate-200/70 dark:border-slate-800">
-                <span className="text-xs font-semibold text-slate-500">Rata-Rata Hadir</span>
-                <span className="font-mono text-3xl font-bold text-emerald-600">
-                  {attendanceMetrics.hadirRate !== null ? `${attendanceMetrics.hadirRate}%` : "—"}
-                </span>
-              </div>
-
-              <div className="space-y-2.5 text-xs">
-                <div>
-                  <div className="flex justify-between mb-1">
-                    <span className="text-slate-600 dark:text-slate-300 font-medium">
-                      Hadir & Terlambat ({attendanceMetrics.hadirPlusTerlambat})
-                    </span>
-                    <span className="font-mono font-bold text-emerald-600">
-                      {attendanceMetrics.hadirRate !== null ? `${attendanceMetrics.hadirRate}%` : "—"}
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className="h-full bg-emerald-500 rounded-full"
-                      style={{ width: `${attendanceMetrics.hadirRate ?? 0}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between mb-1">
-                    <span className="text-slate-600 dark:text-slate-300 font-medium">
-                      Izin & Sakit ({attendanceMetrics.sakitIzin})
-                    </span>
-                    <span className="font-mono font-bold text-amber-600">
-                      {attendanceMetrics.sakitIzinRate !== null
-                        ? `${attendanceMetrics.sakitIzinRate}%`
-                        : "—"}
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className="h-full bg-amber-500 rounded-full"
-                      style={{ width: `${attendanceMetrics.sakitIzinRate ?? 0}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between mb-1">
-                    <span className="text-slate-600 dark:text-slate-300 font-medium">
-                      Alpa ({attendanceMetrics.alpa})
-                    </span>
-                    <span className="font-mono font-bold text-rose-600">
-                      {attendanceMetrics.alpaRate !== null ? `${attendanceMetrics.alpaRate}%` : "—"}
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className="h-full bg-rose-500 rounded-full"
-                      style={{ width: `${attendanceMetrics.alpaRate ?? 0}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Expiring / Expired Trials Follow-Up */}
-          <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-                  Perlu Tindak Lanjut (Trial Hampir Habis / Kedaluwarsa)
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Guru dengan masa uji coba ≤ 5 hari atau sudah berakhir agar mudah dihubungi dan diaktifkan.
-                </p>
-              </div>
-              <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                {metrics.expiringSoonTeachers.length} akun
-              </span>
-            </div>
-
-            {metrics.expiringSoonTeachers.length === 0 ? (
-              <p className="text-sm text-slate-500 py-3">
-                Semua akun guru masih memiliki masa uji coba aman atau sudah berstatus berbayar.
-              </p>
-            ) : (
-              <div className="space-y-2.5">
-                {metrics.expiringSoonTeachers.slice(0, 8).map(({ teacher, effective }) => (
-                  <div
-                    key={teacher.id}
-                    className="rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-sm text-slate-900 dark:text-white">
-                          {teacher.nama_lengkap}
-                        </span>
-                        <span
-                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${effective.badgeClass}`}
-                        >
-                          {effective.label}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-500 truncate">
-                        {teacher.email} • {teacher.school_nama ?? "Guru Mandiri"} •{" "}
-                        {teacher.class_count} kelas / {teacher.student_count} siswa
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={busyTeacherId === teacher.id}
-                        onClick={() => handleQuickExtendTrial(teacher, 30)}
-                        className="rounded-xl text-xs min-h-[38px]"
-                      >
-                        +30 Hari Trial
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={busyTeacherId === teacher.id}
-                        onClick={() => handleQuickTeacherPlan(teacher, "GURU_PRO", 15000)}
-                        className="rounded-xl text-xs min-h-[38px] bg-blue-600 hover:bg-blue-700 text-white"
-                      >
-                        Aktifkan Pro (15rb)
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+        <OverviewDashboardSection
+          metrics={metrics}
+          schools={sanitizedOverview.schools}
+          attentionSchools={attentionSchools}
+          auditLogs={sanitizedOverview.audit_logs}
+          weeklyKbm={weeklyKbm}
+          attendanceMetrics={attendanceMetrics}
+          busyTeacherId={busyTeacherId}
+          busySchoolId={busySchoolId}
+          actionLabels={ACTION_LABELS}
+          formatTimestamp={formatJakartaTimestamp}
+          onExtendTrial={handleQuickExtendTrial}
+          onActivateTeacherPro={(teacher) => handleQuickTeacherPlan(teacher, "GURU_PRO", 15000)}
+          onToggleSchoolStatus={handleToggleSchoolStatus}
+          onOpenSchoolLicense={handleOpenSchoolLicense}
+          onInspectSchool={(school) => setInspectingSchool(school)}
+          onOpenCreateSchool={() => setCreateSchoolOpen(true)}
+          onSwitchToSchoolsTab={() => setActiveTab("SEKOLAH")}
+          onSelectLog={(log) => setSelectedLog(log)}
+        />
       )}
 
       {/* ===================== TAB 2: MANAJEMEN PENGGUNA (GURU & WALI MURID) ===================== */}
@@ -954,11 +661,11 @@ on conflict (user_id) do nothing;`}
                   className="h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm"
                 >
                   <option value="ALL">Semua Status Paket</option>
-                  <option value="TRIAL_ACTIVE">Trial Aktif</option>
-                  <option value="TRIAL_EXPIRED">Trial Habis</option>
+                  <option value="TRIAL_ACTIVE">Uji Coba Aktif</option>
+                  <option value="TRIAL_EXPIRED">Uji Coba Habis</option>
                   <option value="GURU_PRO">Guru Pro</option>
                   <option value="GURU_AI">Guru Pintar AI</option>
-                  <option value="SCHOOL_SPONSORED">Lisensi Sekolah</option>
+                  <option value="SCHOOL_SPONSORED">Paket Sekolah</option>
                   <option value="FREE_LIMITED">Gratis Terbatas</option>
                   <option value="SUSPENDED">Dinonaktifkan</option>
                 </select>
@@ -988,8 +695,8 @@ on conflict (user_id) do nothing;`}
                             {teacher.nama_lengkap}
                           </span>
                           {teacher.is_school_owner && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
-                              <Crown className="size-2.5" /> Pemilik Sekolah
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
+                              Pendaftar Awal
                             </span>
                           )}
                           <span
@@ -1020,7 +727,7 @@ on conflict (user_id) do nothing;`}
                           onClick={() => handleQuickExtendTrial(teacher, 30)}
                           className="rounded-xl text-xs min-h-[38px]"
                         >
-                          +30 Hr Trial
+                          +30 Hr Uji Coba
                         </Button>
                         <Button
                           type="button"
@@ -1173,13 +880,7 @@ on conflict (user_id) do nothing;`}
                                   : "bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"
                             }`}
                           >
-                            {isSuspended
-                              ? "Ditangguhkan"
-                              : sub?.plan_tier === "SCHOOL_PREMIUM"
-                                ? "Sekolah Penuh + Insentif Guru"
-                                : sub?.plan_tier === "SCHOOL_REGULAR"
-                                  ? "Sekolah Hemat"
-                                  : "Gratis / Belum Berlisensi"}
+                            {resolveSchoolPlanLabel(sub)}
                           </span>
                         </div>
                         <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
@@ -1210,7 +911,7 @@ on conflict (user_id) do nothing;`}
                       <div className="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-900 p-3 text-xs space-y-1">
                         <div className="flex justify-between">
                           <span className="text-slate-600 dark:text-slate-300">
-                            Tagihan ({seats} kursi × {formatRupiah(sub!.price_per_student)}):
+                            Tagihan ({seats} siswa × {formatRupiah(sub!.price_per_student)}):
                           </span>
                           <strong className="font-mono text-indigo-700 dark:text-indigo-300">
                             {formatRupiah(billing.grossMonthly)}/bln
@@ -1235,6 +936,15 @@ on conflict (user_id) do nothing;`}
                       type="button"
                       variant="outline"
                       size="sm"
+                      onClick={() => setInspectingSchool(school)}
+                      className="rounded-xl min-h-[40px] text-xs"
+                    >
+                      <Eye className="size-3.5 mr-1.5" /> Tinjau Isi
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleOpenEditSchoolMeta(school)}
                       className="rounded-xl min-h-[40px] text-xs"
                     >
@@ -1246,7 +956,7 @@ on conflict (user_id) do nothing;`}
                       onClick={() => handleOpenSchoolLicense(school)}
                       className="rounded-xl min-h-[40px] text-xs bg-blue-600 hover:bg-blue-700 text-white"
                     >
-                      <GraduationCap className="size-3.5 mr-1.5" /> Atur Lisensi
+                      <GraduationCap className="size-3.5 mr-1.5" /> Atur Paket
                     </Button>
                     <Button
                       type="button"
@@ -1322,8 +1032,8 @@ on conflict (user_id) do nothing;`}
                       <span className="text-xs font-bold text-slate-900 dark:text-white">
                         {ACTION_LABELS[log.action] ?? log.action}
                       </span>
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                        {log.target_type}
+                      <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        {log.target_type === "SCHOOL" ? "Sekolah" : "Guru"}
                       </span>
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -1368,9 +1078,9 @@ on conflict (user_id) do nothing;`}
                 </strong>
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-slate-500">Target</span>
-                <strong className="font-mono text-slate-900 dark:text-white">
-                  {selectedLog.target_type}
+                <span className="text-slate-500">Bagian</span>
+                <strong className="text-slate-900 dark:text-white">
+                  {selectedLog.target_type === "SCHOOL" ? "Sekolah" : "Guru"}
                 </strong>
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
@@ -1846,7 +1556,7 @@ on conflict (user_id) do nothing;`}
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                    Kuota Siswa / Kursi
+                    Batas Jumlah Siswa
                   </label>
                   <Input
                     type="number"
@@ -1875,7 +1585,7 @@ on conflict (user_id) do nothing;`}
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
                     <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                      Tarif / Siswa / Bln (Rp)
+                      Biaya per Siswa / Bln (Rp)
                     </label>
                     <Input
                       type="number"
@@ -1924,7 +1634,7 @@ on conflict (user_id) do nothing;`}
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                    Status Lisensi
+                    Status Paket
                   </label>
                   <select
                     value={sPlanStatus}
@@ -1938,7 +1648,7 @@ on conflict (user_id) do nothing;`}
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                    Catatan / MOU
+                    Catatan / Nomor Referensi
                   </label>
                   <Input
                     value={sPlanNotes}
@@ -2060,6 +1770,18 @@ on conflict (user_id) do nothing;`}
           </form>
         </div>
       )}
+
+      {/* Panel Tinjau Isi Sekolah */}
+      <SchoolInspectDrawer
+        school={inspectingSchool}
+        teachers={sanitizedOverview.teachers}
+        busySchoolId={busySchoolId}
+        onClose={() => setInspectingSchool(null)}
+        onEditMeta={handleOpenEditSchoolMeta}
+        onEditLicense={handleOpenSchoolLicense}
+        onToggleStatus={handleToggleSchoolStatus}
+        onEditTeacher={handleOpenTeacherModal}
+      />
     </div>
   );
 }

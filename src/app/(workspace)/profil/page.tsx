@@ -19,7 +19,7 @@ export default async function ProfilPage() {
         initialAvatarId={user.avatar_id}
         roleLabel={
           user.is_super_admin
-            ? "Super Admin SaaS"
+            ? "Super Admin"
             : user.role === "TEACHER"
               ? "Guru Mandiri"
               : "Wali Murid"

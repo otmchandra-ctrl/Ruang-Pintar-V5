@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildSuperAdminStatusSummary,
   buildSuperAdminTeachersCsv,
   calculateSchoolBillingSummary,
   canDeleteOrMergeSchool,
@@ -9,6 +10,9 @@ import {
   computeWeeklyKbmAnalytics,
   formatAuditLogSummary,
   formatRupiah,
+  getSchoolDetailInspectSummary,
+  getSchoolsNeedingAttention,
+  paginateAuditLogs,
   resolveEffectiveTeacherPlan,
   validateSchoolEditInput,
 } from "./super-admin.ts";
@@ -305,5 +309,160 @@ describe("computePlatformAttendanceSummary, computeWeeklyKbmAnalytics, canDelete
     });
     assert.match(text, /Sekolah Penuh/);
     assert.match(text, /250/);
+  });
+});
+
+describe("Phase 3E: helper ringkasan status, sekolah perhatian, paginasi log, dan tinjau sekolah", () => {
+  const now = new Date("2026-12-08T03:00:00.000Z");
+
+  it("mengidentifikasi sekolah yang ditangguhkan atau masa paket berbayarnya kedaluwarsa", () => {
+    const flagged = getSchoolsNeedingAttention(
+      [
+        {
+          id: "s-active",
+          nama: "SMA Aktif",
+          jenjang: "SMA",
+          teacher_count: 3,
+          class_count: 4,
+          student_count: 90,
+          subscription: {
+            plan_tier: "SCHOOL_REGULAR",
+            status: "ACTIVE",
+            price_per_student: 5000,
+            teacher_incentive_per_student: 0,
+            ends_at: "2027-01-01T00:00:00.000Z",
+          },
+        },
+        {
+          id: "s-susp",
+          nama: "SMP Nonaktif",
+          jenjang: "SMP",
+          teacher_count: 1,
+          class_count: 1,
+          student_count: 20,
+          subscription: {
+            plan_tier: "FREE",
+            status: "SUSPENDED",
+            price_per_student: 0,
+            teacher_incentive_per_student: 0,
+          },
+        },
+        {
+          id: "s-exp",
+          nama: "SMK Kedaluwarsa",
+          jenjang: "SMK",
+          teacher_count: 2,
+          class_count: 2,
+          student_count: 40,
+          subscription: {
+            plan_tier: "SCHOOL_PREMIUM",
+            status: "ACTIVE",
+            price_per_student: 15000,
+            teacher_incentive_per_student: 3000,
+            ends_at: "2026-12-01T00:00:00.000Z",
+          },
+        },
+      ],
+      now
+    );
+
+    assert.deepEqual(
+      flagged.map((f) => f.school.id),
+      ["s-susp", "s-exp"]
+    );
+    assert.equal(flagged[0].reason, "Ditangguhkan");
+    assert.equal(flagged[1].reason, "Paket Kedaluwarsa");
+  });
+
+  it("membuat kalimat ringkasan status 1 baris tanpa jargon teknis", () => {
+    const msgBusy = buildSuperAdminStatusSummary({
+      totalSchools: 4,
+      totalTeachers: 12,
+      followUpTeachersCount: 2,
+      followUpSchoolsCount: 1,
+    });
+    assert.match(msgBusy, /4 sekolah/);
+    assert.match(msgBusy, /12 guru/);
+    assert.match(msgBusy, /3 akun\/sekolah perlu dicek/);
+
+    const msgCalm = buildSuperAdminStatusSummary({
+      totalSchools: 2,
+      totalTeachers: 5,
+      followUpTeachersCount: 0,
+      followUpSchoolsCount: 0,
+    });
+    assert.match(msgCalm, /semuanya berjalan normal/);
+  });
+
+  it("mempaginasi catatan aktivitas 5 baris per halaman dengan batas aman", () => {
+    const logs = Array.from({ length: 12 }, (_, idx) => ({
+      id: `log-${idx + 1}`,
+      target_type: "TEACHER" as const,
+      target_id: `t-${idx + 1}`,
+      action: "EXTEND_TRIAL",
+      detail: { days: 30 },
+      created_at: "2026-12-08T01:00:00Z",
+    }));
+
+    const p1 = paginateAuditLogs(logs, 1, 5);
+    assert.equal(p1.items.length, 5);
+    assert.equal(p1.totalPages, 3);
+    assert.equal(p1.items[0].id, "log-1");
+
+    const p3 = paginateAuditLogs(logs, 3, 5);
+    assert.equal(p3.items.length, 2);
+    assert.equal(p3.page, 3);
+
+    const clamped = paginateAuditLogs(logs, 99, 5);
+    assert.equal(clamped.page, 3);
+  });
+
+  it("mengumpulkan daftar guru dan paket efektif untuk panel Tinjau Sekolah", () => {
+    const school = {
+      id: "s1",
+      nama: "SMKN 1 Jaya",
+      jenjang: "SMK" as const,
+      teacher_count: 2,
+      class_count: 4,
+      student_count: 110,
+      subscription: {
+        plan_tier: "SCHOOL_REGULAR" as const,
+        status: "ACTIVE" as const,
+        price_per_student: 5000,
+        teacher_incentive_per_student: 0,
+        ends_at: "2027-02-01T00:00:00.000Z",
+      },
+    };
+
+    const summary = getSchoolDetailInspectSummary(
+      school,
+      [
+        {
+          id: "t1",
+          email: "kepala@smkn1.id",
+          nama_lengkap: "Ibu Sari",
+          school_id: "s1",
+          is_school_owner: true,
+          class_count: 3,
+          student_count: 80,
+          subscription: null,
+        },
+        {
+          id: "t2",
+          email: "lain@sekolah.id",
+          nama_lengkap: "Pak Budi",
+          school_id: "s-other",
+          class_count: 1,
+          student_count: 30,
+          subscription: null,
+        },
+      ],
+      now
+    );
+
+    assert.equal(summary.teachers.length, 1);
+    assert.equal(summary.teachers[0].teacher.nama_lengkap, "Ibu Sari");
+    assert.equal(summary.teachers[0].effective.code, "SCHOOL_SPONSORED");
+    assert.equal(summary.planLabel, "Sekolah Hemat");
   });
 });
