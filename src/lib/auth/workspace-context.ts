@@ -61,6 +61,12 @@ export const requireWorkspaceContext = cache(async (): Promise<WorkspaceSessionC
 
   if (!adminErr && adminRow) {
     isSuperAdmin = true;
+  } else {
+    try {
+      await supabase.rpc("record_user_daily_activity");
+    } catch {
+      // Non-blocking when migration 0014 has not been applied yet
+    }
   }
 
   const trialStatus = calculateTrialStatus(profile.trial_ends_at);
@@ -413,6 +419,7 @@ export async function fetchSuperAdminOverview(): Promise<{
     overview: {
       counts: data.counts,
       activity_days: data.activity_days,
+      user_traffic_days: data.user_traffic_days,
       attendance_summary: data.attendance_summary,
       schools: Array.isArray(data.schools) ? data.schools : [],
       teachers: Array.isArray(data.teachers) ? data.teachers : [],

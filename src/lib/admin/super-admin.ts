@@ -82,6 +82,10 @@ export interface SuperAdminActivityDays {
   SABTU: number;
 }
 
+export interface SuperAdminUserTrafficDays extends SuperAdminActivityDays {
+  MINGGU: number;
+}
+
 export interface SuperAdminAttendanceRaw {
   total: number;
   hadir: number;
@@ -109,8 +113,11 @@ export interface SuperAdminOverviewPayload {
     total_cbt_attempts?: number;
     sessions_today: number;
     total_sessions?: number;
+    active_users_today?: number;
+    active_users_30d?: number;
   };
   activity_days?: SuperAdminActivityDays;
+  user_traffic_days?: SuperAdminUserTrafficDays;
   attendance_summary?: SuperAdminAttendanceRaw;
   schools: SuperAdminSchoolItem[];
   teachers: SuperAdminTeacherItem[];
@@ -853,4 +860,66 @@ export function filterAuditLogsByTarget(
 ): SuperAdminAuditLogItem[] {
   if (targetType === "ALL") return logs;
   return logs.filter((log) => log.target_type === targetType);
+}
+
+export interface UserTrafficWavePoint {
+  day: string;
+  shortDay: string;
+  count: number;
+  x: number;
+  y: number;
+  isPeak: boolean;
+}
+
+/**
+ * Computes Monday–Sunday active user traffic curve points and highlights the busiest day(s).
+ */
+export function computeUserTrafficAnalytics(
+  days?: Partial<SuperAdminUserTrafficDays> | null
+): {
+  totalTraffic: number;
+  peakCount: number;
+  peakDayLabel: string;
+  points: UserTrafficWavePoint[];
+} {
+  const entries = [
+    { day: "Senin", shortDay: "Sen", count: Math.max(0, Number(days?.SENIN ?? 0)) },
+    { day: "Selasa", shortDay: "Sel", count: Math.max(0, Number(days?.SELASA ?? 0)) },
+    { day: "Rabu", shortDay: "Rab", count: Math.max(0, Number(days?.RABU ?? 0)) },
+    { day: "Kamis", shortDay: "Kam", count: Math.max(0, Number(days?.KAMIS ?? 0)) },
+    { day: "Jumat", shortDay: "Jum", count: Math.max(0, Number(days?.JUMAT ?? 0)) },
+    { day: "Sabtu", shortDay: "Sab", count: Math.max(0, Number(days?.SABTU ?? 0)) },
+    { day: "Minggu", shortDay: "Min", count: Math.max(0, Number(days?.MINGGU ?? 0)) },
+  ];
+
+  const totalTraffic = entries.reduce((acc, e) => acc + e.count, 0);
+  const topCount = totalTraffic > 0 ? Math.max(...entries.map((e) => e.count)) : 0;
+  const maxForScale = Math.max(topCount, 1);
+  const xCoords = [32, 105, 178, 250, 322, 395, 468];
+
+  const points: UserTrafficWavePoint[] = entries.map((e, idx) => ({
+    day: e.day,
+    shortDay: e.shortDay,
+    count: e.count,
+    x: xCoords[idx],
+    y: Math.round(105 - (e.count / maxForScale) * 80),
+    isPeak: topCount > 0 && e.count === topCount,
+  }));
+
+  if (totalTraffic === 0) {
+    return {
+      totalTraffic: 0,
+      peakCount: 0,
+      peakDayLabel: "Belum Ada Data",
+      points,
+    };
+  }
+
+  const peakDays = entries.filter((e) => e.count === topCount).map((e) => e.day);
+  return {
+    totalTraffic,
+    peakCount: topCount,
+    peakDayLabel: peakDays.join(" & "),
+    points,
+  };
 }

@@ -525,7 +525,9 @@ on conflict (user_id) do nothing;`}
           schools={sanitizedOverview.schools}
           attentionSchools={attentionSchools}
           auditLogs={sanitizedOverview.audit_logs}
-          activityDays={sanitizedOverview.activity_days}
+          userTrafficDays={sanitizedOverview.user_traffic_days}
+          activeUsersToday={sanitizedOverview.counts.active_users_today ?? 0}
+          activeUsers30d={sanitizedOverview.counts.active_users_30d ?? 0}
           totalSessionsCount={sanitizedOverview.counts.total_sessions ?? metrics.sessionsToday}
           totalCbtExamsCount={sanitizedOverview.counts.total_cbt_exams ?? metrics.activeCbtExams}
           attendanceMetrics={attendanceMetrics}

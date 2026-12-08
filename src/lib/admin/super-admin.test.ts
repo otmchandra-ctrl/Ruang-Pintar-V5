@@ -7,6 +7,7 @@ import {
   canDeleteOrMergeSchool,
   computePlatformAttendanceSummary,
   computeSaasOverviewMetrics,
+  computeUserTrafficAnalytics,
   computeWeeklyKbmAnalytics,
   computeWeeklyKbmBarItems,
   filterAuditLogsByTarget,
@@ -503,5 +504,29 @@ describe("Phase 3E: helper ringkasan status, sekolah perhatian, paginasi log, da
     assert.equal(filterAuditLogsByTarget(logs, "ALL").length, 2);
     assert.equal(filterAuditLogsByTarget(logs, "SCHOOL").length, 1);
     assert.equal(filterAuditLogsByTarget(logs, "TEACHER")[0].id, "2");
+  });
+
+  it("menghitung trafik pengguna aktif Senin–Minggu dan menandai hari dengan trafik tertinggi", () => {
+    const empty = computeUserTrafficAnalytics(null);
+    assert.equal(empty.totalTraffic, 0);
+    assert.equal(empty.peakDayLabel, "Belum Ada Data");
+    assert.equal(empty.peakCount, 0);
+    assert.equal(empty.points.length, 7);
+
+    const populated = computeUserTrafficAnalytics({
+      SENIN: 2,
+      SELASA: 5,
+      RABU: 3,
+      KAMIS: 8,
+      JUMAT: 4,
+      SABTU: 1,
+      MINGGU: 8,
+    });
+    assert.equal(populated.totalTraffic, 31);
+    assert.equal(populated.peakCount, 8);
+    assert.equal(populated.peakDayLabel, "Kamis & Minggu");
+    assert.equal(populated.points[3].isPeak, true);
+    assert.equal(populated.points[6].isPeak, true);
+    assert.equal(populated.points[0].isPeak, false);
   });
 });

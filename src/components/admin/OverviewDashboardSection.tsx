@@ -6,6 +6,7 @@ import {
   AlertCircle,
   ArrowUpRight,
   Ban,
+  BarChart3,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -18,7 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   buildSuperAdminStatusSummary,
-  computeWeeklyKbmBarItems,
+  computeUserTrafficAnalytics,
   filterAuditLogsByTarget,
   formatAuditLogSummary,
   formatRupiah,
@@ -27,10 +28,10 @@ import {
   type PlatformAttendanceMetrics,
   type SaasOverviewMetrics,
   type SchoolAttentionItem,
-  type SuperAdminActivityDays,
   type SuperAdminAuditLogItem,
   type SuperAdminSchoolItem,
   type SuperAdminTeacherItem,
+  type SuperAdminUserTrafficDays,
 } from "@/lib/admin/super-admin";
 
 export interface OverviewDashboardSectionProps {
@@ -39,7 +40,9 @@ export interface OverviewDashboardSectionProps {
   schools: SuperAdminSchoolItem[];
   attentionSchools: SchoolAttentionItem[];
   auditLogs: SuperAdminAuditLogItem[];
-  activityDays?: SuperAdminActivityDays;
+  userTrafficDays?: SuperAdminUserTrafficDays;
+  activeUsersToday: number;
+  activeUsers30d: number;
   totalSessionsCount: number;
   totalCbtExamsCount: number;
   attendanceMetrics: PlatformAttendanceMetrics;
@@ -63,7 +66,9 @@ export function OverviewDashboardSection({
   schools,
   attentionSchools,
   auditLogs,
-  activityDays,
+  userTrafficDays,
+  activeUsersToday,
+  activeUsers30d,
   totalSessionsCount,
   totalCbtExamsCount,
   attendanceMetrics,
@@ -113,8 +118,20 @@ export function OverviewDashboardSection({
     followUpSchoolsCount: attentionSchools.length,
   });
 
-  const barItems = computeWeeklyKbmBarItems(activityDays);
-  const weeklySessionsTotal = barItems.reduce((acc, item) => acc + item.count, 0);
+  const traffic = computeUserTrafficAnalytics(userTrafficDays);
+  const linePath =
+    traffic.points.length > 0
+      ? traffic.points.reduce((acc, pt, idx) => {
+          if (idx === 0) return `M ${pt.x} ${pt.y}`;
+          const prev = traffic.points[idx - 1];
+          const midX = (prev.x + pt.x) / 2;
+          return `${acc} C ${midX} ${prev.y}, ${midX} ${pt.y}, ${pt.x} ${pt.y}`;
+        }, "")
+      : "";
+  const areaPath =
+    linePath && traffic.points.length > 0
+      ? `${linePath} L ${traffic.points[traffic.points.length - 1].x} 115 L ${traffic.points[0].x} 115 Z`
+      : "";
 
   const filteredLogs = filterAuditLogsByTarget(auditLogs, logTargetFilter);
   const pagedLogs = paginateAuditLogs(filteredLogs, logPage, 5);
@@ -173,44 +190,44 @@ export function OverviewDashboardSection({
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           <Link
             href="/super-admin/sekolah"
-            className="rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 p-4 shadow-2xs transition-colors space-y-1"
+            className="rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 p-4 shadow-2xs transition-colors space-y-1 flex flex-col justify-between"
           >
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
               Total Sekolah
             </span>
             <p className="font-mono text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums">
               {metrics.totalSchools}
             </p>
-            <p className="text-[11px] text-slate-500 truncate">
-              {metrics.licensedSchoolsCount} berbayar • {freeOrTrialSchools} uji coba
+            <p className="text-[11px] text-slate-500 leading-snug">
+              {metrics.licensedSchoolsCount} berbayar • {freeOrTrialSchools} trial
             </p>
           </Link>
 
           <Link
             href="/super-admin/pengguna"
-            className="rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 p-4 shadow-2xs transition-colors space-y-1"
+            className="rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 p-4 shadow-2xs transition-colors space-y-1 flex flex-col justify-between"
           >
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
               Total Siswa
             </span>
             <p className="font-mono text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums">
               {metrics.totalStudents}
             </p>
-            <p className="text-[11px] text-slate-500 truncate">
+            <p className="text-[11px] text-slate-500 leading-snug">
               {metrics.totalTeachers} guru • {metrics.totalClasses} kelas
             </p>
           </Link>
 
           <a
             href="#tindak-lanjut"
-            className={`rounded-2xl bg-white/85 dark:bg-slate-900/90 border p-4 shadow-2xs transition-colors space-y-1 ${
+            className={`rounded-2xl bg-white/85 dark:bg-slate-900/90 border p-4 shadow-2xs transition-colors space-y-1 flex flex-col justify-between ${
               followUpTotal > 0
                 ? "border-amber-300 dark:border-amber-800 hover:border-amber-400"
                 : "border-slate-200/80 dark:border-slate-800 hover:border-slate-300"
             }`}
           >
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Perlu Tindak Lanjut
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+              Perlu Dicek
             </span>
             <p
               className={`font-mono text-2xl sm:text-3xl font-black tabular-nums ${
@@ -219,20 +236,20 @@ export function OverviewDashboardSection({
             >
               {followUpTotal}
             </p>
-            <p className="text-[11px] text-slate-500 truncate">
-              {metrics.expiringSoonTeachers.length} uji coba • {attentionSchools.length} nonaktif
+            <p className="text-[11px] text-slate-500 leading-snug">
+              {metrics.expiringSoonTeachers.length} trial • {attentionSchools.length} nonaktif
             </p>
           </a>
 
-          <div className="rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 p-4 shadow-2xs space-y-1">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 p-4 shadow-2xs space-y-1 flex flex-col justify-between">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
               Total Pemasukan
             </span>
-            <p className="font-mono text-xl sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums truncate">
+            <p className="font-mono text-xl sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">
               {formatRupiah(metrics.estimatedTotalMrr)}
             </p>
-            <p className="text-[11px] text-slate-500 truncate">
-              {metrics.activeCbtExams} CBT aktif • Guru {formatRupiah(metrics.estimatedTeacherMrr)}
+            <p className="text-[11px] text-slate-500 leading-snug">
+              {metrics.activeCbtExams} CBT aktif
             </p>
           </div>
         </section>
@@ -452,7 +469,7 @@ export function OverviewDashboardSection({
                             </button>
 
                             {menuOpen && (
-                              <div className="absolute right-0 top-11 z-30 w-48 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl p-1.5 text-left text-xs">
+                              <div className="absolute right-0 top-11 z-50 w-48 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl ring-1 ring-slate-200/80 dark:ring-slate-700 p-1.5 text-left text-xs">
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -564,8 +581,106 @@ export function OverviewDashboardSection({
 
       {/* RIGHT RAIL (4 Columns): Ringkasan Platform + Catatan Aktivitas */}
       <div className="xl:col-span-4 space-y-4 sm:space-y-5">
-        {/* Ringkasan Platform (V4 compact real-data widget + mini bar chart) */}
-        <section className="rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-4">
+        {/* Trafik Pengguna Aktif (Diagram Gelombang Mingguan Sen–Min) */}
+        <section className="rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-3">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <BarChart3 className="size-4.5 text-blue-600 shrink-0" />
+                <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                  Trafik Pengguna Aktif
+                </h2>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Pengguna unik aktif per hari (30 hari terakhir)
+              </p>
+            </div>
+            <span className="font-mono text-[11px] font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 rounded-full shrink-0">
+              {activeUsers30d} pengguna
+            </span>
+          </div>
+
+          <div className="w-full overflow-hidden">
+            <svg
+              className="w-full h-32"
+              viewBox="0 0 500 128"
+              aria-label="Grafik Trafik Pengguna Aktif Senin sampai Minggu"
+            >
+              <defs>
+                <linearGradient id="v5UserTrafficArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#2563EB" stopOpacity="0.26" />
+                  <stop offset="100%" stopColor="#2563EB" stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
+              {areaPath && <path d={areaPath} fill="url(#v5UserTrafficArea)" />}
+              {linePath && (
+                <path
+                  d={linePath}
+                  fill="none"
+                  stroke="#2563EB"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                />
+              )}
+              {traffic.points.map((pt) => (
+                <g key={pt.day}>
+                  <circle
+                    cx={pt.x}
+                    cy={pt.y}
+                    r={pt.isPeak ? "5" : "3.8"}
+                    fill={pt.isPeak ? "#1D4ED8" : "#2563EB"}
+                    stroke="#ffffff"
+                    strokeWidth="2"
+                  />
+                  <text
+                    x={pt.x}
+                    y={Math.max(14, pt.y - 9)}
+                    textAnchor="middle"
+                    className={`text-[10px] font-mono font-bold ${
+                      pt.isPeak
+                        ? "fill-blue-700 dark:fill-blue-300"
+                        : "fill-slate-700 dark:fill-slate-300"
+                    }`}
+                  >
+                    {pt.count}
+                  </text>
+                  <text
+                    x={pt.x}
+                    y="124"
+                    textAnchor="middle"
+                    className={`text-[10px] ${
+                      pt.isPeak
+                        ? "fill-blue-700 dark:fill-blue-300 font-bold"
+                        : "fill-slate-500 font-medium"
+                    }`}
+                  >
+                    {pt.shortDay}
+                  </text>
+                </g>
+              ))}
+            </svg>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div>
+              <span className="text-slate-500 block">Hari Trafik Tertinggi</span>
+              <strong className="text-slate-900 dark:text-white">
+                {traffic.peakCount > 0
+                  ? `${traffic.peakDayLabel} (${traffic.peakCount})`
+                  : traffic.peakDayLabel}
+              </strong>
+            </div>
+            <div className="text-right">
+              <span className="text-slate-500 block">Aktif Hari Ini</span>
+              <strong className="font-mono text-blue-600 dark:text-blue-400">
+                {activeUsersToday} pengguna
+              </strong>
+            </div>
+          </div>
+        </section>
+
+        {/* Ringkasan Platform (V4 compact real-data widget) */}
+        <section className="rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
               Ringkasan Platform
@@ -603,36 +718,6 @@ export function OverviewDashboardSection({
               <strong className="font-mono text-emerald-600 dark:text-emerald-400">
                 {formatRupiah(metrics.totalTeacherIncentivePool)}
               </strong>
-            </div>
-          </div>
-
-          {/* Mini Bar Chart Sen-Sab */}
-          <div className="pt-1 space-y-2.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-600 dark:text-slate-300">
-                Aktivitas KBM Mingguan
-              </span>
-              <span className="font-mono font-bold text-slate-900 dark:text-white">
-                {weeklySessionsTotal} sesi
-              </span>
-            </div>
-
-            <div className="grid grid-cols-6 gap-2 items-end h-16 pt-2">
-              {barItems.map((item) => (
-                <div
-                  key={item.day}
-                  title={`${item.day}: ${item.count} sesi`}
-                  className="flex flex-col items-center gap-1 h-full justify-end"
-                >
-                  <div className="w-full h-11 rounded-md bg-slate-100 dark:bg-slate-800/80 flex items-end overflow-hidden">
-                    <div
-                      className="w-full bg-blue-600 rounded-t-md transition-all"
-                      style={{ height: `${item.heightPercent}%` }}
-                    />
-                  </div>
-                  <span className="font-mono text-[10px] text-slate-500">{item.shortDay}</span>
-                </div>
-              ))}
             </div>
           </div>
         </section>
