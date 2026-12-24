@@ -29,7 +29,7 @@
    - Gunakan **Bahasa Indonesia** yang sederhana, jelas, dan mudah dipahami tanpa istilah teknis berlebihan.
    - Bila mengusulkan perubahan/desain baru, gunakan wawancara singkat bertahap dengan rekomendasi utama dan alasan yang jelas.
 2. **Standar Tipografi & Waktu:**
-   - UI & Heading: `DM Sans`, angka/skor/kode/tabel/jam: `JetBrains Mono` (kelas `.num` dengan `tabular-nums`).
+   - Heading: `Playfair Display`, isi teks/UI: `Times New Roman`, angka/skor/kode/tabel/jam: `JetBrains Mono` (kelas `.num` dengan `tabular-nums`), di-host lokal via `next/font/local` (`src/app/fonts/`).
    - **Format Jam Wajib 24 Jam WIB:** Dilarang memakai format `AM/PM`. Semua input waktu harus memakai komponen `TimePicker24H` (`src/components/ui/time-picker-24h.tsx`).
 3. **Standar Umpan Balik UI:**
    - Setiap aksi simpan, ubah, hapus, salin, atau unduh wajib memberi notifikasi toast mengambang bergaya Toastr/SweetAlert2 via `WorkspaceToastProvider` (`src/components/ui/workspace-toast.tsx`) di `AcademicShell` (`src/components/shell/academic-shell.tsx`).

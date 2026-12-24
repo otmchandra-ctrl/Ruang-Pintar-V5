@@ -91,19 +91,35 @@ export function LandingHero() {
             </MotionEffect>
           </div>
 
-          {/* Kolom Kanan: Ilustrasi Produk dengan Scroll-Linked Parallax Lembut */}
-          <div className="lg:col-span-6 flex justify-center">
-            <ScrollLinkedHeroFrame className="w-full max-w-[340px] sm:max-w-[430px] lg:max-w-[500px]">
-              <div className="relative rounded-3xl bg-white border border-slate-200/90 p-4 sm:p-6 shadow-sm">
+          {/* Kolom Kanan: Ilustrasi Astronot Bebas Tanpa Card + Gerak Lembut + Scroll Parallax */}
+          <div className="lg:col-span-6 flex justify-center items-center">
+            <ScrollLinkedHeroFrame className="w-full max-w-[340px] sm:max-w-[440px] md:max-w-[490px] lg:max-w-[540px]">
+              <motion.div
+                animate={
+                  reduceMotion
+                    ? undefined
+                    : {
+                        y: [0, -7, 0, 5, 0],
+                        rotate: [0, 1.4, 0, -1.4, 0],
+                      }
+                }
+                transition={{
+                  duration: 6.5,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+                style={{ transformOrigin: "50% 85%" }}
+                className="relative"
+              >
                 <Image
                   src="/images/illustrations/astronaut-large-ipad-transparent-v2.png"
                   alt="Ilustrasi Ruang Pintar dengan tampilan dashboard guru di tablet"
                   width={785}
                   height={1078}
                   priority
-                  className="w-full h-auto object-contain"
+                  className="w-full h-auto object-contain drop-shadow-[0_24px_48px_rgba(37,99,235,0.16)]"
                 />
-              </div>
+              </motion.div>
             </ScrollLinkedHeroFrame>
           </div>
         </div>

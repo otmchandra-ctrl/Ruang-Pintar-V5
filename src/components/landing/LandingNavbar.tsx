@@ -79,7 +79,7 @@ export function LandingNavbar({ user = null }: LandingNavbarProps) {
             </div>
             <div className="flex flex-col text-left min-w-0">
               <div className="flex items-baseline gap-0.5">
-                <span className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-none group-hover:text-blue-600 transition-colors whitespace-nowrap">
+                <span className="font-display text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-none group-hover:text-blue-600 transition-colors whitespace-nowrap">
                   Ruang Pintar
                 </span>
                 <span className="text-blue-600 font-bold text-lg sm:text-xl leading-none">
