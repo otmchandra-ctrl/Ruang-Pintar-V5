@@ -16,10 +16,10 @@
   - Vercel Alias Branch: `https://ruang-pintarv5-git-main-chandra-f87a.vercel.app`
   - Referensi Desain Lama (V4): `https://ruang-pintar.otmchandra.workers.dev`
   - Supabase Project Ref: `owupuhtjbigbixtgltiz`
-- **Status Terakhir Sesi Ini (`2026-12-07 18:09 WIB`):**
-  - **Status Online & Sinkronisasi:** Seluruh perubahan hingga **Fase 3D (Audit V4 & Penyempurnaan Kokpit Super Admin + `/profil` + `/bantuan` + Sidebar `1024px+`)** sudah di-*push* ke `origin main` (commit `5355efe`) dan **LIVE (`READY`)** di `https://ruang-pintarv5.vercel.app`. Migrasi `0001`–`0012` sudah diterapkan di Supabase (`owupuhtjbigbixtgltiz`), sedangkan migrasi **`0013_super_admin_analytics_and_controls.sql` belum dijalankan di Supabase SQL Editor**. Catatan umpan balik pemilik tentang kebingungan di `/super-admin` sudah disimpan sebagai spec aktif **Fase 3E** (`docs/specs/active/phase3e-super-admin-ux-simplification.md`) untuk langsung dikerjakan pada sesi berikutnya.
-  - **Lingkungan Laptop Kantor Saat Ini:** `Node.js LTS v26.14.0`, `MinGit` (`%LOCALAPPDATA%\Programs\MinGit\cmd`), dan `gh` CLI (`%LOCALAPPDATA%\Programs\gh\bin`, terhubung sebagai `otmchandra-ctrl`) sudah siap dipakai. File `.env.local` belum dibuat di laptop kantor ini.
-  - **Bukti Verifikasi Lokal Terakhir:** Unit Test **`90/90` lulus** (`43` suite termasuk `src/lib/admin/*.test.ts`), `npx tsc --noEmit` **PASS**, `npm run lint` **PASS** (0 error/warning), dan `npm run build` **PASS** (`28/28` halaman statis + seluruh rute dinamis termasuk `/cbt-ujian`, `/ujian/[kode]`, dan `/super-admin`).
+- **Status Terakhir Sesi Ini (`2026-12-24`):**
+  - **Status Online & Sinkronisasi:** Pembaruan **Fase 3E (Penyederhanaan Super Admin + Grafik Trafik Aktif)**, **Kokpit Guru V4**, **Tipografi DM Sans + JetBrains Mono**, **Akun & Portal Siswa (`/portal-siswa`)**, serta **Perombakan Landing Page Bersih ala Animate UI** (`src/components/landing/*`, `src/components/motion/animate-primitives.tsx`) telah di-*commit* dan di-*push* ke `origin main` untuk tayang di `https://ruang-pintarv5.vercel.app`.
+  - **Catatan Migrasi Supabase (`owupuhtjbigbixtgltiz`):** Migrasi `0001`–`0012` telah diterapkan; pastikan migrasi `0013`, `0014`, dan `0015_student_accounts_and_portal.sql` dijalankan di Supabase SQL Editor agar fitur grafik trafik Super Admin dan Portal Siswa bekerja penuh di produksi.
+  - **Bukti Verifikasi Lokal Terakhir:** Unit Test **`108/108` lulus** (`50` suite termasuk `src/lib/auth/*.test.ts`, `src/lib/teacher/*.test.ts`, `src/lib/admin/*.test.ts`, `src/lib/student/*.test.ts`), `npx tsc --noEmit` **PASS**, `npm run lint` **PASS** (0 error/warning), dan `npm run build` **PASS** (`34/34` halaman statis + seluruh rute dinamis).
 
 ---
 
@@ -29,15 +29,16 @@
    - Gunakan **Bahasa Indonesia** yang sederhana, jelas, dan mudah dipahami tanpa istilah teknis berlebihan.
    - Bila mengusulkan perubahan/desain baru, gunakan wawancara singkat bertahap dengan rekomendasi utama dan alasan yang jelas.
 2. **Standar Tipografi & Waktu:**
-   - Heading: `Space Grotesk`, angka/skor/kode/tabel/jam: `Space Mono`, isi teks: `Plus Jakarta Sans`.
+   - UI & Heading: `DM Sans`, angka/skor/kode/tabel/jam: `JetBrains Mono` (kelas `.num` dengan `tabular-nums`).
    - **Format Jam Wajib 24 Jam WIB:** Dilarang memakai format `AM/PM`. Semua input waktu harus memakai komponen `TimePicker24H` (`src/components/ui/time-picker-24h.tsx`).
 3. **Standar Umpan Balik UI:**
    - Setiap aksi simpan, ubah, hapus, salin, atau unduh wajib memberi notifikasi toast mengambang bergaya Toastr/SweetAlert2 via `WorkspaceToastProvider` (`src/components/ui/workspace-toast.tsx`) di `AcademicShell` (`src/components/shell/academic-shell.tsx`).
 4. **Standar Responsif & Mobile-First:**
    - Nyaman dipakai dari layar ponsel (`360–414px`): hindari tabel horizontal 6+ kolom yang memaksa *scroll* samping, hindari popup modal kecil dengan *double scroll*, dan gunakan kontrol 1-ketuk ramah ibu jari.
-5. **Alur Rilis & Verifikasi:**
+5. **Alur Rilis & Verifikasi (Harus Sampai Online):**
+   - Pemilik proyek menghendaki setiap perubahan yang sudah lolos verifikasi dapat segera tayang **online** (dengan tetap mematuhi izin *deploy* di `AGENTS.md` bila ada perubahan baru sebelum push).
    - Setiap perubahan perilaku menggunakan siklus TDD `RED → GREEN`.
-   - Selalu verifikasi lengkap sebelum commit/push: `node --test`, `npx next typegen`, `npx tsc --noEmit`, `npm run lint`, dan `npm run build`.
+   - Selalu verifikasi lengkap sebelum commit/push: `node --test`, `npx tsc --noEmit`, `npm run lint`, dan `npm run build`.
    - Pastikan branch kerja digabung ke `main`, di-push ke `origin main`, dan status deployment Vercel terkonfirmasi **`READY`**.
 
 ---
@@ -142,6 +143,8 @@ File 1–12 seluruhnya sudah diterapkan pada proyek `owupuhtjbigbixtgltiz` (`202
 11. `0011_cbt_bank_and_exams.sql` — `cbt_question_bank`, `cbt_exams`, `cbt_exam_questions`, `cbt_attempts` + RLS guru & 3 RPC `SECURITY DEFINER` portal ujian siswa
 12. `0012_super_admin_saas.sql` — `platform_admins`, `school_subscriptions`, `teacher_subscriptions`, `admin_audit_logs`, plus `get_super_admin_overview` & `super_admin_merge_schools` (akun pemilik terdaftar di `platform_admins`)
 13. `0013_super_admin_analytics_and_controls.sql` — *(Belum dijalankan di Supabase `owupuhtjbigbixtgltiz`)* Perluasan `get_super_admin_overview` (`activity_days` Sen–Sab, `attendance_summary`, `total_cbt_exams`, `total_cbt_attempts`, `total_sessions`, daftar `guardians`, `is_school_owner`, pengecualian `platform_admins` dari daftar guru) & izin pembuatan/kelola sekolah Super Admin (`schools.created_by` nullable + RLS `INSERT`/`UPDATE` Super Admin)
+14. `0014_user_daily_activity_traffic.sql` — Trafik pengguna aktif harian untuk dashboard Super Admin
+15. `0015_student_accounts_and_portal.sql` — *(Siap dijalankan di Supabase SQL Editor)* Tabel `student_credentials` + `student_sessions`, RPC kelola/reset password siswa oleh guru, serta RPC login & dashboard portal siswa (`/portal-siswa`)
 
 *(Catatan Security Advisor: seluruh tabel bebas error/warning RLS; tersisa satu peringatan tingkat auth proyek `auth_leaked_password_protection` yang diaktifkan dari dashboard Supabase bila diperlukan).*
 
@@ -163,6 +166,7 @@ File 1–12 seluruhnya sudah diterapkan pada proyek `owupuhtjbigbixtgltiz` (`202
 - `phase3b-cbt-and-question-bank.md`
 - `phase3c-super-admin-saas.md`
 - `phase3d-super-admin-v4-adaptation.md`
+- `student-accounts-and-portal.md`
 
 ---
 
@@ -173,7 +177,7 @@ Prioritas terdekat berdasarkan audit langsung:
 
 Modul pembelajaran yang masih berupa placeholder dan siap dibangun setelahnya:
 1. **Pesan & Pengumuman (`/pengumuman`):** Komunikasi pengajar dan pembaruan untuk peran **Wali Murid** (`/dashboard` `GuardianDashboard`).
-2. **Portal Siswa Sekolah Berlangganan (Login NISN/Kode Siswa tanpa Gmail):** Siswa langsung masuk melihat tugas belum selesai, membaca materi di HP, memantau presensi & nilai, serta ikut ujian CBT.
+2. **Perluasan Portal Siswa (`/portal-siswa` — Materi, Tugas & Leger Nilai):** Fondasi akun siswa, reset kata sandi oleh guru, login tanpa Gmail, persentase kehadiran, jadwal, dan pintasan CBT sudah tersedia; tahap lanjutan menambahkan akses materi, daftar tugas, dan nilai rapor siswa.
 3. **Kalender Akademik (`/kalender-akademik`):** Agenda sekolah, libur akademik, dan jadwal evaluasi semester *(ditunda setelah modul prioritas lain)*.
 
 *(Langkah berikutnya: (1) Jalankan `supabase/migrations/0013_super_admin_analytics_and_controls.sql` di Supabase SQL Editor proyek `owupuhtjbigbixtgltiz`; (2) Eksekusi Fase 3E penyederhanaan UX `/super-admin` agar mudah dipahami langsung saat dibuka).*
