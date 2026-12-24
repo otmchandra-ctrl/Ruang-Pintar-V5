@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useWorkspaceToast } from "@/components/ui/workspace-toast";
+import { isAuthSuccessKind } from "@/components/ui/auth-success-dialog";
 import type { ShellUser } from "@/components/shell/navigation";
 import {
   JENJANG_OPTIONS,
@@ -540,6 +541,47 @@ export function TeacherOnboardingModal({
   );
 }
 
+function TeacherOnboardingGateInner({
+  user,
+  classesCount,
+}: {
+  user: ShellUser;
+  classesCount: number;
+}) {
+  const searchParams = useSearchParams();
+  const hasAuthSuccessParam = isAuthSuccessKind(searchParams.get("auth"));
+
+  const shouldAutoOpen = shouldShowTeacherOnboarding({
+    role: user.role,
+    onboardingCompletedAt: user.onboarding_completed_at,
+    classesCount,
+  });
+
+  const [isDismissed, setIsDismissed] = React.useState(false);
+  const [authDialogDone, setAuthDialogDone] = React.useState(false);
+
+  React.useEffect(() => {
+    const handleAuthDialogClosed = () => {
+      setAuthDialogDone(true);
+    };
+    window.addEventListener("rp:auth-success-dismissed", handleAuthDialogClosed);
+    return () => {
+      window.removeEventListener("rp:auth-success-dismissed", handleAuthDialogClosed);
+    };
+  }, []);
+
+  const isOpen =
+    shouldAutoOpen && !isDismissed && (!hasAuthSuccessParam || authDialogDone);
+
+  return (
+    <TeacherOnboardingModal
+      user={user}
+      isOpen={isOpen}
+      onClose={() => setIsDismissed(true)}
+    />
+  );
+}
+
 export function TeacherOnboardingGate({
   user,
   classesCount,
@@ -547,19 +589,9 @@ export function TeacherOnboardingGate({
   user: ShellUser;
   classesCount: number;
 }) {
-  const shouldAutoOpen = shouldShowTeacherOnboarding({
-    role: user.role,
-    onboardingCompletedAt: user.onboarding_completed_at,
-    classesCount,
-  });
-
-  const [isOpen, setIsOpen] = React.useState(shouldAutoOpen);
-
   return (
-    <TeacherOnboardingModal
-      user={user}
-      isOpen={isOpen}
-      onClose={() => setIsOpen(false)}
-    />
+    <React.Suspense fallback={null}>
+      <TeacherOnboardingGateInner user={user} classesCount={classesCount} />
+    </React.Suspense>
   );
 }

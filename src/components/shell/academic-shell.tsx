@@ -8,6 +8,7 @@ import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 import { MobileDrawer } from "./mobile-drawer";
 import { MobileBottomNav } from "./mobile-bottom-nav";
+import { AuthSuccessDialog } from "@/components/ui/auth-success-dialog";
 import type { BreadcrumbItem, ShellUser } from "./navigation";
 
 export interface AcademicShellProps {
@@ -78,6 +79,9 @@ export function AcademicShell({
             isSuperAdmin={Boolean(user.is_super_admin)}
             onOpenMenu={() => setIsMobileDrawerOpen(true)}
           />
+          <React.Suspense fallback={null}>
+            <AuthSuccessDialog />
+          </React.Suspense>
         </div>
       </WorkspaceToastProvider>
     </ThemeProvider>

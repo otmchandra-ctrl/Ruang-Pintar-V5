@@ -85,7 +85,7 @@ export function CompleteProfileForm({
         return;
       }
 
-      router.push("/dashboard");
+      router.push("/dashboard?auth=profile_saved");
       router.refresh();
     } catch {
       setErrorMessage("Gagal menyimpan profil. Silakan coba lagi.");
@@ -136,6 +136,7 @@ export function CompleteProfileForm({
           onChange={(e) => setNamaLengkap(e.target.value)}
           disabled={isPending}
           inputSize="default"
+          className="text-base sm:text-sm"
         />
       </div>
 

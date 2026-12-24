@@ -29,8 +29,10 @@ export async function GET(request: NextRequest) {
 
   const profile = await ensureProfileFromAuthUser(supabase, data.user);
   if (!profile) {
-    return NextResponse.redirect(`${origin}/lengkapi-profil`);
+    return NextResponse.redirect(`${origin}/lengkapi-profil?auth=google_connected`);
   }
 
-  return NextResponse.redirect(`${origin}${nextPath}`);
+  const targetUrl = new URL(nextPath, origin);
+  targetUrl.searchParams.set("auth", "google_success");
+  return NextResponse.redirect(targetUrl.toString());
 }

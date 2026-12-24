@@ -4,6 +4,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { AuthSuccessDialog } from "@/components/ui/auth-success-dialog";
 
 export interface AuthLoginLayoutProps {
   children: React.ReactNode;
@@ -135,6 +136,9 @@ export function AuthLoginLayout({
           </div>
         </section>
       </main>
+      <React.Suspense fallback={null}>
+        <AuthSuccessDialog />
+      </React.Suspense>
     </div>
   );
 }

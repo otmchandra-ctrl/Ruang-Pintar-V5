@@ -17,7 +17,7 @@ import { normalizeStudentIdentifier } from "@/lib/student/portal";
 
 const planNames: Record<string, string> = {
   trial: "Guru Starter (Trial 30 Hari)",
-  pro: "Guru Pro Mandiri (Rp 15.000/bulan)",
+  pro: "Guru Pro Mandiri (Rp 20.000/bulan)",
   sekolah: "Lisensi Sekolah Terpadu",
 };
 
@@ -98,7 +98,9 @@ export function LoginForm({ supabaseReady }: LoginFormProps) {
         return;
       }
 
-      router.push(nextPath);
+      const target = new URL(nextPath, window.location.origin);
+      target.searchParams.set("auth", "login_success");
+      router.push(`${target.pathname}${target.search}${target.hash}`);
       router.refresh();
     } catch {
       setErrorMessage("Tidak dapat terhubung ke server. Periksa koneksi internet Anda.");

@@ -113,7 +113,7 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
           return;
         }
 
-        router.push("/dashboard");
+        router.push("/dashboard?auth=register_success");
         router.refresh();
         return;
       }
