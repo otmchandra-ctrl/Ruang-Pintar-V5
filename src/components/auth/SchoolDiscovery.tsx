@@ -92,10 +92,10 @@ export function SchoolDiscovery({ selectedChoice, onSelect }: SchoolDiscoveryPro
   return (
     <section className="flex flex-col gap-3" aria-labelledby="school-discovery-title">
       <div>
-        <h2 id="school-discovery-title" className="text-sm font-bold text-slate-900">
+        <h2 id="school-discovery-title" className="text-sm font-semibold text-slate-900">
           Cari atau Daftarkan Sekolah
         </h2>
-        <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+        <p className="mt-0.5 text-[13px] leading-normal text-slate-600">
           Cari dengan nama sekolah atau NPSN. Jika belum terdaftar, buat profil sekolah baru.
         </p>
       </div>
@@ -112,19 +112,19 @@ export function SchoolDiscovery({ selectedChoice, onSelect }: SchoolDiscoveryPro
           placeholder="Nama sekolah atau NPSN (min. 2 huruf)"
           autoComplete="off"
           inputSize="default"
-          className="pl-9 text-xs sm:text-sm"
+          className="pl-9 text-[13px] sm:text-sm"
         />
       </label>
 
       {isSearching && (
-        <p className="flex items-center gap-2 text-xs text-slate-600" role="status">
+        <p className="flex items-center gap-2 text-[13px] text-slate-600" role="status">
           <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
           Mencari sekolah...
         </p>
       )}
 
       {searchError && (
-        <p className="text-xs text-rose-700" role="alert">
+        <p className="text-[13px] text-rose-700" role="alert">
           {searchError}
         </p>
       )}
@@ -139,10 +139,10 @@ export function SchoolDiscovery({ selectedChoice, onSelect }: SchoolDiscoveryPro
                 className="flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-xs sm:text-sm font-semibold text-slate-900">
+                  <p className="truncate text-[13px] sm:text-sm font-semibold text-slate-900">
                     {school.nama}
                   </p>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-slate-600">
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-slate-600">
                     <span className="font-semibold text-blue-700">{school.jenjang}</span>
                     {school.lokasi && (
                       <span className="inline-flex items-center gap-1">
@@ -150,14 +150,14 @@ export function SchoolDiscovery({ selectedChoice, onSelect }: SchoolDiscoveryPro
                         {school.lokasi}
                       </span>
                     )}
-                    {school.npsn && <span>NPSN {school.npsn}</span>}
+                    {school.npsn && <span className="num">NPSN {school.npsn}</span>}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => onSelect({ schoolId: school.id, newSchoolName: school.nama })}
                   aria-pressed={isSelected}
-                  className={`inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3 text-[13px] font-semibold transition-colors cursor-pointer ${
                     isSelected
                       ? "border-blue-600 bg-blue-600 text-white"
                       : "border-blue-700 text-blue-800 hover:bg-blue-50"
@@ -174,11 +174,11 @@ export function SchoolDiscovery({ selectedChoice, onSelect }: SchoolDiscoveryPro
 
       {hasSearched && !isSearching && schools.length === 0 && (
         <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-          <p className="text-xs font-semibold text-slate-900">Sekolah belum ditemukan</p>
-          <p className="text-[11px] leading-relaxed text-slate-600">
+          <p className="text-[13px] font-semibold text-slate-900">Sekolah belum ditemukan</p>
+          <p className="text-[13px] leading-normal text-slate-600">
             Buat sekolah baru dengan nama dan jenjang untuk langsung terhubung.
           </p>
-          <label className="flex flex-col gap-1 text-[11px] font-semibold text-slate-800">
+          <label className="flex flex-col gap-1 text-[13px] font-semibold text-slate-800">
             Nama Sekolah
             <Input
               value={newSchoolName}
@@ -188,12 +188,12 @@ export function SchoolDiscovery({ selectedChoice, onSelect }: SchoolDiscoveryPro
               className="font-normal"
             />
           </label>
-          <label className="flex flex-col gap-1 text-[11px] font-semibold text-slate-800">
+          <label className="flex flex-col gap-1 text-[13px] font-semibold text-slate-800">
             Jenjang
             <select
               value={jenjang}
               onChange={(event) => setJenjang(event.target.value as SchoolJenjang)}
-              className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-[13px] font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
             >
               {JENJANG_OPTIONS.map((option) => (
                 <option key={option} value={option}>
@@ -211,7 +211,7 @@ export function SchoolDiscovery({ selectedChoice, onSelect }: SchoolDiscoveryPro
               })
             }
             disabled={newSchoolName.trim().length < 3}
-            className="min-h-9 rounded-lg bg-slate-800 px-3 text-xs font-semibold text-white transition-colors hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="min-h-9 rounded-lg bg-slate-800 px-3 text-[13px] font-semibold text-white transition-colors hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             Gunakan Sekolah Baru Ini
           </button>
@@ -219,11 +219,11 @@ export function SchoolDiscovery({ selectedChoice, onSelect }: SchoolDiscoveryPro
       )}
 
       {!hasSearched && query.trim().length < 2 && (
-        <p className="text-[11px] text-slate-500">Masukkan minimal 2 karakter untuk mulai mencari.</p>
+        <p className="text-[13px] text-slate-600">Masukkan minimal 2 karakter untuk mulai mencari.</p>
       )}
 
       {selectedChoice && (
-        <p className="text-xs font-semibold text-blue-700" role="status">
+        <p className="text-[13px] font-semibold text-blue-700" role="status">
           {selectedChoice.schoolId
             ? `Sekolah dipilih: ${selectedChoice.newSchoolName || "Sekolah terdaftar"}.`
             : `Sekolah baru siap dibuat: ${selectedChoice.newSchoolName} (${selectedChoice.jenjang || "UMUM"}).`}

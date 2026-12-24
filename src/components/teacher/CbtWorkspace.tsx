@@ -657,7 +657,7 @@ export function CbtWorkspace({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
             CBT Ujian Online & Bank Soal
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
@@ -703,11 +703,11 @@ export function CbtWorkspace({
       {!schemaReady && (
         <div className="rounded-2xl border border-amber-200 bg-amber-50/90 dark:bg-amber-950/40 dark:border-amber-800 p-4 flex items-start gap-3">
           <AlertTriangle className="size-5 text-amber-600 shrink-0 mt-0.5" />
-          <div className="text-xs sm:text-sm text-amber-900 dark:text-amber-200 space-y-1">
+          <div className="text-[13px] sm:text-sm text-amber-900 dark:text-amber-200 space-y-1">
             <p className="font-semibold">Tabel CBT belum aktif di database Supabase.</p>
             <p>
               Jalankan file migrasi{" "}
-              <code className="font-mono px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900">
+              <code className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900">
                 supabase/migrations/0011_cbt_bank_and_exams.sql
               </code>{" "}
               di SQL Editor Supabase agar Bank Soal, Paket Ujian, dan Portal Siswa dapat menyimpan data.
@@ -731,7 +731,7 @@ export function CbtWorkspace({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`min-h-[44px] px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 ${
+              className={`min-h-[44px] px-2 sm:px-4 py-2 rounded-xl text-[13px] sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 ${
                 active
                   ? "bg-white dark:bg-slate-800 text-blue-700 dark:text-blue-300 shadow-xs border border-slate-200/70 dark:border-slate-700"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -739,7 +739,7 @@ export function CbtWorkspace({
             >
               <span className="truncate">{tab.label}</span>
               <span
-                className={`font-mono text-[11px] px-1.5 py-0.5 rounded-md ${
+                className={`num text-[13px] px-1.5 py-0.5 rounded-md ${
                   active
                     ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
                     : "bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
@@ -761,7 +761,7 @@ export function CbtWorkspace({
               className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-6 shadow-xs space-y-4"
             >
               <div className="flex items-center justify-between gap-3">
-                <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                   {editingQuestionId ? "Edit Butir Soal" : "Tambah Soal ke Bank Soal"}
                 </h2>
                 <Button
@@ -779,7 +779,7 @@ export function CbtWorkspace({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Mata Pelajaran *
                   </label>
                   <Input
@@ -798,7 +798,7 @@ export function CbtWorkspace({
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Topik / Bab (Opsional)
                   </label>
                   <Input
@@ -810,7 +810,7 @@ export function CbtWorkspace({
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Tipe Soal
                   </label>
                   <select
@@ -834,7 +834,7 @@ export function CbtWorkspace({
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                    <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                       Kesulitan
                     </label>
                     <select
@@ -850,7 +850,7 @@ export function CbtWorkspace({
                     </select>
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                    <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                       Poin
                     </label>
                     <Input
@@ -859,14 +859,14 @@ export function CbtWorkspace({
                       max={100}
                       value={qPoin}
                       onChange={(e) => setQPoin(Number(e.target.value))}
-                      className="h-10 rounded-xl font-mono"
+                      className="h-10 rounded-xl num"
                     />
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Pertanyaan *
                 </label>
                 <textarea
@@ -882,13 +882,13 @@ export function CbtWorkspace({
               {qType === "PG" && (
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-300">
                       Pilihan Jawaban (ketuk huruf untuk menandai Kunci Jawaban)
                     </span>
                     <button
                       type="button"
                       onClick={handleTogglePgOptionCount}
-                      className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                      className="text-[13px] font-semibold text-blue-600 dark:text-blue-400 hover:underline"
                     >
                       {qOptions.length >= 5 ? "Gunakan 4 Opsi (A–D)" : "+ Tambah Opsi E"}
                     </button>
@@ -902,7 +902,7 @@ export function CbtWorkspace({
                             type="button"
                             onClick={() => setQAnswerKey(opt.key)}
                             aria-label={`Jadikan ${opt.key} kunci jawaban`}
-                            className={`size-10 shrink-0 rounded-xl font-mono font-bold text-sm border transition-colors ${
+                            className={`size-10 shrink-0 rounded-xl font-bold text-sm border transition-colors ${
                               isKey
                                 ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
                                 : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400"
@@ -929,7 +929,7 @@ export function CbtWorkspace({
 
               {qType === "BENAR_SALAH" && (
                 <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
+                  <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block">
                     Kunci Jawaban
                   </span>
                   <div className="grid grid-cols-2 gap-2.5 max-w-sm">
@@ -956,7 +956,7 @@ export function CbtWorkspace({
 
               {qType === "ESAI" && (
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Kata Kunci / Pedoman Penilaian Esai (Opsional, tidak dilihat siswa)
                   </label>
                   <Input
@@ -970,7 +970,7 @@ export function CbtWorkspace({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Pembahasan Singkat (Opsional)
                   </label>
                   <Input
@@ -981,7 +981,7 @@ export function CbtWorkspace({
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Terkait Kelas (Opsional)
                   </label>
                   <select
@@ -1018,7 +1018,7 @@ export function CbtWorkspace({
           {/* Filter Bank Soal */}
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             <div className="relative">
-              <Search className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="size-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={qSearch}
                 onChange={(e) => setQSearch(e.target.value)}
@@ -1068,12 +1068,12 @@ export function CbtWorkspace({
           {filteredQuestions.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-2">
               <BookOpenCheck className="size-10 text-blue-500 mx-auto" />
-              <h3 className="font-display font-bold text-slate-900 dark:text-white">
+              <h3 className="font-semibold text-slate-900 dark:text-white">
                 {questionBank.length === 0
                   ? "Bank Soal Masih Kosong"
                   : "Tidak ada soal yang cocok dengan filter"}
               </h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
                 Tambahkan butir soal Pilihan Ganda, Benar/Salah, atau Esai Singkat untuk dirakit menjadi paket ujian CBT.
               </p>
             </div>
@@ -1091,27 +1091,27 @@ export function CbtWorkspace({
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                        <span className="num text-[13px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                           #{index + 1}
                         </span>
                         {typeBadge && (
                           <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${typeBadge.badgeClass}`}
+                            className={`text-[13px] font-semibold tracking-[0.04em] px-2 py-0.5 rounded-full border ${typeBadge.badgeClass}`}
                           >
                             {typeBadge.label}
                           </span>
                         )}
                         {diffBadge && (
                           <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${diffBadge.badgeClass}`}
+                            className={`text-[13px] font-semibold tracking-[0.04em] px-2 py-0.5 rounded-full border ${diffBadge.badgeClass}`}
                           >
                             {diffBadge.label}
                           </span>
                         )}
-                        <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-                          {q.poin} poin
+                        <span className="text-[13px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                          <span className="num">{q.poin}</span> poin
                         </span>
-                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                        <span className="text-[13px] font-medium text-slate-600 dark:text-slate-400">
                           • {q.mata_pelajaran}
                           {q.topik ? ` — ${q.topik}` : ""}
                         </span>
@@ -1123,7 +1123,7 @@ export function CbtWorkspace({
                           variant="outline"
                           size="sm"
                           onClick={() => handleOpenEditQuestion(q)}
-                          className="rounded-lg h-8 px-2.5 text-xs"
+                          className="rounded-lg h-8 px-2.5 text-[13px]"
                         >
                           <Pencil className="size-3.5 mr-1" /> Edit
                         </Button>
@@ -1132,7 +1132,7 @@ export function CbtWorkspace({
                             type="button"
                             size="sm"
                             onClick={() => handleDeleteQuestion(q.id)}
-                            className="rounded-lg h-8 px-2.5 text-xs bg-rose-600 hover:bg-rose-700 text-white"
+                            className="rounded-lg h-8 px-2.5 text-[13px] bg-rose-600 hover:bg-rose-700 text-white"
                           >
                             Konfirmasi Hapus
                           </Button>
@@ -1161,13 +1161,13 @@ export function CbtWorkspace({
                           return (
                             <div
                               key={opt.key}
-                              className={`text-xs px-3 py-2 rounded-xl border flex items-center gap-2 ${
+                              className={`text-[13px] px-3 py-2 rounded-xl border flex items-center gap-2 ${
                                 isKey
                                   ? "bg-emerald-50/80 border-emerald-200 text-emerald-900 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-200 font-semibold"
                                   : "bg-slate-50/70 border-slate-200/70 text-slate-600 dark:bg-slate-950/50 dark:border-slate-800 dark:text-slate-300"
                               }`}
                             >
-                              <span className="font-mono font-bold">{opt.key}.</span>
+                              <span className="font-bold">{opt.key}.</span>
                               <span>{opt.text}</span>
                             </div>
                           );
@@ -1176,13 +1176,13 @@ export function CbtWorkspace({
                     )}
 
                     {q.tipe === "BENAR_SALAH" && (
-                      <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                      <p className="text-[13px] font-semibold text-emerald-700 dark:text-emerald-300">
                         Kunci Jawaban: {q.kunci_jawaban === "BENAR" ? "Benar" : "Salah"}
                       </p>
                     )}
 
                     {q.tipe === "ESAI" && q.kunci_jawaban && (
-                      <p className="text-xs text-slate-600 dark:text-slate-400">
+                      <p className="text-[13px] text-slate-600 dark:text-slate-400">
                         Pedoman jawaban: <span className="font-medium">{q.kunci_jawaban}</span>
                       </p>
                     )}
@@ -1200,10 +1200,10 @@ export function CbtWorkspace({
           {classes.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-3">
               <Users className="size-10 text-blue-500 mx-auto" />
-              <h3 className="font-display font-bold text-slate-900 dark:text-white">
+              <h3 className="font-semibold text-slate-900 dark:text-white">
                 Buat Kelas Terlebih Dahulu
               </h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
                 Paket ujian CBT terhubung ke kelas dan daftar siswa. Buat kelas Anda di menu Kelas Saya.
               </p>
               <Link
@@ -1221,7 +1221,7 @@ export function CbtWorkspace({
                   className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-6 shadow-xs space-y-5"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                    <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                       {editingExamId ? "Edit Paket Ujian CBT" : "Rakit Paket Ujian CBT Baru"}
                     </h2>
                     <Button
@@ -1239,7 +1239,7 @@ export function CbtWorkspace({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div>
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                      <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                         Kelas Peserta *
                       </label>
                       <select
@@ -1257,7 +1257,7 @@ export function CbtWorkspace({
                     </div>
 
                     <div className="sm:col-span-2">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                      <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                         Judul Paket Ujian *
                       </label>
                       <Input
@@ -1271,7 +1271,7 @@ export function CbtWorkspace({
                   </div>
 
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                    <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                       Petunjuk Pengerjaan (Opsional)
                     </label>
                     <Input
@@ -1285,14 +1285,14 @@ export function CbtWorkspace({
                   {/* Schedule 24H WIB & Duration */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     <div>
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                      <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                         Tanggal Buka
                       </label>
                       <Input
                         type="date"
                         value={eTanggalMulai}
                         onChange={(e) => setETanggalMulai(e.target.value)}
-                        className="h-10 rounded-xl font-mono text-xs sm:text-sm"
+                        className="h-10 rounded-xl num text-[13px] sm:text-sm"
                         required
                       />
                     </div>
@@ -1303,14 +1303,14 @@ export function CbtWorkspace({
                       onChange={setEJamMulai}
                     />
                     <div>
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                      <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                         Tanggal Tutup
                       </label>
                       <Input
                         type="date"
                         value={eTanggalSelesai}
                         onChange={(e) => setETanggalSelesai(e.target.value)}
-                        className="h-10 rounded-xl font-mono text-xs sm:text-sm"
+                        className="h-10 rounded-xl num text-[13px] sm:text-sm"
                         required
                       />
                     </div>
@@ -1321,7 +1321,7 @@ export function CbtWorkspace({
                       onChange={setEJamSelesai}
                     />
                     <div>
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                      <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                         Durasi (Menit)
                       </label>
                       <Input
@@ -1330,7 +1330,7 @@ export function CbtWorkspace({
                         max={300}
                         value={eDurasi}
                         onChange={(e) => setEDurasi(Number(e.target.value))}
-                        className="h-10 rounded-xl font-mono"
+                        className="h-10 rounded-xl num"
                       />
                     </div>
                   </div>
@@ -1338,24 +1338,24 @@ export function CbtWorkspace({
                   {/* Token, KKM, Status */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                      <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                         Kode Ruang Link
                       </label>
                       <Input
                         value={eKodeUjian}
                         onChange={(e) => setEKodeUjian(e.target.value.toUpperCase())}
-                        className="h-10 rounded-xl font-mono uppercase"
+                        className="h-10 rounded-xl num uppercase"
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                      <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                         Token Akses Siswa
                       </label>
                       <div className="flex gap-1.5">
                         <Input
                           value={eToken}
                           onChange={(e) => setEToken(e.target.value.toUpperCase())}
-                          className="h-10 rounded-xl font-mono uppercase font-bold tracking-wider"
+                          className="h-10 rounded-xl num uppercase font-bold tracking-wider"
                           required
                         />
                         <Button
@@ -1370,7 +1370,7 @@ export function CbtWorkspace({
                       </div>
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                      <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                         KKM (1–100)
                       </label>
                       <Input
@@ -1379,11 +1379,11 @@ export function CbtWorkspace({
                         max={100}
                         value={eKkm}
                         onChange={(e) => setEKkm(Number(e.target.value))}
-                        className="h-10 rounded-xl font-mono"
+                        className="h-10 rounded-xl num"
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                      <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                         Status Publikasi
                       </label>
                       <select
@@ -1426,7 +1426,7 @@ export function CbtWorkspace({
                         key={opt.label}
                         type="button"
                         onClick={opt.toggle}
-                        className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 transition-colors ${
+                        className={`min-h-[44px] px-3 py-2 rounded-xl border text-[13px] font-semibold flex items-center justify-between gap-2 transition-colors ${
                           opt.checked
                             ? "bg-blue-50/80 border-blue-200 text-blue-800 dark:bg-blue-950/50 dark:border-blue-800 dark:text-blue-200"
                             : "bg-slate-50 border-slate-200 text-slate-600 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-400"
@@ -1434,7 +1434,7 @@ export function CbtWorkspace({
                       >
                         <span>{opt.label}</span>
                         <span
-                          className={`size-5 rounded-md flex items-center justify-center text-[11px] font-bold ${
+                          className={`size-5 rounded-md flex items-center justify-center text-[13px] font-bold ${
                             opt.checked
                               ? "bg-blue-600 text-white"
                               : "bg-slate-200 dark:bg-slate-800 text-slate-500"
@@ -1449,7 +1449,7 @@ export function CbtWorkspace({
                   {eLinkGradebook && (
                     <div className="flex items-center gap-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-900 p-3">
                       <Link2 className="size-4 text-blue-600 shrink-0" />
-                      <span className="text-xs text-slate-700 dark:text-slate-300 flex-1">
+                      <span className="text-[13px] text-slate-700 dark:text-slate-300 flex-1">
                         Nilai ujian akan otomatis masuk ke kolom <strong>Sumatif</strong> di{" "}
                         <Link href="/penilaian" className="underline font-semibold">
                           Buku Nilai
@@ -1457,7 +1457,7 @@ export function CbtWorkspace({
                         .
                       </span>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-300">
                           Bobot:
                         </span>
                         <Input
@@ -1466,7 +1466,7 @@ export function CbtWorkspace({
                           max={100}
                           value={eBobot}
                           onChange={(e) => setEBobot(Number(e.target.value))}
-                          className="w-16 h-8 rounded-lg font-mono text-xs"
+                          className="w-16 h-8 rounded-lg num text-[13px]"
                         />
                       </div>
                     </div>
@@ -1476,10 +1476,10 @@ export function CbtWorkspace({
                   <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-3 bg-slate-50/60 dark:bg-slate-950/40">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                          Pilih Soal dari Bank Soal ({eSelectedQuestionIds.length} dipilih)
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                          Pilih Soal dari Bank Soal (<span className="num">{eSelectedQuestionIds.length}</span> dipilih)
                         </h3>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-[13px] text-slate-600 dark:text-slate-400">
                           Centang butir soal yang ingin dimasukkan ke paket ujian ini.
                         </p>
                       </div>
@@ -1488,7 +1488,7 @@ export function CbtWorkspace({
                           value={eQuestionFilter}
                           onChange={(e) => setEQuestionFilter(e.target.value)}
                           placeholder="Cari di bank soal..."
-                          className="h-9 w-44 rounded-xl text-xs"
+                          className="h-9 w-44 rounded-xl text-[13px]"
                         />
                         <Button
                           type="button"
@@ -1497,7 +1497,7 @@ export function CbtWorkspace({
                           onClick={() =>
                             setESelectedQuestionIds(pickerFilteredQuestions.map((q) => q.id))
                           }
-                          className="h-9 rounded-xl text-xs"
+                          className="h-9 rounded-xl text-[13px]"
                         >
                           Pilih Semua
                         </Button>
@@ -1506,7 +1506,7 @@ export function CbtWorkspace({
                           variant="ghost"
                           size="sm"
                           onClick={() => setESelectedQuestionIds([])}
-                          className="h-9 rounded-xl text-xs"
+                          className="h-9 rounded-xl text-[13px]"
                         >
                           Kosongkan
                         </Button>
@@ -1514,7 +1514,7 @@ export function CbtWorkspace({
                     </div>
 
                     {questionBank.length === 0 ? (
-                      <div className="text-xs text-amber-700 dark:text-amber-300 py-3">
+                      <div className="text-[13px] text-amber-700 dark:text-amber-300 py-3">
                         Bank Soal masih kosong.{" "}
                         <button
                           type="button"
@@ -1544,7 +1544,7 @@ export function CbtWorkspace({
                               }`}
                             >
                               <span
-                                className={`mt-0.5 size-5 shrink-0 rounded-md flex items-center justify-center text-xs font-bold border ${
+                                className={`mt-0.5 size-5 shrink-0 rounded-md flex items-center justify-center text-[13px] font-bold border ${
                                   selected
                                     ? "bg-blue-600 text-white border-blue-600"
                                     : "border-slate-300 dark:border-slate-600"
@@ -1553,16 +1553,16 @@ export function CbtWorkspace({
                                 {selected ? "✓" : ""}
                               </span>
                               <div className="min-w-0 flex-1 space-y-1">
-                                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                                <div className="flex flex-wrap items-center gap-1.5 text-[13px] font-semibold">
                                   <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                                     {q.tipe === "BENAR_SALAH" ? "B/S" : q.tipe}
                                   </span>
-                                  <span className="text-blue-700 dark:text-blue-300 font-mono">
-                                    {q.poin} poin
+                                  <span className="text-blue-700 dark:text-blue-300">
+                                    <span className="num">{q.poin}</span> poin
                                   </span>
-                                  <span className="text-slate-500">• {q.mata_pelajaran}</span>
+                                  <span className="text-slate-600 dark:text-slate-400">• {q.mata_pelajaran}</span>
                                 </div>
-                                <p className="text-xs text-slate-800 dark:text-slate-200 line-clamp-2">
+                                <p className="text-[13px] text-slate-800 dark:text-slate-200 line-clamp-2">
                                   {q.pertanyaan}
                                 </p>
                               </div>
@@ -1593,10 +1593,10 @@ export function CbtWorkspace({
               {exams.length === 0 ? (
                 <div className="rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-3">
                   <FileCheck2 className="size-10 text-blue-500 mx-auto" />
-                  <h3 className="font-display font-bold text-slate-900 dark:text-white">
+                  <h3 className="font-semibold text-slate-900 dark:text-white">
                     Belum Ada Paket Ujian CBT
                   </h3>
-                  <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                  <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
                     Buat paket ujian dari Bank Soal Anda, dapatkan tautan ruang ujian + token otomatis, lalu bagikan ke siswa.
                   </p>
                   <Button
@@ -1637,7 +1637,7 @@ export function CbtWorkspace({
                             <div className="space-y-1 min-w-0">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span
-                                  className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${statusBadgeClass}`}
+                                  className={`text-[13px] font-semibold tracking-[0.04em] px-2.5 py-0.5 rounded-full border ${statusBadgeClass}`}
                                 >
                                   {exam.status === "AKTIF"
                                     ? "Aktif"
@@ -1645,21 +1645,21 @@ export function CbtWorkspace({
                                       ? "Ditutup"
                                       : "Draf"}
                                 </span>
-                                <span className="text-xs font-semibold text-blue-700 dark:text-blue-300">
+                                <span className="text-[13px] font-semibold text-blue-700 dark:text-blue-300">
                                   {cls?.nama_kelas ?? "Kelas"}
                                 </span>
                                 {exam.linked_assessment_id && (
-                                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-medium">
+                                  <span className="text-[13px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-medium">
                                     Tertaut Buku Nilai
                                   </span>
                                 )}
                               </div>
-                              <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                              <h3 className="text-lg font-semibold text-slate-900 dark:text-white leading-snug">
                                 {exam.judul}
                               </h3>
-                              <p className="text-xs text-slate-500 dark:text-slate-400">
-                                {cls?.mata_pelajaran} • {qList.length} soal • {exam.durasi_menit} menit • KKM{" "}
-                                <span className="font-mono font-bold">{exam.kkm}</span>
+                              <p className="text-[13px] text-slate-600 dark:text-slate-400">
+                                {cls?.mata_pelajaran} • <span className="num">{qList.length}</span> soal • <span className="num">{exam.durasi_menit}</span> menit • KKM{" "}
+                                <span className="num font-bold">{exam.kkm}</span>
                               </p>
                             </div>
                           </div>
@@ -1668,9 +1668,9 @@ export function CbtWorkspace({
                           <div className="rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div className="flex items-center justify-between gap-2">
                               <div>
-                                <span className="text-[11px] text-slate-500 block">Link Ruang Ujian</span>
-                                <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
-                                  /ujian/{exam.kode_ujian}
+                                <span className="text-[13px] text-slate-600 dark:text-slate-400 block">Link Ruang Ujian</span>
+                                <span className="text-[13px] font-bold text-slate-900 dark:text-white">
+                                  /ujian/<span className="num">{exam.kode_ujian}</span>
                                 </span>
                               </div>
                               <Button
@@ -1680,7 +1680,7 @@ export function CbtWorkspace({
                                 onClick={() =>
                                   handleCopyText(buildExamUrl(exam.kode_ujian), "Tautan ujian")
                                 }
-                                className="h-8 rounded-lg px-2.5 text-xs shrink-0"
+                                className="h-8 rounded-lg px-2.5 text-[13px] shrink-0"
                               >
                                 <Copy className="size-3.5 mr-1" /> Salin
                               </Button>
@@ -1688,8 +1688,8 @@ export function CbtWorkspace({
 
                             <div className="flex items-center justify-between gap-2">
                               <div>
-                                <span className="text-[11px] text-slate-500 block">Token Akses</span>
-                                <span className="font-mono text-sm font-bold tracking-widest text-blue-700 dark:text-blue-300 flex items-center gap-1">
+                                <span className="text-[13px] text-slate-600 dark:text-slate-400 block">Token Akses</span>
+                                <span className="num text-sm font-bold tracking-widest text-blue-700 dark:text-blue-300 flex items-center gap-1">
                                   <KeyRound className="size-3.5" />
                                   {exam.token_akses}
                                 </span>
@@ -1699,24 +1699,24 @@ export function CbtWorkspace({
                                 variant="outline"
                                 size="sm"
                                 onClick={() => handleCopyText(exam.token_akses, "Token ujian")}
-                                className="h-8 rounded-lg px-2.5 text-xs shrink-0"
+                                className="h-8 rounded-lg px-2.5 text-[13px] shrink-0"
                               >
                                 <Copy className="size-3.5 mr-1" /> Token
                               </Button>
                             </div>
                           </div>
 
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
-                            <span className="font-mono">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-slate-600 dark:text-slate-400">
+                            <span className="num">
                               {exam.tanggal_mulai} {exam.jam_mulai} – {exam.tanggal_selesai}{" "}
                               {exam.jam_selesai} WIB
                             </span>
                             <span className="font-semibold text-slate-700 dark:text-slate-200">
-                              {finishedCount}/{classStudentsCount} siswa selesai
+                              <span className="num">{finishedCount}/{classStudentsCount}</span> siswa selesai
                             </span>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                          <div className="flex flex-wrap items-center gap-1.5 text-[13px] text-slate-600 dark:text-slate-400">
                             {exam.acak_soal && (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">
                                 <Shuffle className="size-3" /> Acak Soal
@@ -1737,7 +1737,7 @@ export function CbtWorkspace({
                             type="button"
                             size="sm"
                             onClick={() => handleShareWhatsApp(exam)}
-                            className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white min-h-[38px] text-xs"
+                            className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white min-h-[38px] text-[13px]"
                           >
                             <MessageSquareShare className="size-3.5 mr-1.5" /> Bagikan WA
                           </Button>
@@ -1745,7 +1745,7 @@ export function CbtWorkspace({
                           <Link
                             href={`/ujian/${exam.kode_ujian}`}
                             target="_blank"
-                            className="inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 px-3 min-h-[38px] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                            className="inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 px-3 min-h-[38px] text-[13px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                           >
                             <Play className="size-3.5 mr-1" /> Buka Portal
                           </Link>
@@ -1755,7 +1755,7 @@ export function CbtWorkspace({
                             variant="outline"
                             size="sm"
                             onClick={() => setPreviewExamId(exam.id)}
-                            className="rounded-xl min-h-[38px] text-xs"
+                            className="rounded-xl min-h-[38px] text-[13px]"
                           >
                             <Eye className="size-3.5 mr-1" /> Pratinjau
                           </Button>
@@ -1768,7 +1768,7 @@ export function CbtWorkspace({
                               setSelectedResultExamId(exam.id);
                               setActiveTab("HASIL");
                             }}
-                            className="rounded-xl min-h-[38px] text-xs"
+                            className="rounded-xl min-h-[38px] text-[13px]"
                           >
                             <ClipboardCheck className="size-3.5 mr-1" /> Hasil
                           </Button>
@@ -1779,7 +1779,7 @@ export function CbtWorkspace({
                               variant="outline"
                               size="sm"
                               onClick={() => handleToggleExamStatus(exam, "AKTIF")}
-                              className="rounded-xl min-h-[38px] text-xs text-emerald-700 border-emerald-200"
+                              className="rounded-xl min-h-[38px] text-[13px] text-emerald-700 border-emerald-200"
                             >
                               Aktifkan
                             </Button>
@@ -1789,7 +1789,7 @@ export function CbtWorkspace({
                               variant="outline"
                               size="sm"
                               onClick={() => handleToggleExamStatus(exam, "SELESAI")}
-                              className="rounded-xl min-h-[38px] text-xs"
+                              className="rounded-xl min-h-[38px] text-[13px]"
                             >
                               Tutup
                             </Button>
@@ -1800,7 +1800,7 @@ export function CbtWorkspace({
                             variant="ghost"
                             size="sm"
                             onClick={() => handleOpenEditExam(exam)}
-                            className="rounded-xl min-h-[38px] text-xs"
+                            className="rounded-xl min-h-[38px] text-[13px]"
                           >
                             <Pencil className="size-3.5 mr-1" /> Edit
                           </Button>
@@ -1810,7 +1810,7 @@ export function CbtWorkspace({
                               type="button"
                               size="sm"
                               onClick={() => handleDeleteExam(exam.id)}
-                              className="rounded-xl min-h-[38px] text-xs bg-rose-600 hover:bg-rose-700 text-white"
+                              className="rounded-xl min-h-[38px] text-[13px] bg-rose-600 hover:bg-rose-700 text-white"
                             >
                               Yakin Hapus?
                             </Button>
@@ -1842,10 +1842,10 @@ export function CbtWorkspace({
           {exams.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-2">
               <ClipboardCheck className="size-10 text-blue-500 mx-auto" />
-              <h3 className="font-display font-bold text-slate-900 dark:text-white">
+              <h3 className="font-semibold text-slate-900 dark:text-white">
                 Belum Ada Hasil Ujian
               </h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-slate-600 dark:text-slate-400">
                 Buat dan aktifkan paket ujian di Tab Paket Ujian agar hasil pengerjaan siswa muncul di sini.
               </p>
             </div>
@@ -1853,7 +1853,7 @@ export function CbtWorkspace({
             <>
               <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div className="flex-1 min-w-0">
-                  <label className="text-xs font-semibold text-slate-500 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">
                     Pilih Paket Ujian
                   </label>
                   <select
@@ -1882,7 +1882,7 @@ export function CbtWorkspace({
                       variant="outline"
                       disabled={isSyncingGrades}
                       onClick={handleSyncAllToGradebook}
-                      className="rounded-xl min-h-[44px] text-xs font-semibold"
+                      className="rounded-xl min-h-[44px] text-[13px] font-semibold"
                     >
                       <Link2 className="size-4 mr-1.5" />
                       {isSyncingGrades ? "Menyinkronkan..." : "Sinkron ke Buku Nilai"}
@@ -1892,7 +1892,7 @@ export function CbtWorkspace({
                     type="button"
                     variant="outline"
                     onClick={handleExportResultsCsv}
-                    className="rounded-xl min-h-[44px] text-xs font-semibold"
+                    className="rounded-xl min-h-[44px] text-[13px] font-semibold"
                   >
                     <Download className="size-4 mr-1.5" /> Ekspor CSV
                   </Button>
@@ -1902,28 +1902,28 @@ export function CbtWorkspace({
               {/* 4 KPI Summary */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4">
-                  <span className="text-xs text-slate-500 block">Selesai Dinilai</span>
-                  <span className="font-mono text-2xl font-bold text-slate-900 dark:text-white mt-1 block">
+                  <span className="text-[13px] text-slate-600 dark:text-slate-400 block">Selesai Dinilai</span>
+                  <span className="num text-2xl font-bold text-slate-900 dark:text-white mt-1 block">
                     {resultSummary.selesaiCount}/{activeExamStudents.length}
                   </span>
                 </div>
                 <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4">
-                  <span className="text-xs text-slate-500 block">Perlu Koreksi Esai</span>
-                  <span className="font-mono text-2xl font-bold text-amber-600 mt-1 block">
+                  <span className="text-[13px] text-slate-600 dark:text-slate-400 block">Perlu Koreksi Esai</span>
+                  <span className="num text-2xl font-bold text-amber-600 mt-1 block">
                     {resultSummary.perluKoreksi}
                   </span>
                 </div>
                 <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4">
-                  <span className="text-xs text-slate-500 block">Rata-Rata Nilai</span>
-                  <span className="font-mono text-2xl font-bold text-blue-600 mt-1 block">
+                  <span className="text-[13px] text-slate-600 dark:text-slate-400 block">Rata-Rata Nilai</span>
+                  <span className="num text-2xl font-bold text-blue-600 mt-1 block">
                     {resultSummary.avg !== null ? resultSummary.avg : "—"}
                   </span>
                 </div>
                 <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4">
-                  <span className="text-xs text-slate-500 block">
-                    Tuntas (≥ {activeResultExam?.kkm ?? 75})
+                  <span className="text-[13px] text-slate-600 dark:text-slate-400 block">
+                    Tuntas (≥ <span className="num">{activeResultExam?.kkm ?? 75}</span>)
                   </span>
-                  <span className="font-mono text-2xl font-bold text-emerald-600 mt-1 block">
+                  <span className="num text-2xl font-bold text-emerald-600 mt-1 block">
                     {resultSummary.tuntas}
                   </span>
                 </div>
@@ -1932,7 +1932,7 @@ export function CbtWorkspace({
               {/* Filter Hasil */}
               <div className="flex flex-col sm:flex-row gap-2.5">
                 <div className="relative flex-1">
-                  <Search className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="size-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <Input
                     value={resultSearch}
                     onChange={(e) => setResultSearch(e.target.value)}
@@ -1975,25 +1975,25 @@ export function CbtWorkspace({
                             {st.nama_lengkap}
                           </span>
                           {st.nisn && (
-                            <span className="font-mono text-[11px] text-slate-500">
-                              NISN {st.nisn}
+                            <span className="text-[13px] text-slate-600 dark:text-slate-400">
+                              NISN <span className="num">{st.nisn}</span>
                             </span>
                           )}
                           {!att ? (
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                            <span className="text-[13px] font-semibold tracking-[0.04em] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                               Belum Mengerjakan
                             </span>
                           ) : att.status === "BERLANGSUNG" ? (
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                            <span className="text-[13px] font-semibold tracking-[0.04em] px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
                               Sedang Mengerjakan
                             </span>
                           ) : att.status === "PERLU_KOREKSI" ? (
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                            <span className="text-[13px] font-semibold tracking-[0.04em] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
                               Perlu Koreksi Esai
                             </span>
                           ) : (
                             <span
-                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                              className={`text-[13px] font-semibold tracking-[0.04em] px-2 py-0.5 rounded-full ${
                                 isPassing
                                   ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
                                   : "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
@@ -2005,17 +2005,17 @@ export function CbtWorkspace({
                         </div>
 
                         {att && (
-                          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                          <div className="flex flex-wrap items-center gap-3 text-[13px] text-slate-600 dark:text-slate-400">
                             <span>
                               Benar:{" "}
-                              <strong className="font-mono text-slate-800 dark:text-slate-200">
+                              <strong className="num text-slate-800 dark:text-slate-200">
                                 {att.jumlah_benar}/{att.jumlah_soal}
                               </strong>
                             </span>
                             <span>
                               Pindah Tab:{" "}
                               <strong
-                                className={`font-mono ${
+                                className={`num ${
                                   att.tab_switch_count >= 3
                                     ? "text-rose-600"
                                     : att.tab_switch_count > 0
@@ -2026,8 +2026,8 @@ export function CbtWorkspace({
                                 {att.tab_switch_count}×
                               </strong>
                             </span>
-                            <span className="font-mono">
-                              Durasi: {Math.max(1, Math.round(att.durasi_detik / 60))} mnt
+                            <span>
+                              Durasi: <span className="num font-semibold">{Math.max(1, Math.round(att.durasi_detik / 60))}</span> mnt
                             </span>
                           </div>
                         )}
@@ -2036,10 +2036,10 @@ export function CbtWorkspace({
                       {att && (
                         <div className="flex flex-wrap items-center gap-2 shrink-0">
                           <div className="text-left sm:text-right mr-1">
-                            <span className="text-[11px] text-slate-500 block">
+                            <span className="text-[13px] text-slate-600 dark:text-slate-400 block">
                               {att.status === "PERLU_KOREKSI" ? "Skor PG" : "Nilai Akhir"}
                             </span>
-                            <span className="font-mono text-lg font-bold text-slate-900 dark:text-white">
+                            <span className="num text-lg font-bold text-slate-900 dark:text-white">
                               {att.skor_akhir !== null ? att.skor_akhir : att.skor_otomatis}
                             </span>
                           </div>
@@ -2049,7 +2049,7 @@ export function CbtWorkspace({
                             variant="outline"
                             size="sm"
                             onClick={() => handleOpenInspect(att)}
-                            className="rounded-xl min-h-[38px] text-xs"
+                            className="rounded-xl min-h-[38px] text-[13px]"
                           >
                             <CheckCircle2 className="size-3.5 mr-1" />
                             {att.status === "PERLU_KOREKSI" ? "Koreksi Esai" : "Detail"}
@@ -2060,7 +2060,7 @@ export function CbtWorkspace({
                               type="button"
                               size="sm"
                               onClick={() => handleResetAttempt(att.id)}
-                              className="rounded-xl min-h-[38px] text-xs bg-rose-600 hover:bg-rose-700 text-white"
+                              className="rounded-xl min-h-[38px] text-[13px] bg-rose-600 hover:bg-rose-700 text-white"
                             >
                               Konfirmasi Reset
                             </Button>
@@ -2071,7 +2071,7 @@ export function CbtWorkspace({
                               size="sm"
                               onClick={() => setConfirmResetAttemptId(att.id)}
                               title="Izinkan siswa mengerjakan ulang"
-                              className="rounded-xl min-h-[38px] text-xs text-rose-600"
+                              className="rounded-xl min-h-[38px] text-[13px] text-rose-600"
                             >
                               <RotateCcw className="size-3.5 mr-1" /> Reset
                             </Button>
@@ -2093,11 +2093,11 @@ export function CbtWorkspace({
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl">
             <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
               <div>
-                <h3 className="font-display font-bold text-slate-900 dark:text-white">
+                <h3 className="font-semibold text-slate-900 dark:text-white">
                   Pratinjau Soal — {previewExam.judul}
                 </h3>
-                <p className="text-xs text-slate-500">
-                  {previewQuestions.length} butir soal • Durasi {previewExam.durasi_menit} menit
+                <p className="text-[13px] text-slate-600 dark:text-slate-400">
+                  <span className="num">{previewQuestions.length}</span> butir soal • Durasi <span className="num">{previewExam.durasi_menit}</span> menit
                 </p>
               </div>
               <Button
@@ -2115,20 +2115,22 @@ export function CbtWorkspace({
                   key={q.id}
                   className="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2"
                 >
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-mono font-bold text-blue-600">
-                      Soal {idx + 1} ({q.tipe === "BENAR_SALAH" ? "Benar/Salah" : q.tipe})
+                  <div className="flex items-center justify-between text-[13px]">
+                    <span className="font-semibold text-blue-600">
+                      Soal <span className="num">{idx + 1}</span> ({q.tipe === "BENAR_SALAH" ? "Benar/Salah" : q.tipe})
                     </span>
-                    <span className="font-mono text-slate-500">{q.poin} poin</span>
+                    <span className="text-slate-600 dark:text-slate-400">
+                      <span className="num">{q.poin}</span> poin
+                    </span>
                   </div>
                   <p className="text-sm text-slate-900 dark:text-white whitespace-pre-line">
                     {q.pertanyaan}
                   </p>
                   {q.opsi_json.length > 0 && (
-                    <ul className="space-y-1 text-xs text-slate-700 dark:text-slate-300 pl-1">
+                    <ul className="space-y-1 text-[13px] text-slate-700 dark:text-slate-300 pl-1">
                       {q.opsi_json.map((opt) => (
                         <li key={opt.key}>
-                          <span className="font-mono font-bold mr-1.5">{opt.key}.</span>
+                          <span className="font-bold mr-1.5">{opt.key}.</span>
                           {opt.text}
                         </li>
                       ))}
@@ -2147,13 +2149,13 @@ export function CbtWorkspace({
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-xl">
             <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
               <div>
-                <h3 className="font-display font-bold text-slate-900 dark:text-white">
+                <h3 className="font-semibold text-slate-900 dark:text-white">
                   Detail Jawaban & Koreksi Esai
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-[13px] text-slate-600 dark:text-slate-400">
                   {students.find((s) => s.id === inspectingAttempt.student_id)?.nama_lengkap ??
                     "Siswa"}{" "}
-                  • Skor Otomatis PG/B-S: {inspectingAttempt.skor_otomatis}
+                  • Skor Otomatis PG/B-S: <span className="num font-semibold">{inspectingAttempt.skor_otomatis}</span>
                 </p>
               </div>
               <Button
@@ -2178,9 +2180,9 @@ export function CbtWorkspace({
                     key={eq.id}
                     className="rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2"
                   >
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-mono font-bold text-slate-700 dark:text-slate-200">
-                        #{idx + 1} • {eq.tipe} ({eq.poin} poin)
+                    <div className="flex items-center justify-between gap-2 text-[13px]">
+                      <span className="font-semibold text-slate-700 dark:text-slate-200">
+                        <span className="num">#{idx + 1}</span> • {eq.tipe} (<span className="num">{eq.poin}</span> poin)
                       </span>
                       {eq.tipe !== "ESAI" && (
                         <span
@@ -2197,8 +2199,8 @@ export function CbtWorkspace({
 
                     <p className="text-sm text-slate-900 dark:text-white">{eq.pertanyaan}</p>
 
-                    <div className="text-xs rounded-xl bg-slate-50 dark:bg-slate-950 p-2.5 border border-slate-200/70 dark:border-slate-800">
-                      <span className="text-slate-500 block mb-0.5">Jawaban Siswa:</span>
+                    <div className="text-[13px] rounded-xl bg-slate-50 dark:bg-slate-950 p-2.5 border border-slate-200/70 dark:border-slate-800">
+                      <span className="text-slate-600 dark:text-slate-400 block mb-0.5">Jawaban Siswa:</span>
                       <p className="text-slate-900 dark:text-slate-100 whitespace-pre-line font-medium">
                         {studentAns || "(Tidak dijawab)"}
                       </p>
@@ -2207,13 +2209,13 @@ export function CbtWorkspace({
                     {eq.tipe === "ESAI" && (
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
                         {eq.kunci_jawaban && (
-                          <span className="text-xs text-slate-500">
+                          <span className="text-[13px] text-slate-600 dark:text-slate-400">
                             Pedoman: {eq.kunci_jawaban}
                           </span>
                         )}
                         <div className="flex items-center gap-2">
-                          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                            Skor (0–{eq.poin}):
+                          <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300">
+                            Skor (<span className="num">0–{eq.poin}</span>):
                           </label>
                           <Input
                             type="number"
@@ -2226,7 +2228,7 @@ export function CbtWorkspace({
                                 [eq.id]: e.target.value,
                               }))
                             }
-                            className="w-24 h-9 rounded-xl font-mono text-sm"
+                            className="w-24 h-9 rounded-xl num text-sm"
                           />
                         </div>
                       </div>
@@ -2236,7 +2238,7 @@ export function CbtWorkspace({
               })}
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Catatan Guru (Opsional)
                 </label>
                 <Input

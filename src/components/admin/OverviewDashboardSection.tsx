@@ -144,19 +144,19 @@ export function OverviewDashboardSection({
         {/* Welcome Banner (V4-inspired clean typographic card) */}
         <section className="rounded-[28px] bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900 text-blue-700 dark:text-blue-300 font-mono text-xs font-bold">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900 text-blue-700 dark:text-blue-300 text-[13px] font-semibold tracking-[0.04em]">
               Kontrol Platform
             </span>
-            <span className="font-mono text-xs text-slate-500">
-              {metrics.sessionsToday} sesi belajar hari ini
+            <span className="text-[13px] text-slate-600 dark:text-slate-400">
+              <span className="num font-semibold">{metrics.sessionsToday}</span> sesi belajar hari ini
             </span>
           </div>
 
           <div className="space-y-1.5">
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
               Halo, {currentUserName || "Super Admin"}!
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+            <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
               {welcomeSummary} Pilih sekolah di bawah untuk meninjau daftar guru atau mengatur paket.
             </p>
           </div>
@@ -164,7 +164,7 @@ export function OverviewDashboardSection({
           <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
             <Link
               href="/super-admin/sekolah"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-4 min-h-[42px] text-xs font-bold shadow-xs transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-4 min-h-[42px] text-[13px] font-semibold shadow-xs transition-colors"
             >
               <span>Kelola Sekolah & Paket</span>
               <ArrowUpRight className="size-3.5" />
@@ -173,15 +173,15 @@ export function OverviewDashboardSection({
               type="button"
               variant="outline"
               onClick={onOpenCreateSchool}
-              className="rounded-xl min-h-[42px] text-xs font-semibold"
+              className="rounded-xl min-h-[42px] text-[13px] font-semibold"
             >
               <Plus className="size-3.5 mr-1.5" /> Tambah Sekolah
             </Button>
             <Link
               href="/super-admin/aktivitas"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 px-3.5 min-h-[42px] text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 px-3.5 min-h-[42px] text-[13px] font-semibold transition-colors"
             >
-              <span>Riwayat Aktivitas ({auditLogs.length})</span>
+              <span>Riwayat Aktivitas (<span className="num">{auditLogs.length}</span>)</span>
             </Link>
           </div>
         </section>
@@ -192,14 +192,14 @@ export function OverviewDashboardSection({
             href="/super-admin/sekolah"
             className="rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 p-4 shadow-2xs transition-colors space-y-1 flex flex-col justify-between"
           >
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+            <span className="block text-[13px] font-semibold uppercase tracking-[0.04em] text-slate-600 dark:text-slate-400 whitespace-nowrap">
               Total Sekolah
             </span>
-            <p className="font-mono text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums">
+            <p className="num text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
               {metrics.totalSchools}
             </p>
-            <p className="text-[11px] text-slate-500 leading-snug">
-              {metrics.licensedSchoolsCount} berbayar • {freeOrTrialSchools} trial
+            <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-snug">
+              <span className="num">{metrics.licensedSchoolsCount}</span> berbayar • <span className="num">{freeOrTrialSchools}</span> trial
             </p>
           </Link>
 
@@ -207,14 +207,14 @@ export function OverviewDashboardSection({
             href="/super-admin/pengguna"
             className="rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 p-4 shadow-2xs transition-colors space-y-1 flex flex-col justify-between"
           >
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+            <span className="block text-[13px] font-semibold uppercase tracking-[0.04em] text-slate-600 dark:text-slate-400 whitespace-nowrap">
               Total Siswa
             </span>
-            <p className="font-mono text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums">
+            <p className="num text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
               {metrics.totalStudents}
             </p>
-            <p className="text-[11px] text-slate-500 leading-snug">
-              {metrics.totalTeachers} guru • {metrics.totalClasses} kelas
+            <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-snug">
+              <span className="num">{metrics.totalTeachers}</span> guru • <span className="num">{metrics.totalClasses}</span> kelas
             </p>
           </Link>
 
@@ -226,30 +226,30 @@ export function OverviewDashboardSection({
                 : "border-slate-200/80 dark:border-slate-800 hover:border-slate-300"
             }`}
           >
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+            <span className="block text-[13px] font-semibold uppercase tracking-[0.04em] text-slate-600 dark:text-slate-400 whitespace-nowrap">
               Perlu Dicek
             </span>
             <p
-              className={`font-mono text-2xl sm:text-3xl font-black tabular-nums ${
+              className={`num text-2xl sm:text-3xl font-bold ${
                 followUpTotal > 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-900 dark:text-white"
               }`}
             >
               {followUpTotal}
             </p>
-            <p className="text-[11px] text-slate-500 leading-snug">
-              {metrics.expiringSoonTeachers.length} trial • {attentionSchools.length} nonaktif
+            <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-snug">
+              <span className="num">{metrics.expiringSoonTeachers.length}</span> trial • <span className="num">{attentionSchools.length}</span> nonaktif
             </p>
           </a>
 
           <div className="rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 p-4 shadow-2xs space-y-1 flex flex-col justify-between">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+            <span className="block text-[13px] font-semibold uppercase tracking-[0.04em] text-slate-600 dark:text-slate-400 whitespace-nowrap">
               Total Pemasukan
             </span>
-            <p className="font-mono text-xl sm:text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+            <p className="num text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
               {formatRupiah(metrics.estimatedTotalMrr)}
             </p>
-            <p className="text-[11px] text-slate-500 leading-snug">
-              {metrics.activeCbtExams} CBT aktif
+            <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-snug">
+              <span className="num">{metrics.activeCbtExams}</span> CBT aktif
             </p>
           </div>
         </section>
@@ -263,13 +263,13 @@ export function OverviewDashboardSection({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <AlertCircle className="size-4 text-amber-600 shrink-0" />
-                <h2 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
                   Perlu Tindak Lanjut ({followUpTotal})
                 </h2>
               </div>
               <Link
                 href="/super-admin/pengguna"
-                className="text-xs font-semibold text-blue-600 hover:underline"
+                className="text-[13px] font-semibold text-blue-600 hover:underline"
               >
                 Lihat Semua Guru
               </Link>
@@ -282,10 +282,10 @@ export function OverviewDashboardSection({
                   className="rounded-xl border border-amber-200/70 dark:border-amber-900/60 bg-amber-50/40 dark:bg-amber-950/20 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <span className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white">
+                    <span className="font-semibold text-[13px] sm:text-sm text-slate-900 dark:text-white">
                       {school.nama}
                     </span>
-                    <span className="ml-2 text-[11px] font-semibold text-rose-700 dark:text-rose-300">
+                    <span className="ml-2 text-[13px] font-semibold text-rose-700 dark:text-rose-300">
                       ({reason})
                     </span>
                   </div>
@@ -296,7 +296,7 @@ export function OverviewDashboardSection({
                         size="sm"
                         disabled={busySchoolId === school.id}
                         onClick={() => onToggleSchoolStatus(school)}
-                        className="rounded-xl text-xs min-h-[34px] bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="rounded-xl text-[13px] min-h-[34px] bg-emerald-600 hover:bg-emerald-700 text-white"
                       >
                         Aktifkan Kembali
                       </Button>
@@ -305,7 +305,7 @@ export function OverviewDashboardSection({
                         type="button"
                         size="sm"
                         onClick={() => onOpenSchoolLicense(school)}
-                        className="rounded-xl text-xs min-h-[34px] bg-blue-600 hover:bg-blue-700 text-white"
+                        className="rounded-xl text-[13px] min-h-[34px] bg-blue-600 hover:bg-blue-700 text-white"
                       >
                         Perpanjang Paket
                       </Button>
@@ -321,16 +321,16 @@ export function OverviewDashboardSection({
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white">
+                      <span className="font-semibold text-[13px] sm:text-sm text-slate-900 dark:text-white">
                         {teacher.nama_lengkap}
                       </span>
                       <span
-                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${effective.badgeClass}`}
+                        className={`text-[13px] font-semibold tracking-[0.04em] px-2 py-0.5 rounded-full border ${effective.badgeClass}`}
                       >
                         {effective.label}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 truncate">
+                    <p className="text-[13px] text-slate-600 dark:text-slate-400 truncate">
                       {teacher.email} • {teacher.school_nama ?? "Guru Mandiri"}
                     </p>
                   </div>
@@ -341,7 +341,7 @@ export function OverviewDashboardSection({
                       variant="outline"
                       disabled={busyTeacherId === teacher.id}
                       onClick={() => onExtendTrial(teacher, 30)}
-                      className="rounded-xl text-xs min-h-[34px]"
+                      className="rounded-xl text-[13px] min-h-[34px]"
                     >
                       +30 Hari Uji Coba
                     </Button>
@@ -350,7 +350,7 @@ export function OverviewDashboardSection({
                       size="sm"
                       disabled={busyTeacherId === teacher.id}
                       onClick={() => onActivateTeacherPro(teacher)}
-                      className="rounded-xl text-xs min-h-[34px] bg-blue-600 hover:bg-blue-700 text-white"
+                      className="rounded-xl text-[13px] min-h-[34px] bg-blue-600 hover:bg-blue-700 text-white"
                     >
                       Aktifkan Pro
                     </Button>
@@ -368,16 +368,16 @@ export function OverviewDashboardSection({
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
                 Daftar Sekolah
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-[13px] text-slate-600 dark:text-slate-400 mt-0.5">
                 Klik tombol titik tiga (⋮) untuk meninjau daftar guru, mengatur paket, atau mengubah profil sekolah.
               </p>
             </div>
             <Link
               href="/super-admin/sekolah"
-              className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 shrink-0 min-h-[32px]"
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-blue-600 hover:text-blue-700 shrink-0 min-h-[32px]"
             >
               <span>Kelola Semua</span>
               <ChevronRight className="size-3.5" />
@@ -386,14 +386,14 @@ export function OverviewDashboardSection({
 
           {displayedSchools.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center space-y-3">
-              <p className="text-xs sm:text-sm text-slate-500">
+              <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-400">
                 Belum ada sekolah terdaftar. Daftarkan sekolah pertama Anda untuk mulai mengelola paket.
               </p>
               <Button
                 type="button"
                 size="sm"
                 onClick={onOpenCreateSchool}
-                className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white min-h-[40px] text-xs"
+                className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white min-h-[40px] text-[13px]"
               >
                 <Plus className="size-4 mr-1.5" /> Tambah Sekolah
               </Button>
@@ -404,11 +404,11 @@ export function OverviewDashboardSection({
               <div className="hidden md:block">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-100 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      <th className="pb-2.5 font-bold">Sekolah</th>
-                      <th className="pb-2.5 font-bold">Paket</th>
-                      <th className="pb-2.5 font-bold">Skala</th>
-                      <th className="pb-2.5 font-bold text-right">Aksi</th>
+                    <tr className="border-b border-slate-100 dark:border-slate-800 text-[13px] font-semibold uppercase tracking-[0.04em] text-slate-600 dark:text-slate-400">
+                      <th className="pb-2.5 font-semibold">Sekolah</th>
+                      <th className="pb-2.5 font-semibold">Paket</th>
+                      <th className="pb-2.5 font-semibold">Skala</th>
+                      <th className="pb-2.5 font-semibold text-right">Aksi</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
@@ -431,17 +431,17 @@ export function OverviewDashboardSection({
                               onClick={() => onInspectSchool(school)}
                               className="text-left group cursor-pointer"
                             >
-                              <span className="font-bold text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors block">
+                              <span className="font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors block">
                                 {school.nama}
                               </span>
-                              <span className="text-[11px] text-slate-500 block">
-                                {school.jenjang} • NPSN: {school.npsn || "-"}
+                              <span className="text-[13px] text-slate-600 dark:text-slate-400 block">
+                                {school.jenjang} • NPSN: <span className="num">{school.npsn || "-"}</span>
                               </span>
                             </button>
                           </td>
                           <td className="py-3 pr-3">
                             <span
-                              className={`text-xs font-semibold ${
+                              className={`text-[13px] font-semibold ${
                                 isSuspended
                                   ? "text-rose-600 dark:text-rose-400"
                                   : isLicensed
@@ -452,8 +452,8 @@ export function OverviewDashboardSection({
                               {planLabel}
                             </span>
                           </td>
-                          <td className="py-3 pr-3 font-mono text-xs text-slate-600 dark:text-slate-300">
-                            {school.student_count} siswa • {school.teacher_count} guru
+                          <td className="py-3 pr-3 text-[13px] text-slate-600 dark:text-slate-300">
+                            <span className="num font-semibold">{school.student_count}</span> siswa • <span className="num font-semibold">{school.teacher_count}</span> guru
                           </td>
                           <td className="py-3 text-right relative">
                             <button
@@ -469,7 +469,7 @@ export function OverviewDashboardSection({
                             </button>
 
                             {menuOpen && (
-                              <div className="absolute right-0 top-11 z-50 w-48 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl ring-1 ring-slate-200/80 dark:ring-slate-700 p-1.5 text-left text-xs">
+                              <div className="absolute right-0 top-11 z-50 w-48 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl ring-1 ring-slate-200/80 dark:ring-slate-700 p-1.5 text-left text-[13px]">
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -541,15 +541,15 @@ export function OverviewDashboardSection({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h3 className="font-bold text-sm text-slate-900 dark:text-white truncate">
+                        <h3 className="font-semibold text-sm text-slate-900 dark:text-white truncate">
                           {school.nama}
                         </h3>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[13px] text-slate-600 dark:text-slate-400">
                           {school.jenjang} • {resolveSchoolPlanLabel(school.subscription)}
                         </p>
                       </div>
-                      <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300 shrink-0">
-                        {school.student_count} siswa • {school.teacher_count} guru
+                      <span className="text-[13px] text-slate-600 dark:text-slate-300 shrink-0">
+                        <span className="num font-semibold">{school.student_count}</span> siswa • <span className="num font-semibold">{school.teacher_count}</span> guru
                       </span>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
@@ -558,7 +558,7 @@ export function OverviewDashboardSection({
                         variant="outline"
                         size="sm"
                         onClick={() => onInspectSchool(school)}
-                        className="rounded-xl min-h-[40px] text-xs"
+                        className="rounded-xl min-h-[40px] text-[13px]"
                       >
                         <Eye className="size-3.5 mr-1" /> Tinjau Isi
                       </Button>
@@ -566,7 +566,7 @@ export function OverviewDashboardSection({
                         type="button"
                         size="sm"
                         onClick={() => onOpenSchoolLicense(school)}
-                        className="rounded-xl min-h-[40px] text-xs bg-blue-600 hover:bg-blue-700 text-white"
+                        className="rounded-xl min-h-[40px] text-[13px] bg-blue-600 hover:bg-blue-700 text-white"
                       >
                         <GraduationCap className="size-3.5 mr-1" /> Atur Paket
                       </Button>
@@ -587,16 +587,16 @@ export function OverviewDashboardSection({
             <div>
               <div className="flex items-center gap-2">
                 <BarChart3 className="size-4.5 text-blue-600 shrink-0" />
-                <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                   Trafik Pengguna Aktif
                 </h2>
               </div>
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-[13px] text-slate-600 dark:text-slate-400 mt-0.5">
                 Pengguna unik aktif per hari (30 hari terakhir)
               </p>
             </div>
-            <span className="font-mono text-[11px] font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 rounded-full shrink-0">
-              {activeUsers30d} pengguna
+            <span className="text-[13px] font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 rounded-full shrink-0">
+              <span className="num">{activeUsers30d}</span> pengguna
             </span>
           </div>
 
@@ -636,7 +636,7 @@ export function OverviewDashboardSection({
                     x={pt.x}
                     y={Math.max(14, pt.y - 9)}
                     textAnchor="middle"
-                    className={`text-[10px] font-mono font-bold ${
+                    className={`text-[13px] num font-bold ${
                       pt.isPeak
                         ? "fill-blue-700 dark:fill-blue-300"
                         : "fill-slate-700 dark:fill-slate-300"
@@ -648,10 +648,10 @@ export function OverviewDashboardSection({
                     x={pt.x}
                     y="124"
                     textAnchor="middle"
-                    className={`text-[10px] ${
+                    className={`text-[13px] ${
                       pt.isPeak
-                        ? "fill-blue-700 dark:fill-blue-300 font-bold"
-                        : "fill-slate-500 font-medium"
+                        ? "fill-blue-700 dark:fill-blue-300 font-semibold"
+                        : "fill-slate-600 dark:fill-slate-400 font-medium"
                     }`}
                   >
                     {pt.shortDay}
@@ -661,19 +661,19 @@ export function OverviewDashboardSection({
             </svg>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="grid grid-cols-2 gap-2 text-[13px] pt-2 border-t border-slate-100 dark:border-slate-800">
             <div>
-              <span className="text-slate-500 block">Hari Trafik Tertinggi</span>
-              <strong className="text-slate-900 dark:text-white">
+              <span className="text-slate-600 dark:text-slate-400 block">Hari Trafik Tertinggi</span>
+              <strong className="text-slate-900 dark:text-white font-semibold">
                 {traffic.peakCount > 0
                   ? `${traffic.peakDayLabel} (${traffic.peakCount})`
                   : traffic.peakDayLabel}
               </strong>
             </div>
             <div className="text-right">
-              <span className="text-slate-500 block">Aktif Hari Ini</span>
-              <strong className="font-mono text-blue-600 dark:text-blue-400">
-                {activeUsersToday} pengguna
+              <span className="text-slate-600 dark:text-slate-400 block">Aktif Hari Ini</span>
+              <strong className="text-blue-600 dark:text-blue-400 font-semibold">
+                <span className="num">{activeUsersToday}</span> pengguna
               </strong>
             </div>
           </div>
@@ -682,40 +682,40 @@ export function OverviewDashboardSection({
         {/* Ringkasan Platform (V4 compact real-data widget) */}
         <section className="rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               Ringkasan Platform
             </h2>
-            <span className="font-mono text-[11px] text-slate-400">Data Riil</span>
+            <span className="text-[13px] font-semibold tracking-[0.04em] text-slate-600 dark:text-slate-400">Data Riil</span>
           </div>
 
-          <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800 text-[13px]">
             <div className="py-2 flex items-center justify-between">
-              <span className="text-slate-500">Sesi KBM Tercatat</span>
-              <strong className="font-mono text-slate-900 dark:text-white">
+              <span className="text-slate-600 dark:text-slate-400">Sesi KBM Tercatat</span>
+              <strong className="num text-slate-900 dark:text-white">
                 {totalSessionsCount}
               </strong>
             </div>
             <div className="py-2 flex items-center justify-between">
-              <span className="text-slate-500">Kehadiran Tercatat</span>
-              <strong className="font-mono text-slate-900 dark:text-white">
+              <span className="text-slate-600 dark:text-slate-400">Kehadiran Tercatat</span>
+              <strong className="num text-slate-900 dark:text-white">
                 {attendanceMetrics.hadirRate !== null ? `${attendanceMetrics.hadirRate}%` : "Belum ada"}
               </strong>
             </div>
             <div className="py-2 flex items-center justify-between">
-              <span className="text-slate-500">Ujian CBT</span>
-              <strong className="font-mono text-slate-900 dark:text-white">
-                {metrics.activeCbtExams} aktif / {totalCbtExamsCount}
+              <span className="text-slate-600 dark:text-slate-400">Ujian CBT</span>
+              <strong className="text-slate-900 dark:text-white font-semibold">
+                <span className="num">{metrics.activeCbtExams}</span> aktif / <span className="num">{totalCbtExamsCount}</span>
               </strong>
             </div>
             <div className="py-2 flex items-center justify-between">
-              <span className="text-slate-500">Wali Murid</span>
-              <strong className="font-mono text-slate-900 dark:text-white">
+              <span className="text-slate-600 dark:text-slate-400">Wali Murid</span>
+              <strong className="num text-slate-900 dark:text-white">
                 {metrics.totalGuardians}
               </strong>
             </div>
             <div className="py-2 flex items-center justify-between">
-              <span className="text-slate-500">Alokasi Insentif Guru</span>
-              <strong className="font-mono text-emerald-600 dark:text-emerald-400">
+              <span className="text-slate-600 dark:text-slate-400">Alokasi Insentif Guru</span>
+              <strong className="num text-emerald-600 dark:text-emerald-400">
                 {formatRupiah(metrics.totalTeacherIncentivePool)}
               </strong>
             </div>
@@ -728,11 +728,11 @@ export function OverviewDashboardSection({
           className="rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               Catatan Aktivitas
             </h2>
 
-            <div className="inline-flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 text-[11px] font-semibold">
+            <div className="inline-flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 text-[13px] font-semibold">
               {(
                 [
                   { id: "ALL", label: "Semua" },
@@ -750,7 +750,7 @@ export function OverviewDashboardSection({
                   className={`px-2 py-1 rounded-lg transition-colors cursor-pointer ${
                     logTargetFilter === tab.id
                       ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs"
-                      : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                   }`}
                 >
                   {tab.label}
@@ -760,7 +760,7 @@ export function OverviewDashboardSection({
           </div>
 
           {pagedLogs.items.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-700 p-4 text-xs text-slate-500 leading-relaxed">
+            <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-700 p-4 text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">
               Belum ada catatan perubahan paket atau sekolah. Setiap perubahan yang Anda simpan akan muncul di sini.
             </div>
           ) : (
@@ -775,24 +775,24 @@ export function OverviewDashboardSection({
                   >
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[11px] font-bold text-blue-700 dark:text-blue-400">
+                        <span className="text-[13px] font-semibold text-blue-700 dark:text-blue-400">
                           {actionLabels[log.action] ?? log.action}
                         </span>
-                        <span className="text-[10px] font-semibold text-slate-500">
+                        <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-400">
                           • {log.target_type === "SCHOOL" ? "Sekolah" : "Guru"}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
-                        {formatAuditLogSummary(log)} • {formatTimestamp(log.created_at)}
+                      <p className="text-[13px] text-slate-600 dark:text-slate-400 truncate">
+                        {formatAuditLogSummary(log)} • <span className="num">{formatTimestamp(log.created_at)}</span>
                       </p>
                     </div>
-                    <ChevronRight className="size-3.5 text-slate-400 shrink-0" />
+                    <ChevronRight className="size-3.5 text-slate-500 shrink-0" />
                   </button>
                 ))}
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
-                <span className="font-mono text-[11px] text-slate-500">
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-[13px]">
+                <span className="num text-[13px] text-slate-600 dark:text-slate-400">
                   {pagedLogs.page} / {pagedLogs.totalPages}
                 </span>
                 <div className="flex items-center gap-1.5">

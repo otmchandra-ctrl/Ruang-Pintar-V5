@@ -326,7 +326,7 @@ export function ScheduleManager({
       <div className="max-w-4xl mx-auto py-8">
         <div className="rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 p-10 text-center space-y-3">
           <School className="size-10 text-blue-600 mx-auto" />
-          <h1 className="font-display text-xl font-extrabold text-slate-900 dark:text-white">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
             Buat Kelas Terlebih Dahulu
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
@@ -335,7 +335,7 @@ export function ScheduleManager({
           <div className="pt-2">
             <Link
               href="/kelas-saya"
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-xs font-bold shadow-sm"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-[13px] font-semibold shadow-sm"
             >
               <Plus className="size-4" />
               <span>Buka Kelas Saya</span>
@@ -350,7 +350,7 @@ export function ScheduleManager({
     <div className="max-w-7xl mx-auto py-4 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
             Jadwal Mengajar Guru
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -380,7 +380,7 @@ export function ScheduleManager({
               <div className="size-8 rounded-xl bg-blue-600 text-white flex items-center justify-center">
                 {editingId ? <Pencil className="size-4" /> : <Plus className="size-4" />}
               </div>
-              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                 {editingId ? "Edit Sesi Jadwal" : "Tambah Jadwal Mengajar"}
               </h2>
             </div>
@@ -389,7 +389,7 @@ export function ScheduleManager({
               <button
                 type="button"
                 onClick={resetForm}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer"
               >
                 <X className="size-3.5" />
                 <span>Batal</span>
@@ -401,7 +401,7 @@ export function ScheduleManager({
             <div>
               <label
                 htmlFor="schedule-class"
-                className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
               >
                 Kelas &amp; Mata Pelajaran
               </label>
@@ -410,7 +410,7 @@ export function ScheduleManager({
                 value={classId}
                 onChange={(e) => handleClassChange(e.target.value)}
                 disabled={isSaving}
-                className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-[13px] sm:text-sm font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
               >
                 {classes.map((cls) => (
                   <option key={cls.id} value={cls.id}>
@@ -432,7 +432,7 @@ export function ScheduleManager({
             <div>
               <label
                 htmlFor="schedule-room"
-                className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
               >
                 Ruang / Lokasi (Opsional)
               </label>
@@ -456,10 +456,10 @@ export function ScheduleManager({
         <div className="lg:col-span-7 rounded-[24px] bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                 Daftar Jadwal Mingguan ({schedules.length})
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-[13px] text-slate-600 dark:text-slate-400">
                 Otomatis terhubung ke kotak Jadwal Mengajar di Dashboard dan Presensi.
               </p>
             </div>
@@ -470,7 +470,7 @@ export function ScheduleManager({
             <button
               type="button"
               onClick={() => setSelectedDayFilter("ALL")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${
                 selectedDayFilter === "ALL"
                   ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white"
                   : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"
@@ -486,7 +486,7 @@ export function ScheduleManager({
                   key={opt.value}
                   type="button"
                   onClick={() => setSelectedDayFilter(opt.value)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${
                     active
                       ? "bg-blue-600 text-white border-blue-600"
                       : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-300"
@@ -500,13 +500,13 @@ export function ScheduleManager({
 
           {visibleSchedules.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-8 text-center space-y-2">
-              <Calendar className="size-9 text-slate-400 mx-auto" />
-              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+              <Calendar className="size-9 text-slate-500 mx-auto" />
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                 {selectedDayFilter === "ALL"
                   ? "Belum Ada Jadwal Mengajar"
                   : `Tidak Ada Jadwal di Hari ${HARI_LABELS[selectedDayFilter]}`}
               </p>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              <p className="text-[13px] text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
                 Pilih kelas, tambahkan hari &amp; jam mengajar di sebelah kiri, lalu klik Simpan Jadwal.
               </p>
             </div>
@@ -531,27 +531,27 @@ export function ScheduleManager({
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider">
+                        <span className="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[13px] font-semibold uppercase tracking-[0.04em]">
                           {HARI_LABELS[item.hari]}
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800 text-[13px] font-semibold tracking-[0.04em]">
                           {formatJamKeLabel(item.jam_ke_mulai, item.jam_ke_selesai)}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
+                        <span className="inline-flex items-center gap-1 text-[13px] num font-semibold text-slate-700 dark:text-slate-300">
                           <Clock className="size-3.5 text-blue-600" />
                           {item.jam_mulai} – {item.jam_selesai} WIB
                         </span>
-                        <span className="text-[11px] text-slate-500">
+                        <span className="text-[13px] text-slate-600 dark:text-slate-400">
                           ({jpSesi} JP • {menitSesi} mnt)
                         </span>
                       </div>
 
-                      <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                         {cls ? `${cls.nama_kelas} — ${cls.mata_pelajaran}` : "Kelas"}
                       </p>
 
                       {item.ruangan && (
-                        <p className="text-xs text-slate-500 flex items-center gap-1">
+                        <p className="text-[13px] text-slate-600 dark:text-slate-400 flex items-center gap-1">
                           <MapPin className="size-3.5 shrink-0" />
                           <span>{item.ruangan}</span>
                         </p>

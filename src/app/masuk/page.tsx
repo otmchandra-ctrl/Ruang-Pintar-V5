@@ -21,7 +21,7 @@ export default function MasukPage() {
     >
       <Suspense
         fallback={
-          <div className="py-8 text-center text-sm text-slate-500">
+          <div className="py-8 text-center text-sm text-slate-600">
             Memuat formulir masuk...
           </div>
         }

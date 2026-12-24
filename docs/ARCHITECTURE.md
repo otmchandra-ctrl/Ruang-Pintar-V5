@@ -23,7 +23,7 @@
 - `src/lib/auth/validation.ts` — Validasi input form, aturan password kuat, sanitasi `next` redirect path, serta helper kalkulasi sisa hari Trial 30 Hari.
 - `src/lib/auth/onboarding.ts` — Logika *profile provisioning* dan pencarian/pembuatan sekolah.
 - **Rute Publik & Auth:**
-  - `/masuk` (`src/app/masuk/page.tsx`) — Login form + tombol Google OAuth.
+  - `/masuk` (`src/app/masuk/page.tsx`) — Login form **Guru & Wali** (+ Google OAuth) serta tab **Siswa** (`Kode Siswa`/`NISN` + Kata Sandi).
   - `/daftar` (`src/app/daftar/page.tsx`) — Registrasi Guru Mandiri / Wali Murid + tombol Google OAuth.
   - `/lupa-sandi` (`src/app/lupa-sandi/page.tsx`) — Permintaan email reset kata sandi.
   - `/atur-ulang-sandi` (`src/app/atur-ulang-sandi/page.tsx`) — Pembaruan kata sandi setelah klik tautan email.
@@ -33,7 +33,7 @@
   - `/lengkapi-profil` (`src/app/lengkapi-profil/page.tsx`) — Menuntaskan peran & sekolah untuk pengguna Google baru.
   - `/dashboard` (`src/app/dashboard/page.tsx`) — Workspace terpadu dengan `AcademicShell`, `TeacherDashboard` (Teaching Command Center), dan `GuardianDashboard`.
   - `/kelas-saya` & `/data-siswa` — Manajemen kelas/rombel dan daftar siswa nyata guru di Supabase.
-  - `/profil`, `/api/auth/logout`, `/super-admin` (kokpit Super Admin SaaS khusus pemilik platform), `/ujian/[kode]` (portal CBT siswa via kode ruang & token akses), serta halaman modul terarah (`/materi`, `/presensi-kelas`, `/sesi-pembelajaran`, `/penilaian`, `/cbt-ujian`, `/pengumuman`, `/jadwal-saya`, `/kalender-akademik`, `/bantuan`).
+  - `/profil`, `/api/auth/logout`, `/api/student/login`, `/api/student/logout`, `/portal-siswa` (Dashboard Siswa untuk melihat profil kelas, persentase kehadiran real-time, riwayat pertemuan, jadwal, dan ujian CBT aktif), `/super-admin` (kokpit Super Admin SaaS khusus pemilik platform), `/ujian/[kode]` (portal CBT siswa via kode ruang & token akses), serta halaman modul terarah (`/materi`, `/presensi-kelas`, `/sesi-pembelajaran`, `/penilaian`, `/cbt-ujian`, `/pengumuman`, `/jadwal-saya`, `/kalender-akademik`, `/bantuan`).
 
 ## 3. Alur Data & Autentikasi
 1. **Login / Daftar dengan Google:**
@@ -57,6 +57,7 @@
 - **`public.assignments` & `public.assignment_submissions`** (`0010_assignments_and_submissions.sql`): penugasan per kelas (tenggat tanggal + jam 24H WIB, tautan opsional ke `public.assessments`) dan status pengumpulan/nilai per siswa di bawah proteksi RLS.
 - **`public.cbt_question_bank`, `public.cbt_exams`, `public.cbt_exam_questions`, `public.cbt_attempts`** (`0011_cbt_bank_and_exams.sql`): bank soal guru (PG, Benar/Salah, Esai), paket ujian CBT dengan jadwal 24H WIB & token akses, serta hasil/log pengawasan siswa di bawah RLS guru plus 3 RPC `SECURITY DEFINER` (`get_cbt_exam_portal_info`, `start_cbt_exam_session`, `submit_cbt_exam_attempt`) untuk portal siswa `/ujian/[kode]`.
 - **`public.platform_admins`, `public.school_subscriptions`, `public.teacher_subscriptions`, `public.admin_audit_logs`** (`0012_super_admin_saas.sql` & `0013_super_admin_analytics_and_controls.sql`): kontrol akses Super Admin SaaS terpisah, langganan sekolah (termasuk alokasi insentif guru), langganan guru mandiri, log aktivitas admin, serta RPC `get_super_admin_overview` (termasuk analitik KBM Sen–Sab, ringkasan kehadiran ekosistem, CBT/sesi, dan direktori guru/wali murid) dan `super_admin_merge_schools`.
+- **`public.student_credentials` & `public.student_sessions`** (`0015_student_accounts_and_portal.sql`): kredensial login siswa (`kode_siswa` unik + hash bcrypt `pin_hash` + `is_active`) dan sesi cookie `HttpOnly` (`token_hash` SHA-256) yang dikelola penuh oleh guru via RPC terautentikasi (`teacher_set_student_password`, `teacher_bulk_generate_student_accounts`, `teacher_toggle_student_account`, `teacher_get_class_student_accounts`) dan diakses siswa via RPC portal (`student_login_portal`, `student_get_portal_dashboard`, `student_logout_portal`).
 
 ## 5. Variabel Lingkungan (`Environment Variables`)
 - `NEXT_PUBLIC_SUPABASE_URL` — URL project Supabase (wajib untuk auth & DB aktif).

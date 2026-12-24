@@ -87,10 +87,10 @@ export function ThemeSwitcher() {
       {isOpen && (
         <div className="fixed sm:absolute right-4 sm:right-0 top-[5.25rem] sm:top-full mt-0 sm:mt-2 w-[calc(100vw-2rem)] max-w-xs sm:w-64 origin-top-right rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 shadow-2xl p-1.5 z-50">
           <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">
-            <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
+            <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-200 block">
               Mode Tampilan
             </span>
-            <span className="text-[10px] text-slate-400 dark:text-slate-500">
+            <span className="text-[13px] text-slate-600 dark:text-slate-400">
               Sesuaikan dengan kenyamanan penglihatan Anda
             </span>
           </div>
@@ -123,15 +123,15 @@ export function ThemeSwitcher() {
                       {opt.icon}
                     </div>
                     <div>
-                      <div className="text-xs font-bold leading-tight flex items-center gap-1.5">
+                      <div className="text-[13px] font-semibold leading-tight flex items-center gap-1.5">
                         <span>{opt.label}</span>
                         {opt.mode === "auto" && (
-                          <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300">
+                          <span className="text-[13px] font-semibold px-1.5 py-0.2 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300">
                             Auto
                           </span>
                         )}
                       </div>
-                      <div className="text-[10px] text-slate-400 dark:text-slate-500 leading-tight mt-0.5">
+                      <div className="text-[13px] text-slate-600 dark:text-slate-400 leading-tight mt-0.5">
                         {opt.desc}
                       </div>
                     </div>

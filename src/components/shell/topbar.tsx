@@ -114,7 +114,7 @@ export function Topbar({
                   ) : (
                     <Link
                       href={item.href}
-                      className="font-medium text-slate-500 hover:text-blue-600 dark:text-slate-400"
+                      className="font-medium text-slate-600 hover:text-blue-600 dark:text-slate-400"
                     >
                       {item.label}
                     </Link>
@@ -123,7 +123,7 @@ export function Topbar({
               ))}
             </nav>
           ) : (
-            <span className="text-base font-bold tracking-tight text-slate-800 dark:text-slate-100">
+            <span className="text-base font-bold text-slate-800 dark:text-slate-100">
               {resolvedBreadcrumbs[0]?.label || "Dashboard"}
             </span>
           )}
@@ -133,12 +133,12 @@ export function Topbar({
       {user.role === "TEACHER" && !user.is_super_admin && (
         <div className="hidden lg:flex items-center flex-1 max-w-xs xl:max-w-sm mx-4">
           <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500 pointer-events-none" />
             <input
               type="search"
               placeholder="Cari kelas, siswa, atau materi..."
               aria-label="Cari kelas, siswa, atau materi"
-              className="w-full pl-8.5 pr-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all"
+              className="w-full pl-8.5 pr-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-white/10 text-[13px] text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && e.currentTarget.value.trim()) {
                   router.push(`/kelas-saya?q=${encodeURIComponent(e.currentTarget.value.trim())}`);

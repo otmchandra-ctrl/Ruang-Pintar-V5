@@ -79,14 +79,14 @@ export function UserMenu({ user }: { user: ShellUser }) {
           {user.avatar_id ? (
             <span aria-hidden="true">{avatar.symbol}</span>
           ) : (
-            <span className="text-xs font-extrabold">{initials}</span>
+            <span className="text-[13px] font-bold">{initials}</span>
           )}
         </div>
         <div className="hidden sm:flex flex-col text-left">
-          <span className="text-xs font-bold text-slate-800 dark:text-slate-200 leading-tight max-w-[140px] truncate">
+          <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-200 leading-tight max-w-[140px] truncate">
             {user.nama_lengkap}
           </span>
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium leading-tight">
+          <span className="text-[13px] text-slate-600 dark:text-slate-400 font-normal leading-tight">
             {roleMeta.label}
           </span>
         </div>
@@ -106,18 +106,18 @@ export function UserMenu({ user }: { user: ShellUser }) {
               {user.avatar_id ? (
                 <span aria-hidden="true">{avatar.symbol}</span>
               ) : (
-                <span className="text-xs font-extrabold">{initials}</span>
+                <span className="text-[13px] font-bold">{initials}</span>
               )}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between mb-0.5">
-                <span className="text-[10px] font-medium text-slate-400">Akun Aktif</span>
+                <span className="text-[13px] font-normal text-slate-600 dark:text-slate-400">Akun Aktif</span>
                 <Badge variant={roleMeta.variant}>{roleMeta.label}</Badge>
               </div>
-              <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+              <p className="text-[13px] font-semibold text-slate-900 dark:text-slate-100 truncate">
                 {user.nama_lengkap}
               </p>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-[13px] text-slate-600 dark:text-slate-400 truncate">
                 {user.email}
               </p>
             </div>
@@ -132,7 +132,7 @@ export function UserMenu({ user }: { user: ShellUser }) {
               <div className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400">
                 <User className="h-4 w-4" />
               </div>
-              <span className="text-xs font-semibold">Profil Saya</span>
+              <span className="text-[13px] font-semibold">Profil Saya</span>
             </Link>
 
             <Link
@@ -143,7 +143,7 @@ export function UserMenu({ user }: { user: ShellUser }) {
               <div className="h-7 w-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400">
                 <KeyRound className="h-4 w-4" />
               </div>
-              <span className="text-xs font-semibold">Atur Kata Sandi</span>
+              <span className="text-[13px] font-semibold">Atur Kata Sandi</span>
             </Link>
 
             <div className="border-t border-slate-100 dark:border-slate-800 my-1 pt-1" />
@@ -159,7 +159,7 @@ export function UserMenu({ user }: { user: ShellUser }) {
               <div className="h-7 w-7 rounded-lg bg-red-50 dark:bg-red-950/50 flex items-center justify-center text-red-500">
                 <Power className="h-4 w-4" />
               </div>
-              <span className="text-xs font-semibold">Keluar dari Akun</span>
+              <span className="text-[13px] font-semibold">Keluar dari Akun</span>
             </button>
           </div>
         </div>
@@ -194,11 +194,11 @@ export function UserMenu({ user }: { user: ShellUser }) {
 
               <h3
                 id="logout-modal-title"
-                className="text-lg font-bold text-slate-900 dark:text-white mb-1.5"
+                className="text-lg font-semibold text-slate-900 dark:text-white mb-1.5"
               >
                 Konfirmasi Keluar
               </h3>
-              <p className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed mb-5 max-w-xs">
+              <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-normal mb-5 max-w-xs">
                 Apakah Anda yakin ingin keluar dari sesi akun Ruang Pintar?
               </p>
 
@@ -206,14 +206,14 @@ export function UserMenu({ user }: { user: ShellUser }) {
                 <button
                   type="button"
                   onClick={() => setIsLogoutModalOpen(false)}
-                  className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-[13px] font-semibold cursor-pointer"
+                  className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-[13px] font-semibold cursor-pointer"
                 >
                   Batal
                 </button>
                 <form action="/api/auth/logout" method="POST" className="flex-1">
                   <button
                     type="submit"
-                    className="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-[13px] font-semibold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[13px] font-semibold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Power className="h-4 w-4" />
                     Ya, Keluar

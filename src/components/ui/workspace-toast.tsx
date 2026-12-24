@@ -130,11 +130,11 @@ export function WorkspaceToastProvider({ children }: { children: React.ReactNode
                 <Icon className="size-4.5" />
               </div>
               <div className="min-w-0 flex-1 space-y-0.5">
-                <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
+                <p className="text-[13px] sm:text-sm font-semibold text-slate-900 dark:text-white leading-snug">
                   {item.title}
                 </p>
                 {item.description && (
-                  <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-normal">
                     {item.description}
                   </p>
                 )}

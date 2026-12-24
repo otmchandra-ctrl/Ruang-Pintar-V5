@@ -34,19 +34,19 @@ export function TimePicker24H({
     <div>
       <label
         htmlFor={`${id}-hour`}
-        className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+        className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
       >
         {label}
       </label>
       <div className="flex items-center gap-1 h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-600 transition-colors">
-        <Clock className="size-3.5 text-slate-400 shrink-0 mr-0.5" aria-hidden="true" />
+        <Clock className="size-3.5 text-slate-500 shrink-0 mr-0.5" aria-hidden="true" />
         <select
           id={`${id}-hour`}
           aria-label={`${label} (Jam)`}
           value={hour}
           disabled={disabled}
           onChange={(e) => onChange(`${e.target.value}:${minute}`)}
-          className="font-mono text-xs sm:text-sm font-bold tabular-nums bg-transparent text-slate-900 dark:text-slate-100 focus:outline-none cursor-pointer"
+          className="num text-[13px] sm:text-sm font-bold bg-transparent text-slate-900 dark:text-slate-100 focus:outline-none cursor-pointer"
         >
           {HOURS_24.map((h) => (
             <option key={h} value={h} className="bg-white dark:bg-slate-900">
@@ -54,14 +54,14 @@ export function TimePicker24H({
             </option>
           ))}
         </select>
-        <span className="font-mono text-xs font-bold text-slate-400 select-none">:</span>
+        <span className="num text-[13px] font-bold text-slate-600 dark:text-slate-400 select-none">:</span>
         <select
           id={`${id}-minute`}
           aria-label={`${label} (Menit)`}
           value={minute}
           disabled={disabled}
           onChange={(e) => onChange(`${hour}:${e.target.value}`)}
-          className="font-mono text-xs sm:text-sm font-bold tabular-nums bg-transparent text-slate-900 dark:text-slate-100 focus:outline-none cursor-pointer"
+          className="num text-[13px] sm:text-sm font-bold bg-transparent text-slate-900 dark:text-slate-100 focus:outline-none cursor-pointer"
         >
           {MINUTES_60.map((m) => (
             <option key={m} value={m} className="bg-white dark:bg-slate-900">
@@ -70,7 +70,7 @@ export function TimePicker24H({
           ))}
         </select>
         {suffix && (
-          <span className="ml-auto font-mono text-[10px] font-bold text-slate-400 select-none">
+          <span className="ml-auto num text-[13px] font-semibold text-slate-600 dark:text-slate-400 select-none">
             {suffix}
           </span>
         )}

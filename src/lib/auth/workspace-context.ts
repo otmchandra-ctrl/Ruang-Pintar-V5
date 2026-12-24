@@ -30,6 +30,7 @@ import {
   type SuperAdminOverviewPayload,
   type TeacherSubscriptionRecord,
 } from "@/lib/admin/super-admin";
+import type { StudentAccountStatus } from "@/lib/student/portal";
 
 export interface WorkspaceSessionContext {
   user: ShellUser;
@@ -474,6 +475,38 @@ export async function fetchSuperAdminOverview(): Promise<{
       audit_logs: Array.isArray(data.audit_logs) ? data.audit_logs : [],
     } as SuperAdminOverviewPayload,
     authorized: true,
+    schemaReady: true,
+  };
+}
+
+/**
+ * Fetches student portal account statuses for one teacher-owned class via RPC.
+ * Degrades gracefully when migration 0015 has not yet been applied.
+ */
+export async function fetchTeacherClassStudentAccounts(classId: string): Promise<{
+  accounts: StudentAccountStatus[];
+  schemaReady: boolean;
+}> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase || !classId) {
+    return { accounts: [], schemaReady: false };
+  }
+
+  const { data, error } = await supabase.rpc("teacher_get_class_student_accounts", {
+    p_class_id: classId,
+  });
+
+  if (error || !data) {
+    return { accounts: [], schemaReady: false };
+  }
+
+  const res = data as { ok?: boolean; accounts?: StudentAccountStatus[] };
+  if (!res.ok) {
+    return { accounts: [], schemaReady: true };
+  }
+
+  return {
+    accounts: Array.isArray(res.accounts) ? res.accounts : [],
     schemaReady: true,
   };
 }

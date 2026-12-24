@@ -31,11 +31,11 @@ export function PerformanceBarChart({
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <div className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
-            <h3 className="font-mono text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
               Ketuntasan Penilaian
             </h3>
           </div>
-          <span className="font-mono text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <span className="text-[13px] font-semibold tracking-[0.04em] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
             Semester Ini
           </span>
         </div>
@@ -43,16 +43,16 @@ export function PerformanceBarChart({
         {hasData && best ? (
           <div className="flex items-end justify-between gap-4 mt-4">
             <div>
-              <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 block">
+              <span className="text-[13px] font-normal text-slate-600 dark:text-slate-400 block">
                 Rata-Rata Nilai Tertinggi
               </span>
               <div className="flex items-baseline gap-2 mt-0.5">
-                <span className="font-mono text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+                <span className="num text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
                   {best.score.toFixed(1)}
                 </span>
-                <div className="text-[11px] text-slate-600 dark:text-slate-400 font-bold leading-tight">
+                <div className="text-[13px] text-slate-600 dark:text-slate-400 font-semibold leading-tight">
                   <span>{best.name}</span>
-                  <span className="block text-[10px] text-slate-400 font-normal">
+                  <span className="block text-[13px] text-slate-600 dark:text-slate-400 font-normal">
                     {averageScore ? `Rata-rata ${averageScore.toFixed(1)}` : "Rata-rata Kelas"}
                   </span>
                 </div>
@@ -61,7 +61,7 @@ export function PerformanceBarChart({
 
             <Link
               href="/penilaian"
-              className="px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-slate-700 dark:text-slate-300 hover:text-blue-600 text-xs font-mono font-bold transition-all flex items-center gap-1 shrink-0"
+              className="px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-slate-700 dark:text-slate-300 hover:text-blue-600 text-[13px] font-semibold transition-all flex items-center gap-1 shrink-0"
             >
               <span>Semua Kelas</span>
               <ChevronRight className="h-3.5 w-3.5" />
@@ -69,14 +69,14 @@ export function PerformanceBarChart({
           </div>
         ) : (
           <div className="mt-4">
-            <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 block">
+            <span className="text-[13px] font-normal text-slate-600 dark:text-slate-400 block">
               Ketuntasan Belajar Rombel
             </span>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="font-mono text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+              <span className="num text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
                 -
               </span>
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+              <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-400">
                 Belum Ada Nilai Masuk
               </span>
             </div>
@@ -99,10 +99,10 @@ export function PerformanceBarChart({
                   className="flex flex-col items-center h-full justify-end cursor-pointer"
                 >
                   <span
-                    className={`font-mono mb-1.5 text-center ${
+                    className={`num mb-1.5 text-center ${
                       isHovered || isTop
-                        ? "text-blue-600 dark:text-blue-400 font-extrabold text-[11px]"
-                        : "text-slate-500 dark:text-slate-400 text-[10px] font-bold"
+                        ? "text-blue-600 dark:text-blue-400 font-bold text-[13px]"
+                        : "text-slate-600 dark:text-slate-400 text-[13px] font-semibold"
                     }`}
                   >
                     {c.score.toFixed(0)}
@@ -117,7 +117,7 @@ export function PerformanceBarChart({
                         : "bg-slate-200 dark:bg-slate-700"
                     }`}
                   />
-                  <span className="mt-2 text-[10px] font-semibold text-slate-600 dark:text-slate-400 truncate max-w-full">
+                  <span className="mt-2 text-[13px] font-medium text-slate-600 dark:text-slate-400 truncate max-w-full">
                     {c.name}
                   </span>
                 </div>
@@ -130,10 +130,10 @@ export function PerformanceBarChart({
           <div className="mx-auto size-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
             <BarChart2 className="size-5" />
           </div>
-          <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+          <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-200">
             Grafik Ketuntasan Siap Terisi
           </p>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
+          <p className="text-[13px] text-slate-600 dark:text-slate-400 max-w-xs mx-auto leading-normal">
             Buat kelas di <Link href="/kelas-saya" className="text-blue-600 font-semibold hover:underline">Kelas Saya</Link> dan input penilaian pada modul Buku Nilai nanti untuk melihat perbandingan performa kelas.
           </p>
         </div>

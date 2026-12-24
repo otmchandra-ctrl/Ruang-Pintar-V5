@@ -4,6 +4,7 @@ import { ClassHubDetail, type ClassHubTab } from "@/components/teacher/ClassHubD
 import {
   requireWorkspaceContext,
   fetchTeacherClassesAndStudents,
+  fetchTeacherClassStudentAccounts,
   fetchTeacherSchedules,
   fetchTeacherAttendanceData,
   fetchTeacherMaterials,
@@ -52,6 +53,9 @@ export default async function ClassHubPage({
     notFound();
   }
 
+  const { accounts: studentAccounts, schemaReady: studentPortalSchemaReady } =
+    await fetchTeacherClassStudentAccounts(classItem.id);
+
   const rawTab = (query.tab || "").toUpperCase();
   const initialTab: ClassHubTab =
     rawTab === "SISWA" || rawTab === "PRESENSI" || rawTab === "PENGATURAN"
@@ -85,6 +89,8 @@ export default async function ClassHubPage({
       classGradeEntries={classGradeEntries}
       classAverageScore={perf.perClassAverage.get(classItem.id) ?? null}
       initialTab={initialTab}
+      initialStudentAccounts={studentAccounts}
+      studentPortalSchemaReady={studentPortalSchemaReady}
       todayDateStr={getTodayJakartaDateString()}
     />
   );

@@ -64,17 +64,17 @@ export function AuthLoginLayout({
             />
           </div>
           <span className="grid gap-0.5">
-            <span className="text-[17px] leading-5 font-bold tracking-[-0.025em] text-[#1E293B]">
+            <span className="text-[17px] leading-5 font-bold text-[#1E293B]">
               Ruang Pintar
             </span>
-            <span className="text-[11px] leading-4 font-semibold tracking-[0.025em] text-[#475569]">
+            <span className="text-[13px] leading-4 font-medium tracking-[0.025em] text-[#475569]">
               School Digital Platform
             </span>
           </span>
         </Link>
 
         {topAction && (
-          <div className="hidden sm:flex items-center gap-3 text-xs font-semibold">
+          <div className="hidden sm:flex items-center gap-3 text-[13px] font-semibold">
             <Link
               href={topAction.href}
               prefetch={false}
@@ -108,7 +108,7 @@ export function AuthLoginLayout({
             {backLink && (
               <Link
                 href={backLink.href}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] mb-3 group transition-colors"
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] mb-3 group transition-colors"
               >
                 <span className="transition-transform group-hover:-translate-x-0.5">&larr;</span>
                 <span>{backLink.label}</span>
@@ -117,15 +117,15 @@ export function AuthLoginLayout({
 
             <div className="mb-4 space-y-1 sm:mb-5 sm:space-y-1.5">
               {badge && (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-[#2563EB] text-[10.5px] font-bold tracking-wide uppercase">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-[#2563EB] text-[13px] font-semibold tracking-[0.04em] uppercase">
                   {badge}
                 </div>
               )}
-              <h1 className="font-display text-[22px] leading-[1.2] font-bold tracking-[-0.03em] text-[#0F172A] sm:text-[25px] xl:text-[27px]">
+              <h1 className="text-[22px] leading-[1.2] font-bold text-[#0F172A] sm:text-[25px] xl:text-[27px]">
                 {title}
               </h1>
               {description && (
-                <p className="max-w-[44ch] text-[12.5px] leading-relaxed text-[#475569] sm:text-[13.5px]">
+                <p className="max-w-[44ch] text-[13px] leading-normal text-[#475569] sm:text-[13.5px]">
                   {description}
                 </p>
               )}

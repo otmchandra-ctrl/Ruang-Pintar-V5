@@ -186,14 +186,14 @@ export function SuperAdminWorkspace({
         <div className="rounded-3xl border border-amber-200 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-800 p-6 flex items-start gap-3">
           <ShieldAlert className="size-6 text-amber-600 shrink-0 mt-0.5" />
           <div className="space-y-1.5 text-sm text-amber-950 dark:text-amber-100">
-            <h1 className="font-display text-lg font-bold">Pengaturan Database Super Admin Belum Aktif</h1>
+            <h1 className="text-lg font-bold">Pengaturan Database Super Admin Belum Aktif</h1>
             <p>
               Jalankan file migrasi{" "}
-              <code className="font-mono px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900">
+              <code className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900">
                 supabase/migrations/0012_super_admin_saas.sql
               </code>{" "}
               dan{" "}
-              <code className="font-mono px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900">
+              <code className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900">
                 0013_super_admin_analytics_and_controls.sql
               </code>{" "}
               di SQL Editor Supabase, lalu daftarkan akun pemilik platform.
@@ -212,19 +212,19 @@ export function SuperAdminWorkspace({
             <ShieldAlert className="size-6" />
           </div>
           <div className="space-y-1">
-            <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+            <h1 className="text-xl font-bold text-slate-900 dark:text-white">
               Akses Khusus Pemilik Platform
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               Halaman <strong>Dashboard Super Admin</strong> hanya dapat dibuka oleh akun pemilik yang terdaftar di{" "}
-              <code className="font-mono text-xs">public.platform_admins</code>.
+              <code className="text-[13px]">public.platform_admins</code>.
             </p>
           </div>
-          <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 space-y-2 text-xs">
+          <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 space-y-2 text-[13px]">
             <p className="font-semibold text-slate-700 dark:text-slate-300">
               Jika Anda adalah pemilik platform, jalankan perintah ini sekali di SQL Editor Supabase:
             </p>
-            <pre className="font-mono text-[11px] text-slate-800 dark:text-slate-200 overflow-x-auto whitespace-pre-wrap break-all">
+            <pre className="text-[13px] text-slate-800 dark:text-slate-200 overflow-x-auto whitespace-pre-wrap break-all">
 {`insert into public.platform_admins (user_id, email, catatan)
 values ('${currentUserId}', '${currentUserEmail}', 'Pemilik Ruang Pintar')
 on conflict (user_id) do nothing;`}
@@ -553,10 +553,10 @@ on conflict (user_id) do nothing;`}
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
                 Guru & Wali Murid
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+              <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
                 Kelola masa uji coba, aktivasi paket guru, dan daftar akun wali murid.
               </p>
             </div>
@@ -564,7 +564,7 @@ on conflict (user_id) do nothing;`}
               type="button"
               variant="outline"
               onClick={handleExportTeachersCsv}
-              className="rounded-xl min-h-[42px] text-xs font-semibold shrink-0 self-start sm:self-auto"
+              className="rounded-xl min-h-[42px] text-[13px] font-semibold shrink-0 self-start sm:self-auto"
             >
               <Download className="size-4 mr-1.5" /> Unduh Data Guru (.CSV)
             </Button>
@@ -573,24 +573,24 @@ on conflict (user_id) do nothing;`}
             <button
               type="button"
               onClick={() => setUserRoleTab("TEACHER")}
-              className={`min-h-[40px] px-4 rounded-xl text-xs font-bold border transition-colors ${
+              className={`min-h-[40px] px-4 rounded-xl text-[13px] font-semibold border transition-colors ${
                 userRoleTab === "TEACHER"
                   ? "bg-blue-600 text-white border-blue-600"
                   : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800"
               }`}
             >
-              Guru & Pengajar ({sanitizedOverview.teachers.length})
+              Guru & Pengajar (<span className="num">{sanitizedOverview.teachers.length}</span>)
             </button>
             <button
               type="button"
               onClick={() => setUserRoleTab("GUARDIAN")}
-              className={`min-h-[40px] px-4 rounded-xl text-xs font-bold border transition-colors ${
+              className={`min-h-[40px] px-4 rounded-xl text-[13px] font-semibold border transition-colors ${
                 userRoleTab === "GUARDIAN"
                   ? "bg-blue-600 text-white border-blue-600"
                   : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800"
               }`}
             >
-              Wali Murid ({guardians.length})
+              Wali Murid (<span className="num">{guardians.length}</span>)
             </button>
           </div>
 
@@ -598,7 +598,7 @@ on conflict (user_id) do nothing;`}
             <>
               <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 flex flex-col sm:flex-row gap-2.5">
                 <div className="relative flex-1">
-                  <Search className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="size-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <Input
                     value={teacherSearch}
                     onChange={(e) => setTeacherSearch(e.target.value)}
@@ -647,25 +647,25 @@ on conflict (user_id) do nothing;`}
                             {teacher.nama_lengkap}
                           </span>
                           {teacher.is_school_owner && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-[13px] font-semibold tracking-[0.04em]">
                               Pendaftar Awal
                             </span>
                           )}
                           <span
-                            className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${effective.badgeClass}`}
+                            className={`text-[13px] font-semibold tracking-[0.04em] px-2.5 py-0.5 rounded-full border ${effective.badgeClass}`}
                           >
                             {effective.label}
                           </span>
                           {effective.monthlyPrice > 0 && (
-                            <span className="font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                            <span className="num text-[13px] font-bold text-emerald-700 dark:text-emerald-300">
                               {formatRupiah(effective.monthlyPrice)}/bln
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-500 break-all sm:truncate">
+                        <p className="text-[13px] text-slate-600 dark:text-slate-400 break-all sm:truncate">
                           {teacher.email} • {teacher.school_nama ?? "Guru Mandiri"} •{" "}
-                          <span className="font-mono">
-                            {teacher.class_count} kelas / {teacher.student_count} siswa
+                          <span>
+                            <span className="num">{teacher.class_count}</span> kelas / <span className="num">{teacher.student_count}</span> siswa
                           </span>
                         </p>
                       </div>
@@ -677,7 +677,7 @@ on conflict (user_id) do nothing;`}
                           variant="outline"
                           disabled={isBusy}
                           onClick={() => handleQuickExtendTrial(teacher, 30)}
-                          className="rounded-xl text-xs min-h-[38px]"
+                          className="rounded-xl text-[13px] min-h-[38px]"
                         >
                           +30 Hr Uji Coba
                         </Button>
@@ -689,7 +689,7 @@ on conflict (user_id) do nothing;`}
                           onClick={() =>
                             handleQuickTeacherPlan(teacher, "GURU_PRO", GURU_PRO_MONTHLY_PRICE)
                           }
-                          className="rounded-xl text-xs min-h-[38px] text-emerald-700 border-emerald-200 font-semibold"
+                          className="rounded-xl text-[13px] min-h-[38px] text-emerald-700 border-emerald-200 font-semibold"
                         >
                           Aktifkan Pro (20rb)
                         </Button>
@@ -697,7 +697,7 @@ on conflict (user_id) do nothing;`}
                           type="button"
                           size="sm"
                           onClick={() => handleOpenTeacherModal(teacher)}
-                          className="rounded-xl text-xs min-h-[38px] bg-slate-900 hover:bg-black text-white dark:bg-slate-800"
+                          className="rounded-xl text-[13px] min-h-[38px] bg-slate-900 hover:bg-black text-white dark:bg-slate-800"
                         >
                           Atur Detail
                         </Button>
@@ -711,7 +711,7 @@ on conflict (user_id) do nothing;`}
             <div className="space-y-3">
               <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5">
                 <div className="relative">
-                  <Search className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="size-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <Input
                     value={guardianSearch}
                     onChange={(e) => setGuardianSearch(e.target.value)}
@@ -721,7 +721,7 @@ on conflict (user_id) do nothing;`}
                 </div>
               </div>
               {filteredGuardians.length === 0 ? (
-                <div className="rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500">
+                <div className="rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-600 dark:text-slate-400">
                   Belum ada akun Wali Murid yang terdaftar.
                 </div>
               ) : (
@@ -734,9 +734,9 @@ on conflict (user_id) do nothing;`}
                       <span className="font-semibold text-sm text-slate-900 dark:text-white block">
                         {g.nama_lengkap}
                       </span>
-                      <span className="text-xs text-slate-500 break-all block">{g.email}</span>
+                      <span className="text-[13px] text-slate-600 dark:text-slate-400 break-all block">{g.email}</span>
                     </div>
-                    <span className="text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-3 py-1 rounded-full self-start sm:self-center">
+                    <span className="text-[13px] font-semibold tracking-[0.04em] text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-3 py-1 rounded-full self-start sm:self-center">
                       {g.school_nama ? `${g.school_nama} (${g.school_jenjang ?? "-"})` : "Belum terhubung sekolah"}
                     </span>
                   </div>
@@ -752,17 +752,17 @@ on conflict (user_id) do nothing;`}
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
                 Sekolah & Paket
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+              <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
                 Daftarkan sekolah baru, tinjau daftar guru di dalamnya, atau atur paket berlangganan sekolah.
               </p>
             </div>
           </div>
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
-              <Search className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="size-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={schoolSearch}
                 onChange={(e) => setSchoolSearch(e.target.value)}
@@ -774,7 +774,7 @@ on conflict (user_id) do nothing;`}
               <Button
                 type="button"
                 onClick={() => setCreateSchoolOpen(true)}
-                className="rounded-xl min-h-[40px] text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white"
+                className="rounded-xl min-h-[40px] text-[13px] font-semibold bg-blue-600 hover:bg-blue-700 text-white"
               >
                 <Plus className="size-4 mr-1.5" /> Tambah Sekolah
               </Button>
@@ -790,7 +790,7 @@ on conflict (user_id) do nothing;`}
                     setMergeTargetId(defaultTarget);
                     setMergeModalOpen(true);
                   }}
-                  className="rounded-xl min-h-[40px] text-xs font-semibold"
+                  className="rounded-xl min-h-[40px] text-[13px] font-semibold"
                 >
                   <GitMerge className="size-4 mr-1.5" /> Gabungkan Sekolah Duplikat
                 </Button>
@@ -822,11 +822,11 @@ on conflict (user_id) do nothing;`}
                     <div className="flex items-start justify-between gap-2">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                          <span className="text-[13px] font-semibold tracking-[0.04em] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                             {school.jenjang}
                           </span>
                           <span
-                            className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                            className={`text-[13px] font-semibold tracking-[0.04em] px-2.5 py-0.5 rounded-full border ${
                               isSuspended
                                 ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800"
                                 : isLicensed
@@ -837,37 +837,37 @@ on conflict (user_id) do nothing;`}
                             {resolveSchoolPlanLabel(sub)}
                           </span>
                         </div>
-                        <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                        <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
                           {school.nama}
                         </h3>
-                        <p className="text-xs text-slate-500">
-                          NPSN: {school.npsn || "—"} • Lokasi: {school.lokasi || "—"}
+                        <p className="text-[13px] text-slate-600 dark:text-slate-400">
+                          NPSN: <span className="num">{school.npsn || "—"}</span> • Lokasi: {school.lokasi || "—"}
                         </p>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-3 gap-2 text-center rounded-2xl bg-slate-50 dark:bg-slate-950 p-3 border border-slate-200/70 dark:border-slate-800">
                       <div>
-                        <span className="text-[11px] text-slate-500 block">Guru</span>
-                        <span className="font-mono text-base font-bold">{school.teacher_count}</span>
+                        <span className="text-[13px] text-slate-600 dark:text-slate-400 block">Guru</span>
+                        <span className="num text-base font-bold">{school.teacher_count}</span>
                       </div>
                       <div>
-                        <span className="text-[11px] text-slate-500 block">Kelas</span>
-                        <span className="font-mono text-base font-bold">{school.class_count}</span>
+                        <span className="text-[13px] text-slate-600 dark:text-slate-400 block">Kelas</span>
+                        <span className="num text-base font-bold">{school.class_count}</span>
                       </div>
                       <div>
-                        <span className="text-[11px] text-slate-500 block">Siswa</span>
-                        <span className="font-mono text-base font-bold">{school.student_count}</span>
+                        <span className="text-[13px] text-slate-600 dark:text-slate-400 block">Siswa</span>
+                        <span className="num text-base font-bold">{school.student_count}</span>
                       </div>
                     </div>
 
                     {isLicensed && billing && (
-                      <div className="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-900 p-3 text-xs space-y-1">
+                      <div className="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-900 p-3 text-[13px] space-y-1">
                         <div className="flex justify-between">
                           <span className="text-slate-600 dark:text-slate-300">
                             Tagihan ({seats} siswa × {formatRupiah(sub!.price_per_student)}):
                           </span>
-                          <strong className="font-mono text-indigo-700 dark:text-indigo-300">
+                          <strong className="num text-indigo-700 dark:text-indigo-300">
                             {formatRupiah(billing.grossMonthly)}/bln
                           </strong>
                         </div>
@@ -876,7 +876,7 @@ on conflict (user_id) do nothing;`}
                             <span className="text-slate-600 dark:text-slate-300">
                               Dana Insentif Guru ({formatRupiah(sub!.teacher_incentive_per_student)}/siswa):
                             </span>
-                            <strong className="font-mono text-emerald-700 dark:text-emerald-300">
+                            <strong className="num text-emerald-700 dark:text-emerald-300">
                               {formatRupiah(billing.teacherIncentivePool)}/bln
                             </strong>
                           </div>
@@ -891,7 +891,7 @@ on conflict (user_id) do nothing;`}
                       variant="outline"
                       size="sm"
                       onClick={() => setInspectingSchool(school)}
-                      className="rounded-xl min-h-[40px] text-xs"
+                      className="rounded-xl min-h-[40px] text-[13px]"
                     >
                       <Eye className="size-3.5 mr-1.5" /> Tinjau Isi
                     </Button>
@@ -900,7 +900,7 @@ on conflict (user_id) do nothing;`}
                       variant="outline"
                       size="sm"
                       onClick={() => handleOpenEditSchoolMeta(school)}
-                      className="rounded-xl min-h-[40px] text-xs"
+                      className="rounded-xl min-h-[40px] text-[13px]"
                     >
                       <Pencil className="size-3.5 mr-1.5" /> Edit Profil
                     </Button>
@@ -908,7 +908,7 @@ on conflict (user_id) do nothing;`}
                       type="button"
                       size="sm"
                       onClick={() => handleOpenSchoolLicense(school)}
-                      className="rounded-xl min-h-[40px] text-xs bg-blue-600 hover:bg-blue-700 text-white"
+                      className="rounded-xl min-h-[40px] text-[13px] bg-blue-600 hover:bg-blue-700 text-white"
                     >
                       <GraduationCap className="size-3.5 mr-1.5" /> Atur Paket
                     </Button>
@@ -918,7 +918,7 @@ on conflict (user_id) do nothing;`}
                       size="sm"
                       disabled={busySchoolId === school.id}
                       onClick={() => handleToggleSchoolStatus(school)}
-                      className={`rounded-xl min-h-[40px] text-xs ${
+                      className={`rounded-xl min-h-[40px] text-[13px] ${
                         isSuspended
                           ? "text-emerald-700 border-emerald-200"
                           : "text-rose-700 border-rose-200"
@@ -948,7 +948,7 @@ on conflict (user_id) do nothing;`}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <History className="size-5 text-blue-600" />
-              <h1 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+              <h1 className="text-lg font-bold text-slate-900 dark:text-white">
                 Catatan Aktivitas Super Admin
               </h1>
             </div>
@@ -956,7 +956,7 @@ on conflict (user_id) do nothing;`}
             <select
               value={logActionFilter}
               onChange={(e) => setLogActionFilter(e.target.value)}
-              className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-semibold"
+              className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-[13px] font-semibold"
             >
               <option value="ALL">Semua Jenis Aksi</option>
               <option value="CREATE_SCHOOL">Daftarkan Sekolah</option>
@@ -969,7 +969,7 @@ on conflict (user_id) do nothing;`}
           </div>
 
           {filteredLogs.length === 0 ? (
-            <p className="text-sm text-slate-500 py-4">
+            <p className="text-sm text-slate-600 dark:text-slate-400 py-4">
               Belum ada aktivitas perubahan paket atau data sekolah yang tercatat.
             </p>
           ) : (
@@ -983,18 +983,18 @@ on conflict (user_id) do nothing;`}
                 >
                   <div className="space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900 dark:text-white">
+                      <span className="text-[13px] font-semibold text-slate-900 dark:text-white">
                         {ACTION_LABELS[log.action] ?? log.action}
                       </span>
-                      <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                      <span className="text-[13px] font-medium px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                         {log.target_type === "SCHOOL" ? "Sekolah" : "Guru"}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                    <p className="text-[13px] text-slate-600 dark:text-slate-400">
                       {formatAuditLogSummary(log)}
                     </p>
                   </div>
-                  <span className="font-mono text-xs text-slate-500 shrink-0">
+                  <span className="num text-[13px] text-slate-600 dark:text-slate-400 shrink-0">
                     {formatJakartaTimestamp(log.created_at)}
                   </span>
                 </button>
@@ -1017,34 +1017,34 @@ on conflict (user_id) do nothing;`}
             className="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-display font-bold text-slate-900 dark:text-white">
+              <h3 className="font-semibold text-slate-900 dark:text-white">
                 Detail Aktivitas Audit
               </h3>
               <Button type="button" variant="ghost" size="sm" onClick={() => setSelectedLog(null)}>
                 <X className="size-4" />
               </Button>
             </div>
-            <div className="space-y-2 text-xs">
+            <div className="space-y-2 text-[13px]">
               <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-slate-500">Aksi</span>
-                <strong className="text-slate-900 dark:text-white">
+                <span className="text-slate-600 dark:text-slate-400">Aksi</span>
+                <strong className="text-slate-900 dark:text-white font-semibold">
                   {ACTION_LABELS[selectedLog.action] ?? selectedLog.action}
                 </strong>
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-slate-500">Bagian</span>
-                <strong className="text-slate-900 dark:text-white">
+                <span className="text-slate-600 dark:text-slate-400">Bagian</span>
+                <strong className="text-slate-900 dark:text-white font-semibold">
                   {selectedLog.target_type === "SCHOOL" ? "Sekolah" : "Guru"}
                 </strong>
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-slate-500">Waktu</span>
-                <strong className="font-mono text-slate-900 dark:text-white">
+                <span className="text-slate-600 dark:text-slate-400">Waktu</span>
+                <strong className="num text-slate-900 dark:text-white">
                   {formatJakartaTimestamp(selectedLog.created_at)}
                 </strong>
               </div>
               <div className="rounded-xl bg-slate-50 dark:bg-slate-950 p-3 border border-slate-200/70 dark:border-slate-800">
-                <span className="text-slate-500 block mb-1">Ringkasan:</span>
+                <span className="text-slate-600 dark:text-slate-400 block mb-1">Ringkasan:</span>
                 <p className="text-slate-900 dark:text-slate-100 font-medium">
                   {formatAuditLogSummary(selectedLog)}
                 </p>
@@ -1068,7 +1068,7 @@ on conflict (user_id) do nothing;`}
             className="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-display font-bold text-slate-900 dark:text-white">
+              <h3 className="font-semibold text-slate-900 dark:text-white">
                 Daftarkan Sekolah Mitra Baru
               </h3>
               <Button
@@ -1083,7 +1083,7 @@ on conflict (user_id) do nothing;`}
 
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Nama Sekolah *
                 </label>
                 <Input
@@ -1096,7 +1096,7 @@ on conflict (user_id) do nothing;`}
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Jenjang
                   </label>
                   <select
@@ -1112,19 +1112,19 @@ on conflict (user_id) do nothing;`}
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     NPSN (Opsional)
                   </label>
                   <Input
                     value={cNpsn}
                     onChange={(e) => setCNpsn(e.target.value)}
                     placeholder="8 digit NPSN"
-                    className="h-10 rounded-xl font-mono"
+                    className="h-10 rounded-xl num"
                   />
                 </div>
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Kota / Lokasi (Opsional)
                 </label>
                 <Input
@@ -1135,7 +1135,7 @@ on conflict (user_id) do nothing;`}
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Paket Lisensi Awal
                 </label>
                 <select
@@ -1161,7 +1161,7 @@ on conflict (user_id) do nothing;`}
               {cPlanTier !== "FREE" && (
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                    <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                       Kuota Siswa
                     </label>
                     <Input
@@ -1169,11 +1169,11 @@ on conflict (user_id) do nothing;`}
                       min={1}
                       value={cSeatLimit}
                       onChange={(e) => setCSeatLimit(Number(e.target.value))}
-                      className="h-10 rounded-xl font-mono"
+                      className="h-10 rounded-xl num"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                    <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                       Tarif / Siswa
                     </label>
                     <Input
@@ -1181,11 +1181,11 @@ on conflict (user_id) do nothing;`}
                       min={0}
                       value={cPricePerStudent}
                       onChange={(e) => setCPricePerStudent(Number(e.target.value))}
-                      className="h-10 rounded-xl font-mono"
+                      className="h-10 rounded-xl num"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                    <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                       Insentif Guru
                     </label>
                     <Input
@@ -1193,7 +1193,7 @@ on conflict (user_id) do nothing;`}
                       min={0}
                       value={cIncentivePerStudent}
                       onChange={(e) => setCIncentivePerStudent(Number(e.target.value))}
-                      className="h-10 rounded-xl font-mono"
+                      className="h-10 rounded-xl num"
                     />
                   </div>
                 </div>
@@ -1236,10 +1236,10 @@ on conflict (user_id) do nothing;`}
           >
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-display font-bold text-slate-900 dark:text-white">
+                <h3 className="font-semibold text-slate-900 dark:text-white">
                   Atur Paket Guru
                 </h3>
-                <p className="text-xs text-slate-500">{editingTeacher.nama_lengkap}</p>
+                <p className="text-[13px] text-slate-600 dark:text-slate-400">{editingTeacher.nama_lengkap}</p>
               </div>
               <Button
                 type="button"
@@ -1253,7 +1253,7 @@ on conflict (user_id) do nothing;`}
 
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Pilihan Paket
                 </label>
                 <select
@@ -1276,7 +1276,7 @@ on conflict (user_id) do nothing;`}
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Status Akun
                   </label>
                   <select
@@ -1290,7 +1290,7 @@ on conflict (user_id) do nothing;`}
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Durasi (Hari)
                   </label>
                   <Input
@@ -1299,13 +1299,13 @@ on conflict (user_id) do nothing;`}
                     max={730}
                     value={tDurationDays}
                     onChange={(e) => setTDurationDays(Number(e.target.value))}
-                    className="h-10 rounded-xl font-mono"
+                    className="h-10 rounded-xl num"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Harga Bulanan (Rp)
                 </label>
                 <Input
@@ -1313,12 +1313,12 @@ on conflict (user_id) do nothing;`}
                   min={0}
                   value={tPrice}
                   onChange={(e) => setTPrice(Number(e.target.value))}
-                  className="h-10 rounded-xl font-mono"
+                  className="h-10 rounded-xl num"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Catatan Pembayaran / Promo
                 </label>
                 <Input
@@ -1365,7 +1365,7 @@ on conflict (user_id) do nothing;`}
             className="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-display font-bold text-slate-900 dark:text-white">
+              <h3 className="font-semibold text-slate-900 dark:text-white">
                 Edit Profil Sekolah
               </h3>
               <Button
@@ -1380,7 +1380,7 @@ on conflict (user_id) do nothing;`}
 
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Nama Sekolah *
                 </label>
                 <Input
@@ -1392,7 +1392,7 @@ on conflict (user_id) do nothing;`}
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Jenjang
                   </label>
                   <select
@@ -1408,18 +1408,18 @@ on conflict (user_id) do nothing;`}
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     NPSN (Opsional)
                   </label>
                   <Input
                     value={sNpsn}
                     onChange={(e) => setSNpsn(e.target.value)}
-                    className="h-10 rounded-xl font-mono"
+                    className="h-10 rounded-xl num"
                   />
                 </div>
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Kota / Lokasi (Opsional)
                 </label>
                 <Input
@@ -1466,10 +1466,10 @@ on conflict (user_id) do nothing;`}
           >
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-display font-bold text-slate-900 dark:text-white">
+                <h3 className="font-semibold text-slate-900 dark:text-white">
                   Atur Lisensi Sekolah
                 </h3>
-                <p className="text-xs text-slate-500">{licensingSchool.nama}</p>
+                <p className="text-[13px] text-slate-600 dark:text-slate-400">{licensingSchool.nama}</p>
               </div>
               <Button
                 type="button"
@@ -1483,7 +1483,7 @@ on conflict (user_id) do nothing;`}
 
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Paket Lisensi Sekolah
                 </label>
                 <select
@@ -1509,7 +1509,7 @@ on conflict (user_id) do nothing;`}
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Batas Jumlah Siswa
                   </label>
                   <Input
@@ -1517,11 +1517,11 @@ on conflict (user_id) do nothing;`}
                     min={1}
                     value={sSeatLimit}
                     onChange={(e) => setSSeatLimit(Number(e.target.value))}
-                    className="h-10 rounded-xl font-mono"
+                    className="h-10 rounded-xl num"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Masa Aktif (Hari)
                   </label>
                   <Input
@@ -1530,7 +1530,7 @@ on conflict (user_id) do nothing;`}
                     max={1095}
                     value={sDurationDays}
                     onChange={(e) => setSDurationDays(Number(e.target.value))}
-                    className="h-10 rounded-xl font-mono"
+                    className="h-10 rounded-xl num"
                   />
                 </div>
               </div>
@@ -1538,7 +1538,7 @@ on conflict (user_id) do nothing;`}
               {sPlanTier !== "FREE" && (
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                    <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                       Biaya per Siswa / Bln (Rp)
                     </label>
                     <Input
@@ -1546,11 +1546,11 @@ on conflict (user_id) do nothing;`}
                       min={0}
                       value={sPricePerStudent}
                       onChange={(e) => setSPricePerStudent(Number(e.target.value))}
-                      className="h-10 rounded-xl font-mono"
+                      className="h-10 rounded-xl num"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                    <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                       Insentif Guru / Siswa (Rp)
                     </label>
                     <Input
@@ -1558,28 +1558,28 @@ on conflict (user_id) do nothing;`}
                       min={0}
                       value={sIncentivePerStudent}
                       onChange={(e) => setSIncentivePerStudent(Number(e.target.value))}
-                      className="h-10 rounded-xl font-mono"
+                      className="h-10 rounded-xl num"
                     />
                   </div>
                 </div>
               )}
 
-              <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 text-xs space-y-1">
+              <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 text-[13px] space-y-1">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Total Tagihan Sekolah / Bln:</span>
-                  <strong className="font-mono text-slate-900 dark:text-white">
+                  <span className="text-slate-600 dark:text-slate-400">Total Tagihan Sekolah / Bln:</span>
+                  <strong className="num text-slate-900 dark:text-white">
                     {formatRupiah(previewBilling.grossMonthly)}
                   </strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Alokasi Insentif Soal & Koreksi Guru:</span>
-                  <strong className="font-mono text-emerald-600">
+                  <span className="text-slate-600 dark:text-slate-400">Alokasi Insentif Soal & Koreksi Guru:</span>
+                  <strong className="num text-emerald-600">
                     {formatRupiah(previewBilling.teacherIncentivePool)}
                   </strong>
                 </div>
                 <div className="flex justify-between border-t border-slate-200 dark:border-slate-800 pt-1">
-                  <span className="text-slate-500">Pendapatan Bersih Platform:</span>
-                  <strong className="font-mono text-blue-600">
+                  <span className="text-slate-600 dark:text-slate-400">Pendapatan Bersih Platform:</span>
+                  <strong className="num text-blue-600">
                     {formatRupiah(previewBilling.netPlatformRevenue)}
                   </strong>
                 </div>
@@ -1587,7 +1587,7 @@ on conflict (user_id) do nothing;`}
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Status Paket
                   </label>
                   <select
@@ -1601,7 +1601,7 @@ on conflict (user_id) do nothing;`}
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Catatan / Nomor Referensi
                   </label>
                   <Input
@@ -1651,7 +1651,7 @@ on conflict (user_id) do nothing;`}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <School className="size-5 text-blue-600" />
-                <h3 className="font-display font-bold text-slate-900 dark:text-white">
+                <h3 className="font-semibold text-slate-900 dark:text-white">
                   Gabungkan Sekolah Duplikat
                 </h3>
               </div>
@@ -1664,14 +1664,14 @@ on conflict (user_id) do nothing;`}
                 <X className="size-4" />
               </Button>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <p className="text-[13px] text-slate-600 dark:text-slate-400">
               Hanya sekolah berstatus Gratis/Non-Lisensi yang dapat dipilih sebagai{" "}
               <strong>Sekolah Asal</strong> untuk menjaga keamanan tenant berbayar aktif.
             </p>
 
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Sekolah Asal (Duplikat, akan dihapus)
                 </label>
                 <select
@@ -1687,7 +1687,7 @@ on conflict (user_id) do nothing;`}
                 </select>
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Sekolah Tujuan (Dipertahankan)
                 </label>
                 <select

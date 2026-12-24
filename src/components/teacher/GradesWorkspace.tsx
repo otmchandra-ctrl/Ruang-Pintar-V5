@@ -333,7 +333,7 @@ export function GradesWorkspace({
       <div className="max-w-4xl mx-auto py-8">
         <div className="rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 p-10 text-center space-y-3">
           <School className="size-10 text-blue-600 mx-auto" />
-          <h1 className="font-display text-xl font-extrabold text-slate-900 dark:text-white">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
             Buat Kelas Terlebih Dahulu
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
@@ -342,7 +342,7 @@ export function GradesWorkspace({
           <div className="pt-2">
             <Link
               href="/kelas-saya"
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-xs font-bold shadow-sm"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-[13px] font-semibold shadow-sm"
             >
               <Plus className="size-4" />
               <span>Buka Kelas Saya</span>
@@ -358,7 +358,7 @@ export function GradesWorkspace({
       {/* Header & Class Selector */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
             Buku Nilai &amp; Leger Kurikulum Merdeka
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
@@ -371,7 +371,7 @@ export function GradesWorkspace({
             value={selectedClassId}
             onChange={(e) => handleClassChange(e.target.value)}
             aria-label="Pilih kelas untuk buku nilai"
-            className="h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 leading-snug text-xs sm:text-sm font-bold text-slate-900 dark:text-white"
+            className="h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 leading-snug text-[13px] sm:text-sm font-semibold text-slate-900 dark:text-white"
           >
             {classes.map((cls) => (
               <option key={cls.id} value={cls.id}>
@@ -384,7 +384,7 @@ export function GradesWorkspace({
             <button
               type="button"
               onClick={() => setActiveTab("INPUT")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-semibold cursor-pointer ${
                 activeTab === "INPUT"
                   ? "bg-blue-600 text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-300"
@@ -396,7 +396,7 @@ export function GradesWorkspace({
             <button
               type="button"
               onClick={() => setActiveTab("LEGER")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-semibold cursor-pointer ${
                 activeTab === "LEGER"
                   ? "bg-blue-600 text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-300"
@@ -447,7 +447,7 @@ export function GradesWorkspace({
                       <Plus className="size-4" />
                     )}
                   </div>
-                  <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                     {editingAssessmentId ? "Edit Penilaian" : "Buat Penilaian Baru"}
                   </h2>
                 </div>
@@ -455,7 +455,7 @@ export function GradesWorkspace({
                   <button
                     type="button"
                     onClick={resetAssessmentForm}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[13px] font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white cursor-pointer"
                   >
                     <X className="size-3.5" />
                     <span>Batal</span>
@@ -466,7 +466,7 @@ export function GradesWorkspace({
               <div>
                 <label
                   htmlFor="ass-title"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                  className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                 >
                   Nama Penilaian / Tugas
                 </label>
@@ -485,7 +485,7 @@ export function GradesWorkspace({
                 <div>
                   <label
                     htmlFor="ass-cat"
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                    className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                   >
                     Kategori
                   </label>
@@ -494,7 +494,7 @@ export function GradesWorkspace({
                     value={kategori}
                     disabled={isSavingAssessment}
                     onChange={(e) => setKategori(e.target.value as AssessmentCategory)}
-                    className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 leading-snug text-xs font-semibold text-slate-900 dark:text-slate-100"
+                    className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 leading-snug text-[13px] font-semibold text-slate-900 dark:text-slate-100"
                   >
                     {ASSESSMENT_CATEGORY_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -507,7 +507,7 @@ export function GradesWorkspace({
                 <div>
                   <label
                     htmlFor="ass-date"
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                    className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                   >
                     Tanggal
                   </label>
@@ -517,7 +517,7 @@ export function GradesWorkspace({
                     value={tanggal}
                     disabled={isSavingAssessment}
                     onChange={(e) => setTanggal(e.target.value)}
-                    className="font-mono text-xs"
+                    className="num text-[13px]"
                     inputSize="sm"
                   />
                 </div>
@@ -527,7 +527,7 @@ export function GradesWorkspace({
                 <div>
                   <label
                     htmlFor="ass-weight"
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                    className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                   >
                     Bobot
                   </label>
@@ -539,7 +539,7 @@ export function GradesWorkspace({
                     value={bobot}
                     disabled={isSavingAssessment}
                     onChange={(e) => setBobot(Number.parseInt(e.target.value, 10) || 1)}
-                    className="font-mono text-center font-bold"
+                    className="num text-center font-bold"
                     inputSize="sm"
                   />
                 </div>
@@ -547,7 +547,7 @@ export function GradesWorkspace({
                 <div>
                   <label
                     htmlFor="ass-kkm"
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                    className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                   >
                     KKM
                   </label>
@@ -559,7 +559,7 @@ export function GradesWorkspace({
                     value={kkm}
                     disabled={isSavingAssessment}
                     onChange={(e) => setKkm(Number.parseInt(e.target.value, 10) || 75)}
-                    className="font-mono text-center font-bold"
+                    className="num text-center font-bold"
                     inputSize="sm"
                   />
                 </div>
@@ -567,7 +567,7 @@ export function GradesWorkspace({
                 <div>
                   <label
                     htmlFor="ass-status"
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                    className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                   >
                     Status
                   </label>
@@ -576,7 +576,7 @@ export function GradesWorkspace({
                     value={status}
                     disabled={isSavingAssessment}
                     onChange={(e) => setStatus(e.target.value as AssessmentStatus)}
-                    className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-2 leading-snug text-xs font-semibold text-slate-900 dark:text-slate-100"
+                    className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-2 leading-snug text-[13px] font-semibold text-slate-900 dark:text-slate-100"
                   >
                     <option value="AKTIF">Aktif</option>
                     <option value="SELESAI">Selesai</option>
@@ -597,11 +597,11 @@ export function GradesWorkspace({
 
             {/* Daftar Penilaian Kelas Ini */}
             <div className="rounded-[24px] bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-3">
-              <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">
-                Daftar Penilaian ({classAssessments.length})
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                Daftar Penilaian (<span className="num">{classAssessments.length}</span>)
               </h3>
               {classAssessments.length === 0 ? (
-                <p className="text-xs text-slate-500 py-3">
+                <p className="text-[13px] text-slate-600 dark:text-slate-400 py-3">
                   Belum ada penilaian untuk kelas ini. Buat satu di atas untuk mulai mengisi nilai.
                 </p>
               ) : (
@@ -627,15 +627,15 @@ export function GradesWorkspace({
                         >
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span
-                              className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${catMeta.badgeClass}`}
+                              className={`px-2 py-0.5 rounded-md border text-[13px] font-semibold tracking-[0.04em] ${catMeta.badgeClass}`}
                             >
                               {catMeta.label}
                             </span>
-                            <span className="font-mono text-[10.5px] text-slate-500">
-                              Bobot {item.bobot} • KKM {item.kkm}
+                            <span className="text-[13px] text-slate-600 dark:text-slate-400">
+                              Bobot <span className="num">{item.bobot}</span> • KKM <span className="num">{item.kkm}</span>
                             </span>
                           </div>
-                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate mt-1">
+                          <p className="text-[13px] font-semibold text-slate-900 dark:text-white truncate mt-1">
                             {item.judul}
                           </p>
                         </button>
@@ -645,7 +645,7 @@ export function GradesWorkspace({
                             type="button"
                             onClick={() => handleStartEditAssessment(item)}
                             title="Edit Penilaian"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 cursor-pointer"
                           >
                             <Pencil className="size-3.5" />
                           </button>
@@ -653,7 +653,7 @@ export function GradesWorkspace({
                             type="button"
                             onClick={() => handleDeleteAssessment(item.id)}
                             title="Hapus Penilaian"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 cursor-pointer"
                           >
                             <Trash2 className="size-3.5" />
                           </button>
@@ -671,10 +671,10 @@ export function GradesWorkspace({
             {!resolvedActiveAssessment ? (
               <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-10 text-center space-y-2">
                 <Award className="size-10 text-blue-600 mx-auto" />
-                <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                   Pilih atau Buat Penilaian
                 </h2>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                <p className="text-[13px] text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
                   Buat kolom penilaian baru di sebelah kiri (misalnya UH 1 atau Tugas 1), lalu input nilai siswa di sini.
                 </p>
               </div>
@@ -683,16 +683,16 @@ export function GradesWorkspace({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                      <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                         {resolvedActiveAssessment.judul}
                       </h2>
-                      <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-mono text-[10px] font-bold">
-                        KKM {resolvedActiveAssessment.kkm}
+                      <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-[13px] font-semibold tracking-[0.04em]">
+                        KKM <span className="num">{resolvedActiveAssessment.kkm}</span>
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500 mt-0.5 font-mono">
-                      {activeClass?.nama_kelas} • {resolvedActiveAssessment.tanggal} • Bobot{" "}
-                      {resolvedActiveAssessment.bobot}
+                    <p className="text-[13px] text-slate-600 dark:text-slate-400 mt-0.5">
+                      {activeClass?.nama_kelas} • <span className="num">{resolvedActiveAssessment.tanggal}</span> • Bobot{" "}
+                      <span className="num">{resolvedActiveAssessment.bobot}</span>
                     </p>
                   </div>
 
@@ -713,15 +713,15 @@ export function GradesWorkspace({
 
                 {studentsInClass.length === 0 ? (
                   <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-8 text-center space-y-2">
-                    <Users className="size-9 text-slate-400 mx-auto" />
-                    <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                    <Users className="size-9 text-slate-500 mx-auto" />
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                       Belum Ada Siswa di Kelas Ini
                     </p>
-                    <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                    <p className="text-[13px] text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
                       Tambahkan siswa terlebih dahulu di{" "}
                       <Link
                         href={`/kelas-saya/${selectedClassId}?tab=SISWA`}
-                        className="text-blue-600 font-bold hover:underline"
+                        className="text-blue-600 font-semibold hover:underline"
                       >
                         Detail Kelas
                       </Link>{" "}
@@ -748,22 +748,22 @@ export function GradesWorkspace({
                           className="p-3 bg-white dark:bg-slate-900/50 flex items-center justify-between gap-3"
                         >
                           <div className="min-w-0">
-                            <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
-                              {idx + 1}. {student.nama_lengkap}
+                            <p className="text-[13px] sm:text-sm font-semibold text-slate-900 dark:text-white truncate">
+                              <span className="num">{idx + 1}.</span> {student.nama_lengkap}
                             </p>
-                            <p className="text-[11px] font-mono text-slate-500">
-                              NISN: {student.nisn || "-"}
+                            <p className="text-[13px] text-slate-600 dark:text-slate-400">
+                              NISN: <span className="num">{student.nisn || "-"}</span>
                             </p>
                           </div>
 
                           <div className="flex items-center gap-2 shrink-0">
                             {isTuntas && (
-                              <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                              <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[13px] font-semibold tracking-[0.04em]">
                                 Tuntas
                               </span>
                             )}
                             {isRemedial && (
-                              <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">
+                              <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[13px] font-semibold tracking-[0.04em]">
                                 Perlu Bimbingan
                               </span>
                             )}
@@ -784,7 +784,7 @@ export function GradesWorkspace({
                               placeholder="0–100"
                               aria-label={`Nilai ${student.nama_lengkap}`}
                               inputSize="sm"
-                              className="w-24 text-center font-mono font-bold"
+                              className="w-24 text-center num font-bold"
                             />
                           </div>
                         </div>
@@ -803,12 +803,12 @@ export function GradesWorkspace({
         <div className="rounded-[24px] bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                 Leger Nilai • {activeClass?.nama_kelas} ({activeClass?.mata_pelajaran})
               </h2>
-              <p className="text-xs text-slate-500 font-mono mt-0.5">
-                {studentsInClass.length} Siswa • {classAssessments.length} Penilaian • Rata-rata Kelas:{" "}
-                <strong>{classAverage !== null ? classAverage.toFixed(1) : "-"}</strong>
+              <p className="text-[13px] text-slate-600 dark:text-slate-400 mt-0.5">
+                <span className="num">{studentsInClass.length}</span> Siswa • <span className="num">{classAssessments.length}</span> Penilaian • Rata-rata Kelas:{" "}
+                <strong className="num">{classAverage !== null ? classAverage.toFixed(1) : "-"}</strong>
               </p>
             </div>
 
@@ -827,29 +827,29 @@ export function GradesWorkspace({
 
           {studentsInClass.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-8 text-center space-y-2">
-              <Users className="size-9 text-slate-400 mx-auto" />
-              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+              <Users className="size-9 text-slate-500 mx-auto" />
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Belum Ada Siswa Terdaftar di Kelas Ini
               </p>
               <Link
                 href={`/kelas-saya/${selectedClassId}?tab=SISWA`}
-                className="text-xs font-bold text-blue-600 hover:underline inline-block"
+                className="text-[13px] font-semibold text-blue-600 hover:underline inline-block"
               >
                 Tambah Siswa di Detail Kelas →
               </Link>
             </div>
           ) : (
             <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider">
+              <table className="w-full text-left text-[13px]">
+                <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-[0.04em]">
                   <tr>
                     <th className="py-3 px-3">No</th>
                     <th className="py-3 px-3 min-w-[160px]">Nama Siswa</th>
                     {classAssessments.map((ass) => (
                       <th key={ass.id} className="py-3 px-3 text-center whitespace-nowrap">
                         <span className="block">{ass.judul}</span>
-                        <span className="text-[10px] font-mono text-slate-400 font-normal">
-                          Bobot {ass.bobot}
+                        <span className="text-[13px] text-slate-600 dark:text-slate-400 font-normal normal-case tracking-normal">
+                          Bobot <span className="num">{ass.bobot}</span>
                         </span>
                       </th>
                     ))}
@@ -867,12 +867,12 @@ export function GradesWorkspace({
                     );
                     return (
                       <tr key={st.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                        <td className="py-2.5 px-3 font-mono text-slate-500">{idx + 1}</td>
+                        <td className="py-2.5 px-3 num text-slate-600 dark:text-slate-400">{idx + 1}</td>
                         <td className="py-2.5 px-3">
-                          <span className="font-bold text-slate-900 dark:text-white block">
+                          <span className="font-semibold text-slate-900 dark:text-white block">
                             {st.nama_lengkap}
                           </span>
-                          <span className="text-[10.5px] font-mono text-slate-400">
+                          <span className="text-[13px] num text-slate-600 dark:text-slate-400">
                             {st.nisn || "-"}
                           </span>
                         </td>
@@ -883,7 +883,7 @@ export function GradesWorkspace({
                           return (
                             <td
                               key={ass.id}
-                              className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700 dark:text-slate-200"
+                              className="py-2.5 px-3 text-center num font-semibold text-slate-700 dark:text-slate-200"
                             >
                               {entry && entry.nilai !== null && entry.nilai !== undefined
                                 ? entry.nilai
@@ -891,7 +891,7 @@ export function GradesWorkspace({
                             </td>
                           );
                         })}
-                        <td className="py-2.5 px-3 text-center font-mono font-extrabold text-blue-700 dark:text-blue-400">
+                        <td className="py-2.5 px-3 text-center num font-bold text-blue-700 dark:text-blue-400">
                           {summary.finalScore !== null ? summary.finalScore.toFixed(1) : "-"}
                         </td>
                         <td className="py-2.5 px-3 text-center font-semibold text-slate-700 dark:text-slate-200">
@@ -899,13 +899,13 @@ export function GradesWorkspace({
                         </td>
                         <td className="py-2.5 px-3 text-center">
                           {summary.tuntas === null ? (
-                            <span className="text-slate-400">-</span>
+                            <span className="text-slate-600 dark:text-slate-400">-</span>
                           ) : summary.tuntas ? (
-                            <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px]">
+                            <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold tracking-[0.04em] text-[13px]">
                               Tuntas
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[10px]">
+                            <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-semibold tracking-[0.04em] text-[13px]">
                               Belum Tuntas
                             </span>
                           )}

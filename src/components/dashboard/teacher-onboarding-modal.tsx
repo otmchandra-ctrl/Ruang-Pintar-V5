@@ -224,17 +224,17 @@ export function TeacherOnboardingModal({
         {/* Header */}
         <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 text-[11px] font-bold text-[#2563EB] dark:text-blue-400">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 text-[13px] font-semibold tracking-[0.04em] text-[#2563EB] dark:text-blue-400">
               <Sparkles className="size-3.5" />
               <span>Langkah {step} dari 4</span>
             </div>
             <h2
               id="teacher-onboarding-title"
-              className="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white"
+              className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white"
             >
               Persiapan Ruang Mengajar
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-[13px] text-slate-600 dark:text-slate-400">
               Siapkan sekolah, kelas, dan jadwal pertama Anda agar dashboard siap dipakai langsung.
             </p>
           </div>
@@ -263,12 +263,12 @@ export function TeacherOnboardingModal({
             return (
               <div
                 key={item.num}
-                className={`rounded-xl px-2 py-1.5 text-[11px] font-semibold border transition-colors text-center truncate ${
+                className={`rounded-xl px-2 py-1.5 text-[13px] font-semibold border transition-colors text-center truncate ${
                   isActive
                     ? "bg-blue-600 text-white border-blue-600 shadow-xs"
                     : isDone
                       ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
-                      : "bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border-slate-200/70 dark:border-slate-700"
+                      : "bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 border-slate-200/70 dark:border-slate-700"
                 }`}
               >
                 {item.label}
@@ -282,7 +282,7 @@ export function TeacherOnboardingModal({
           {errorMessage && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"
+              className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[13px] font-medium text-rose-800"
             >
               <AlertCircle className="size-4 shrink-0 text-rose-600 mt-0.5" />
               <span>{errorMessage}</span>
@@ -296,7 +296,7 @@ export function TeacherOnboardingModal({
                 <div className="space-y-1">
                   <label
                     htmlFor="onboarding-school"
-                    className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5"
+                    className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-1.5"
                   >
                     <School className="size-4 text-blue-600" />
                     <span>Nama Tempat Mengajar / Sekolah</span>
@@ -311,7 +311,7 @@ export function TeacherOnboardingModal({
                     autoFocus={!isJoinedSchool}
                   />
                   {isJoinedSchool && (
-                    <span className="text-[11px] text-slate-500 block">
+                    <span className="text-[13px] text-slate-600 dark:text-slate-400 block">
                       Mengikuti sekolah yang sudah Anda pilih saat pendaftaran.
                     </span>
                   )}
@@ -320,7 +320,7 @@ export function TeacherOnboardingModal({
                 <div className="space-y-1">
                   <label
                     htmlFor="onboarding-jenjang"
-                    className="text-xs font-bold text-slate-800 dark:text-slate-100 block"
+                    className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 block"
                   >
                     Jenjang Pendidikan
                   </label>
@@ -341,7 +341,7 @@ export function TeacherOnboardingModal({
                               setTingkat(nextGrades[0] ?? "");
                             }
                           }}
-                          className={`py-2 px-2 rounded-xl text-[11px] font-bold border transition-all cursor-pointer disabled:opacity-60 ${
+                          className={`py-2 px-2 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer disabled:opacity-60 ${
                             active
                               ? "bg-blue-600 text-white border-blue-600 shadow-xs"
                               : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300"
@@ -357,7 +357,7 @@ export function TeacherOnboardingModal({
 
               {/* Avatar kompak & sekunder */}
               <div className="pt-1 space-y-2">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-[13px]">
                   <span className="font-semibold text-slate-600 dark:text-slate-300">
                     Avatar Profil (Opsional)
                   </span>
@@ -399,7 +399,7 @@ export function TeacherOnboardingModal({
           {step === 2 && (
             <div className="space-y-3">
               <div>
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 mb-2">
+                <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 mb-2">
                   <BookOpen className="size-3.5 text-blue-600" />
                   <span>Pilih Mata Pelajaran Utama</span>
                 </span>
@@ -412,7 +412,7 @@ export function TeacherOnboardingModal({
                         key={subject}
                         type="button"
                         onClick={() => setMataPelajaran(subject)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                        className={`px-3 py-1.5 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${
                           active
                             ? "bg-blue-600 text-white border-blue-600 shadow-xs"
                             : "bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300"
@@ -428,7 +428,7 @@ export function TeacherOnboardingModal({
               <div className="space-y-1">
                 <label
                   htmlFor="onboarding-mapel"
-                  className="text-xs font-bold text-slate-700 dark:text-slate-200 block"
+                  className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 block"
                 >
                   Atau Tulis Mata Pelajaran Lainnya
                 </label>
@@ -447,7 +447,7 @@ export function TeacherOnboardingModal({
           {/* STEP 3: Kelas Pertama (Bersih & Rapi) */}
           {step === 3 && (
             <div className="space-y-4">
-              <div className="rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 p-3 flex items-center justify-between gap-3 text-xs">
+              <div className="rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 p-3 flex items-center justify-between gap-3 text-[13px]">
                 <div className="flex items-center gap-2 min-w-0">
                   <GraduationCap className="size-4 text-blue-600 shrink-0" />
                   <span className="text-slate-700 dark:text-slate-200 truncate">
@@ -462,7 +462,7 @@ export function TeacherOnboardingModal({
               <div className="space-y-1">
                 <label
                   htmlFor="onboarding-class-name"
-                  className="text-xs font-bold text-slate-700 dark:text-slate-200 block"
+                  className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 block"
                 >
                   Nama Kelas Pertama
                 </label>
@@ -478,7 +478,7 @@ export function TeacherOnboardingModal({
               </div>
 
               <div>
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-200 block mb-2">
+                <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 block mb-2">
                   Tingkat Kelas ({jenjang})
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -489,7 +489,7 @@ export function TeacherOnboardingModal({
                         key={grade}
                         type="button"
                         onClick={() => setTingkat(grade)}
-                        className={`min-w-[46px] px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        className={`min-w-[46px] px-3 py-1.5 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${
                           selected
                             ? "bg-blue-600 text-white border-blue-600 shadow-xs"
                             : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300"
@@ -505,7 +505,7 @@ export function TeacherOnboardingModal({
               <div className="space-y-1.5">
                 <label
                   htmlFor="onboarding-menit-jp"
-                  className="text-xs font-bold text-slate-700 dark:text-slate-200 block"
+                  className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 block"
                 >
                   Durasi 1 Jam Pelajaran (JP)
                 </label>
@@ -517,7 +517,7 @@ export function TeacherOnboardingModal({
                         key={preset}
                         type="button"
                         onClick={() => handleMenitChange(preset)}
-                        className={`px-3.5 h-9.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        className={`px-3.5 h-9.5 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${
                           active
                             ? "bg-blue-600 text-white border-blue-600 shadow-xs"
                             : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300"
@@ -538,11 +538,11 @@ export function TeacherOnboardingModal({
                         const parsed = Number.parseInt(e.target.value, 10);
                         handleMenitChange(Number.isFinite(parsed) ? parsed : 45);
                       }}
-                      className="w-20 text-center font-mono font-bold"
+                      className="w-20 text-center num font-bold"
                       inputSize="sm"
                       aria-label="Durasi menit kustom"
                     />
-                    <span className="text-xs text-slate-500">menit</span>
+                    <span className="text-[13px] text-slate-600 dark:text-slate-400">menit</span>
                   </div>
                 </div>
               </div>
@@ -552,14 +552,14 @@ export function TeacherOnboardingModal({
           {/* STEP 4: Jadwal Mengajar Pertama (Gaya Gambar 3 yang Lebih Rapi + 24 Jam WIB) */}
           {step === 4 && (
             <form id="onboarding-step4-form" onSubmit={handleComplete} className="space-y-3.5">
-              <div className="rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 p-3 flex items-center justify-between gap-3 text-xs">
+              <div className="rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 p-3 flex items-center justify-between gap-3 text-[13px]">
                 <div className="flex items-center gap-2 min-w-0">
                   <Calendar className="size-4 text-blue-600 shrink-0" />
                   <span className="text-slate-700 dark:text-slate-200 truncate">
                     <strong>{namaKelas}</strong> • {mataPelajaran}
                   </span>
                 </div>
-                <span className="shrink-0 font-mono font-bold text-blue-700 dark:text-blue-400">
+                <span className="shrink-0 font-semibold text-blue-700 dark:text-blue-400">
                   {menitPerJp} mnt/JP
                 </span>
               </div>

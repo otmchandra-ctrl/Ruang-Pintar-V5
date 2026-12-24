@@ -27,7 +27,7 @@ export function Badge({
 
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-bold tracking-wide ${variantStyles[variant]} ${className}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[13px] font-semibold tracking-[0.04em] ${variantStyles[variant]} ${className}`}
       {...props}
     >
       {children}

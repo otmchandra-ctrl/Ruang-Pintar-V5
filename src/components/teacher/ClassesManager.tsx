@@ -281,10 +281,10 @@ export function ClassesManager({
       {/* Header + Toolbar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
             Kelas Saya &amp; Siswa
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5 font-mono">
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
             {classes.length} Rombel • {students.length} Siswa Terdaftar
           </p>
         </div>
@@ -318,7 +318,7 @@ export function ClassesManager({
           <button
             type="button"
             onClick={() => setDayFilter("ALL")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl text-[13px] font-semibold transition-all cursor-pointer ${
               dayFilter === "ALL"
                 ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-2xs"
                 : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70"
@@ -329,7 +329,7 @@ export function ClassesManager({
           <button
             type="button"
             onClick={() => setDayFilter("TODAY")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl text-[13px] font-semibold transition-all cursor-pointer ${
               dayFilter === "TODAY"
                 ? "bg-blue-600 text-white shadow-2xs"
                 : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70"
@@ -356,12 +356,12 @@ export function ClassesManager({
           <div className="mx-auto size-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
             <School className="size-6" />
           </div>
-          <h2 className="font-display text-lg font-extrabold text-slate-900 dark:text-white">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
             {classes.length === 0
               ? "Belum Ada Kelas Terdaftar"
               : "Tidak Ada Kelas yang Cocok"}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+          <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-normal">
             {classes.length === 0
               ? "Buat kelas pertama Anda untuk mengelola daftar siswa, jadwal mengajar, materi, presensi, hingga buku nilai dalam satu ruang."
               : "Coba ubah kata kunci pencarian atau pilih filter Semua kelas."}
@@ -405,23 +405,23 @@ export function ClassesManager({
                       <div className="flex items-center gap-2 flex-wrap">
                         <Link
                           href={`/kelas-saya/${cls.id}`}
-                          className="font-display text-xl font-extrabold text-slate-900 dark:text-white hover:text-blue-600 transition-colors truncate"
+                          className="text-xl font-semibold text-slate-900 dark:text-white hover:text-blue-600 transition-colors truncate"
                         >
                           {cls.nama_kelas}
                         </Link>
                         {cls.tingkat && (
-                          <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10.5px] font-bold text-slate-600 dark:text-slate-300">
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[13px] font-semibold text-slate-600 dark:text-slate-300">
                             Tingkat {cls.tingkat}
                           </span>
                         )}
                       </div>
-                      <p className="text-xs font-medium text-slate-600 dark:text-slate-400 line-clamp-2 mt-0.5">
+                      <p className="text-[13px] font-medium text-slate-600 dark:text-slate-400 line-clamp-2 mt-0.5">
                         {cls.mata_pelajaran}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-1 shrink-0">
-                      <span className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200/70 dark:border-blue-900 text-[10.5px] font-mono font-bold text-blue-700 dark:text-blue-300">
+                      <span className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200/70 dark:border-blue-900 text-[13px] font-semibold tracking-[0.04em] text-blue-700 dark:text-blue-300">
                         {cls.jp_per_minggu ?? 2} JP
                       </span>
                       <button
@@ -446,17 +446,17 @@ export function ClassesManager({
                   </div>
 
                   {/* Schedule strip */}
-                  <div className="rounded-xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 px-3 py-2 flex items-center gap-2 text-xs">
+                  <div className="rounded-xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 px-3 py-2 flex items-center gap-2 text-[13px]">
                     <Clock className="size-3.5 text-blue-600 shrink-0" />
                     {scheduleSummary ? (
-                      <span className="font-mono font-semibold text-slate-700 dark:text-slate-200 truncate">
+                      <span className="num font-semibold text-slate-700 dark:text-slate-200 truncate">
                         {scheduleSummary}
                         {classSchedules.length > 2 ? ` (+${classSchedules.length - 2})` : ""}
                       </span>
                     ) : (
                       <Link
                         href="/jadwal-saya"
-                        className="text-slate-500 hover:text-blue-600 font-medium truncate"
+                        className="text-slate-600 dark:text-slate-400 hover:text-blue-600 font-medium truncate"
                       >
                         Belum ada jadwal • Atur jadwal →
                       </Link>
@@ -464,15 +464,15 @@ export function ClassesManager({
                   </div>
 
                   {/* Materi & Pertemuan pill strip */}
-                  <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="grid grid-cols-2 gap-2 text-[13px]">
                     <div className="rounded-xl bg-slate-50/60 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800 px-3 py-1.5 flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
                       <BookOpen className="size-3.5 text-blue-600 shrink-0" />
-                      <span className="font-mono font-bold">{classMaterialsCount}</span>
+                      <span className="num font-bold">{classMaterialsCount}</span>
                       <span className="truncate">Materi</span>
                     </div>
                     <div className="rounded-xl bg-slate-50/60 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800 px-3 py-1.5 flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
                       <Layers className="size-3.5 text-indigo-600 shrink-0" />
-                      <span className="font-mono font-bold">{classSessionsCount}</span>
+                      <span className="num font-bold">{classSessionsCount}</span>
                       <span className="truncate">Pertemuan</span>
                     </div>
                   </div>
@@ -487,7 +487,7 @@ export function ClassesManager({
                           {previewStudents.map((st, idx) => (
                             <span
                               key={st.id}
-                              className={`inline-flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-white dark:ring-slate-900 text-[9.5px] font-bold ${
+                              className={`inline-flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-white dark:ring-slate-900 text-[13px] font-bold ${
                                 AVATAR_TONES[idx % AVATAR_TONES.length]
                               }`}
                             >
@@ -495,20 +495,20 @@ export function ClassesManager({
                             </span>
                           ))}
                           {extraCount > 0 && (
-                            <span className="inline-flex h-6 px-1.5 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700 ring-2 ring-white dark:ring-slate-900 text-[9.5px] font-mono font-bold text-slate-700 dark:text-slate-200">
+                            <span className="inline-flex h-6 px-1.5 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700 ring-2 ring-white dark:ring-slate-900 text-[13px] num font-bold text-slate-700 dark:text-slate-200">
                               +{extraCount}
                             </span>
                           )}
                         </div>
                       ) : (
-                        <Users className="size-4 text-slate-400 shrink-0" />
+                        <Users className="size-4 text-slate-500 shrink-0" />
                       )}
-                      <span className="font-mono text-xs font-bold text-slate-800 dark:text-slate-200">
-                        {classStudents.length} Siswa
+                      <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-200">
+                        <span className="num font-bold">{classStudents.length}</span> Siswa
                       </span>
                     </div>
                     {teacherName && (
-                      <p className="text-[10.5px] text-slate-500 line-clamp-1">
+                      <p className="text-[13px] text-slate-600 dark:text-slate-400 line-clamp-1">
                         {teacherName}
                       </p>
                     )}
@@ -516,7 +516,7 @@ export function ClassesManager({
 
                   <Link
                     href={`/kelas-saya/${cls.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-blue-600 dark:hover:bg-blue-500 dark:hover:text-white px-3.5 py-2 text-xs font-bold shadow-2xs transition-colors shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-blue-600 dark:hover:bg-blue-500 dark:hover:text-white px-3.5 py-2 text-[13px] font-semibold shadow-2xs transition-colors shrink-0"
                   >
                     <span>Masuk Kelas</span>
                     <ArrowUpRight className="size-3.5" />
@@ -544,7 +544,7 @@ export function ClassesManager({
                 </div>
                 <h2
                   id="class-modal-title"
-                  className="font-display text-lg font-extrabold text-slate-900 dark:text-white"
+                  className="text-lg font-semibold text-slate-900 dark:text-white"
                 >
                   {editingClass ? `Edit Kelas: ${editingClass.nama_kelas}` : "Buat Kelas Baru"}
                 </h2>
@@ -563,7 +563,7 @@ export function ClassesManager({
             {modalError && (
               <div
                 role="alert"
-                className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
+                className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[13px] text-rose-800"
               >
                 <AlertCircle className="size-4 shrink-0 text-rose-600" />
                 <span>{modalError}</span>
@@ -572,7 +572,7 @@ export function ClassesManager({
 
             <form onSubmit={handleSaveClass} className="space-y-3.5">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Nama Kelas / Rombel
                 </label>
                 <Input
@@ -586,7 +586,7 @@ export function ClassesManager({
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Mata Pelajaran
                 </label>
                 <Input
@@ -600,7 +600,7 @@ export function ClassesManager({
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Tingkat (Opsional)
                   </label>
                   <Input
@@ -611,7 +611,7 @@ export function ClassesManager({
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                     Tahun Ajaran
                   </label>
                   <Input
@@ -619,6 +619,7 @@ export function ClassesManager({
                     onChange={(e) => setFormTahunAjaran(e.target.value)}
                     placeholder="2026/2027"
                     inputSize="default"
+                    className="num"
                   />
                 </div>
               </div>
@@ -636,7 +637,7 @@ export function ClassesManager({
                 {!editingClass && (
                   <Link
                     href="/jadwal-saya"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+                    className="inline-flex items-center gap-1 text-[13px] font-semibold text-blue-600 hover:underline"
                   >
                     <Calendar className="size-3.5" />
                     <span>Atur Jadwal Nanti</span>

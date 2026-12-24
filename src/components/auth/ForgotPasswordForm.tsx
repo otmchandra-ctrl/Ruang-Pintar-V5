@@ -62,7 +62,7 @@ export function ForgotPasswordForm() {
             <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
             <span>Tautan Reset Terkirim!</span>
           </div>
-          <p className="text-xs sm:text-[13px] text-emerald-700 leading-relaxed">
+          <p className="text-[13px] text-emerald-700 leading-normal">
             Instruksi pemulihan kata sandi telah dikirim ke{" "}
             <strong className="font-semibold text-emerald-900">{email}</strong>. Silakan periksa
             kotak masuk atau folder spam Anda.
@@ -79,7 +79,7 @@ export function ForgotPasswordForm() {
         <button
           type="button"
           onClick={() => setIsSubmitted(false)}
-          className="w-full text-center text-xs font-semibold text-slate-500 hover:text-slate-800 p-1 cursor-pointer"
+          className="w-full text-center text-[13px] font-semibold text-slate-600 hover:text-slate-800 p-1 cursor-pointer"
         >
           Kirim ulang ke email lain
         </button>
@@ -90,7 +90,7 @@ export function ForgotPasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-5 w-full" noValidate>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="email" className="text-xs sm:text-sm font-semibold text-[#0F172A]">
+        <Label htmlFor="email" className="text-[13px] sm:text-sm font-semibold text-[#0F172A]">
           Email Akun
         </Label>
         <div className="relative">
@@ -107,10 +107,10 @@ export function ForgotPasswordForm() {
             inputSize="lg"
             className="h-11 sm:h-12 text-[14px] sm:text-[15px] pl-10 shadow-xs"
           />
-          <Mail className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Mail className="h-4 w-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
         <InputError message={errorMessage} />
-        <p className="text-[11px] text-slate-500 mt-0.5">
+        <p className="text-[13px] text-slate-600 mt-0.5">
           Tautan pemulihan kata sandi dikirim langsung melalui layanan Supabase Auth.
         </p>
       </div>
@@ -129,7 +129,7 @@ export function ForgotPasswordForm() {
 
         <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 flex items-start gap-2.5">
           <ShieldCheck className="h-4 w-4 text-slate-500 shrink-0 mt-0.5" />
-          <p className="text-[11px] text-slate-600 leading-relaxed">
+          <p className="text-[13px] text-slate-600 leading-normal">
             Jika Anda mendaftar menggunakan Google, Anda tetap dapat langsung masuk melalui tombol{" "}
             <strong>Masuk dengan Google</strong> tanpa perlu mengatur ulang kata sandi.
           </p>

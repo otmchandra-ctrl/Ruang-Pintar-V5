@@ -31,7 +31,7 @@ export function RoleSchoolSelector({
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex flex-col gap-1">
-        <span className="text-[10.5px] font-bold text-slate-700 uppercase tracking-wider select-none">
+        <span className="text-[13px] font-semibold text-slate-700 uppercase tracking-[0.04em] select-none">
           Daftar Sebagai
         </span>
         <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200/80">
@@ -43,7 +43,7 @@ export function RoleSchoolSelector({
               onTeacherModeChange("TRIAL");
               onSchoolChoiceChange(null);
             }}
-            className={`min-h-[44px] py-2.5 px-3 rounded-lg text-xs sm:text-[13px] font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`min-h-[44px] py-2.5 px-3 rounded-lg text-[13px] font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               role === "TEACHER"
                 ? "bg-white text-slate-900 shadow-2xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -59,7 +59,7 @@ export function RoleSchoolSelector({
               onRoleChange("GUARDIAN");
               onSchoolChoiceChange(null);
             }}
-            className={`min-h-[44px] py-2.5 px-3 rounded-lg text-xs sm:text-[13px] font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`min-h-[44px] py-2.5 px-3 rounded-lg text-[13px] font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               role === "GUARDIAN"
                 ? "bg-white text-slate-900 shadow-2xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -72,7 +72,7 @@ export function RoleSchoolSelector({
       </div>
 
       {role === "TEACHER" && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs px-3 py-2 rounded-xl bg-blue-50/85 border border-blue-200/80">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] px-3 py-2 rounded-xl bg-blue-50/85 border border-blue-200/80">
           <span className="font-semibold text-blue-950">
             {teacherMode === "TRIAL"
               ? "Mode: Coba Gratis 30 Hari"

@@ -227,7 +227,7 @@ export function MaterialsWorkspace({
       <div className="max-w-4xl mx-auto py-8">
         <div className="rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 p-10 text-center space-y-3">
           <School className="size-10 text-blue-600 mx-auto" />
-          <h1 className="font-display text-xl font-extrabold text-slate-900 dark:text-white">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
             Buat Kelas Terlebih Dahulu
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
@@ -236,7 +236,7 @@ export function MaterialsWorkspace({
           <div className="pt-2">
             <Link
               href="/kelas-saya"
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-xs font-bold shadow-sm"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-[13px] font-semibold shadow-sm"
             >
               <Plus className="size-4" />
               <span>Buka Kelas Saya</span>
@@ -252,7 +252,7 @@ export function MaterialsWorkspace({
       {/* Header + Mini KPI */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
             Materi &amp; Perangkat Ajar
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
@@ -262,24 +262,24 @@ export function MaterialsWorkspace({
 
         <div className="grid grid-cols-3 gap-2.5 shrink-0">
           <div className="rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 px-3.5 py-2 text-center">
-            <span className="text-[10px] font-bold uppercase text-slate-500 block">Total</span>
-            <span className="font-mono text-lg font-extrabold text-slate-900 dark:text-white">
+            <span className="text-[13px] font-semibold uppercase tracking-[0.04em] text-slate-600 dark:text-slate-400 block">Total</span>
+            <span className="num text-lg font-bold text-slate-900 dark:text-white">
               {materials.length}
             </span>
           </div>
           <div className="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900 px-3.5 py-2 text-center">
-            <span className="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300 block">
+            <span className="text-[13px] font-semibold uppercase tracking-[0.04em] text-emerald-700 dark:text-emerald-300 block">
               Terpublikasi
             </span>
-            <span className="font-mono text-lg font-extrabold text-emerald-700 dark:text-emerald-300">
+            <span className="num text-lg font-bold text-emerald-700 dark:text-emerald-300">
               {summary.totalPublished}
             </span>
           </div>
           <div className="rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900 px-3.5 py-2 text-center">
-            <span className="text-[10px] font-bold uppercase text-amber-800 dark:text-amber-300 block">
+            <span className="text-[13px] font-semibold uppercase tracking-[0.04em] text-amber-800 dark:text-amber-300 block">
               Draft
             </span>
-            <span className="font-mono text-lg font-extrabold text-amber-800 dark:text-amber-300">
+            <span className="num text-lg font-bold text-amber-800 dark:text-amber-300">
               {summary.totalDraft}
             </span>
           </div>
@@ -317,7 +317,7 @@ export function MaterialsWorkspace({
               <div className="size-8 rounded-xl bg-blue-600 text-white flex items-center justify-center">
                 {editingId ? <Pencil className="size-4" /> : <Plus className="size-4" />}
               </div>
-              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                 {editingId ? "Edit Materi Ajar" : "Tambah Materi Baru"}
               </h2>
             </div>
@@ -326,7 +326,7 @@ export function MaterialsWorkspace({
               <button
                 type="button"
                 onClick={resetForm}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white cursor-pointer"
               >
                 <X className="size-3.5" />
                 <span>Batal</span>
@@ -338,7 +338,7 @@ export function MaterialsWorkspace({
             <div>
               <label
                 htmlFor="material-class"
-                className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
               >
                 Pilih Kelas
               </label>
@@ -347,7 +347,7 @@ export function MaterialsWorkspace({
                 value={classId}
                 disabled={isSaving}
                 onChange={(e) => setClassId(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 leading-snug text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100"
+                className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 leading-snug text-[13px] sm:text-sm font-semibold text-slate-900 dark:text-slate-100"
               >
                 {classes.map((cls) => (
                   <option key={cls.id} value={cls.id}>
@@ -360,7 +360,7 @@ export function MaterialsWorkspace({
             <div>
               <label
                 htmlFor="material-title"
-                className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
               >
                 Judul Materi / Perangkat Ajar
               </label>
@@ -379,7 +379,7 @@ export function MaterialsWorkspace({
               <div>
                 <label
                   htmlFor="material-bab"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                  className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                 >
                   Bab / Topik (Opsional)
                 </label>
@@ -396,7 +396,7 @@ export function MaterialsWorkspace({
               <div>
                 <label
                   htmlFor="material-type"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                  className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                 >
                   Jenis Materi
                 </label>
@@ -405,7 +405,7 @@ export function MaterialsWorkspace({
                   value={tipe}
                   disabled={isSaving}
                   onChange={(e) => setTipe(e.target.value as MaterialType)}
-                  className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 leading-snug text-xs font-semibold text-slate-900 dark:text-slate-100"
+                  className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 leading-snug text-[13px] font-semibold text-slate-900 dark:text-slate-100"
                 >
                   {MATERIAL_TYPE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -419,7 +419,7 @@ export function MaterialsWorkspace({
             <div>
               <label
                 htmlFor="material-url"
-                className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
               >
                 Tautan File / Video / Canva (Opsional)
               </label>
@@ -437,7 +437,7 @@ export function MaterialsWorkspace({
             <div>
               <label
                 htmlFor="material-summary"
-                className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
               >
                 Ringkasan / Tujuan Pembelajaran (Opsional)
               </label>
@@ -448,12 +448,12 @@ export function MaterialsWorkspace({
                 disabled={isSaving}
                 onChange={(e) => setRingkasan(e.target.value)}
                 placeholder="Catatan singkat materi, target Capaian Pembelajaran (CP), atau instruksi belajar siswa..."
-                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-[13px] sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
               />
             </div>
 
             <div>
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+              <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
                 Status Publikasi
               </span>
               <div className="grid grid-cols-2 gap-2">
@@ -470,7 +470,7 @@ export function MaterialsWorkspace({
                       type="button"
                       disabled={isSaving}
                       onClick={() => setStatus(opt.value)}
-                      className={`h-9 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      className={`h-9 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${
                         active
                           ? "bg-blue-600 text-white border-blue-600 shadow-xs"
                           : "bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300"
@@ -492,9 +492,9 @@ export function MaterialsWorkspace({
         {/* Daftar Materi Ajar */}
         <div className="lg:col-span-7 rounded-[24px] bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
               <BookOpen className="size-4 text-blue-600" />
-              <span>Daftar Materi ({filteredMaterials.length})</span>
+              <span>Daftar Materi (<span className="num">{filteredMaterials.length}</span>)</span>
             </h2>
 
             <div className="flex items-center gap-2">
@@ -505,7 +505,7 @@ export function MaterialsWorkspace({
                   setCurrentPage(1);
                 }}
                 aria-label="Filter materi per kelas"
-                className="h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                className="h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-[13px] font-semibold text-slate-700 dark:text-slate-200"
               >
                 <option value="ALL">Semua Kelas</option>
                 {classes.map((cls) => (
@@ -522,7 +522,7 @@ export function MaterialsWorkspace({
                   setCurrentPage(1);
                 }}
                 aria-label="Filter status materi"
-                className="h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                className="h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-[13px] font-semibold text-slate-700 dark:text-slate-200"
               >
                 <option value="ALL">Semua Status</option>
                 <option value="TERPUBLIKASI">Terpublikasi</option>
@@ -548,10 +548,10 @@ export function MaterialsWorkspace({
           {paginatedMaterials.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-8 text-center space-y-2">
               <FileText className="size-9 text-slate-400 mx-auto" />
-              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Belum Ada Materi Ditemukan
               </p>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              <p className="text-[13px] text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
                 Tambahkan modul ajar, slide, LKPD, atau tautan belajar pertama di sebelah kiri agar siap dipakai mengajar.
               </p>
             </div>
@@ -577,12 +577,12 @@ export function MaterialsWorkspace({
                       <div className="space-y-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span
-                            className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${typeMeta.badgeClass}`}
+                            className={`px-2 py-0.5 rounded-md border text-[13px] font-semibold ${typeMeta.badgeClass}`}
                           >
                             {typeMeta.label}
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                            className={`px-2 py-0.5 rounded-md text-[13px] font-semibold ${
                               isPublished
                                 ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800"
                                 : "bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
@@ -591,18 +591,18 @@ export function MaterialsWorkspace({
                             {isPublished ? "Terpublikasi" : "Draft"}
                           </span>
                           {cls && (
-                            <span className="text-[11px] font-semibold text-slate-500">
+                            <span className="text-[13px] font-medium text-slate-600 dark:text-slate-400">
                               {cls.nama_kelas} • {cls.mata_pelajaran}
                             </span>
                           )}
                         </div>
 
-                        <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                        <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white leading-snug">
                           {item.judul}
                         </h3>
 
                         {item.bab_topik && (
-                          <p className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                          <p className="text-[13px] font-medium text-blue-600 dark:text-blue-400">
                             {item.bab_topik}
                           </p>
                         )}
@@ -637,7 +637,7 @@ export function MaterialsWorkspace({
                     </div>
 
                     {item.ringkasan && (
-                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
                         {item.ringkasan}
                       </p>
                     )}
@@ -648,7 +648,7 @@ export function MaterialsWorkspace({
                           href={item.tautan_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-blue-600 dark:text-blue-400 hover:underline"
                         >
                           <ExternalLink className="size-3.5" />
                           <span>Buka Tautan Materi</span>
@@ -660,8 +660,8 @@ export function MaterialsWorkspace({
               })}
 
               {totalPages > 1 && (
-                <div className="pt-2 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-                  <span className="font-mono">
+                <div className="pt-2 flex items-center justify-between text-[13px] text-slate-600 dark:text-slate-400">
+                  <span>
                     Halaman {safePage} / {totalPages}
                   </span>
                   <div className="flex items-center gap-1.5">

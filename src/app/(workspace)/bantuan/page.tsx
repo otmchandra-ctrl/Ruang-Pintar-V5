@@ -24,11 +24,11 @@ export default async function BantuanPage() {
     return (
       <div className="max-w-4xl mx-auto py-6 space-y-6">
         <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">
+          <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-3 py-1 text-[13px] font-semibold tracking-[0.04em] text-amber-700 dark:text-amber-300">
             <ShieldCheck className="size-3.5" />
             <span>Panduan Pemilik Platform</span>
           </div>
-          <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
             Pusat Bantuan Super Admin
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -39,20 +39,20 @@ export default async function BantuanPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 space-y-2">
             <Building2 className="size-5 text-blue-600" />
-            <h2 className="font-display font-bold text-slate-900 dark:text-white">
+            <h2 className="font-semibold text-slate-900 dark:text-white">
               Paket Sekolah & Insentif Guru
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-400 leading-normal">
               Buka menu <strong>Sekolah & Paket</strong> untuk mendaftarkan sekolah baru, mengaktifkan paket{" "}
               <em>Sekolah Hemat</em> atau <em>Sekolah Penuh (+Rp 3.000 insentif guru/siswa)</em>, meninjau daftar guru di sekolah, serta menggabungkan data sekolah yang duplikat.
             </p>
           </div>
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 space-y-2">
             <KeyRound className="size-5 text-emerald-600" />
-            <h2 className="font-display font-bold text-slate-900 dark:text-white">
+            <h2 className="font-semibold text-slate-900 dark:text-white">
               Aktivasi Paket Guru & Uji Coba
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-400 leading-normal">
               Di menu <strong>Guru & Wali Murid</strong> atau langsung dari <strong>Dashboard</strong>, Anda dapat memperpanjang masa uji coba guru (+30 hari), mengaktifkan paket{" "}
               <em>Guru Pro</em> maupun <em>Guru Pintar AI</em>, serta memantau guru yang masa uji cobanya segera berakhir.
             </p>
@@ -61,7 +61,7 @@ export default async function BantuanPage() {
 
         <Link
           href="/super-admin"
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-4 min-h-[44px] text-xs font-bold shadow-xs"
+          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-4 min-h-[44px] text-[13px] font-semibold shadow-xs"
         >
           <ArrowLeft className="size-4" />
           <span>Kembali ke Dashboard Super Admin</span>
@@ -73,11 +73,11 @@ export default async function BantuanPage() {
   return (
     <div className="max-w-4xl mx-auto py-6 space-y-6">
       <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-xs space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-3 py-1 text-xs font-bold text-blue-700 dark:text-blue-300">
+        <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-3 py-1 text-[13px] font-semibold tracking-[0.04em] text-blue-700 dark:text-blue-300">
           <HelpCircle className="size-3.5" />
           <span>Pusat Bantuan Ruang Pintar</span>
         </div>
-        <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
           Panduan Cepat Memulai Mengajar
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -92,10 +92,10 @@ export default async function BantuanPage() {
           className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 space-y-2 hover:border-blue-300 transition-colors"
         >
           <GraduationCap className="size-5 text-blue-600" />
-          <h2 className="font-display font-bold text-slate-900 dark:text-white">
+          <h2 className="font-semibold text-slate-900 dark:text-white">
             1. Kelas & Impor Siswa
           </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="text-[13px] text-slate-600 dark:text-slate-400">
             Buat kelas lalu salin-tempel daftar nama & NISN siswa langsung dari Excel di Tab Siswa.
           </p>
         </Link>
@@ -105,10 +105,10 @@ export default async function BantuanPage() {
           className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 space-y-2 hover:border-blue-300 transition-colors"
         >
           <ClipboardCheck className="size-5 text-emerald-600" />
-          <h2 className="font-display font-bold text-slate-900 dark:text-white">
+          <h2 className="font-semibold text-slate-900 dark:text-white">
             2. Presensi & Jurnal 15 Detik
           </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="text-[13px] text-slate-600 dark:text-slate-400">
             Ketuk kehadiran siswa langsung dari HP dan bagikan Rekap WhatsApp otomatis ke wali kelas.
           </p>
         </Link>
@@ -118,10 +118,10 @@ export default async function BantuanPage() {
           className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 space-y-2 hover:border-blue-300 transition-colors"
         >
           <BookOpenCheck className="size-5 text-violet-600" />
-          <h2 className="font-display font-bold text-slate-900 dark:text-white">
+          <h2 className="font-semibold text-slate-900 dark:text-white">
             3. CBT & Buku Nilai
           </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="text-[13px] text-slate-600 dark:text-slate-400">
             Buat paket ujian dari Bank Soal, bagikan link + token ke siswa, dan nilai otomatis masuk Buku Nilai.
           </p>
         </Link>
@@ -129,7 +129,7 @@ export default async function BantuanPage() {
 
       <Link
         href="/dashboard"
-        className="inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-black text-white px-4 min-h-[44px] text-xs font-bold shadow-xs"
+        className="inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-black text-white px-4 min-h-[44px] text-[13px] font-semibold shadow-xs"
       >
         <ArrowLeft className="size-4" />
         <span>Kembali ke Dashboard</span>

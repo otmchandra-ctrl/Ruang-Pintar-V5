@@ -106,7 +106,7 @@ export function ScheduleSessionBuilder({
     <div className="space-y-3">
       {sessions.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-4 text-center space-y-2">
-          <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <p className="text-[13px] font-semibold text-slate-600 dark:text-slate-300">
             Belum ada sesi jadwal ditambahkan (bisa diatur nanti dari menu Jadwal Saya).
           </p>
         </div>
@@ -123,7 +123,7 @@ export function ScheduleSessionBuilder({
                   <div className="col-span-5 sm:col-span-3 space-y-1">
                     <label
                       htmlFor={`${idPrefix}-jam-mulai-${idx}`}
-                      className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block"
+                      className="text-[13px] font-semibold text-slate-600 dark:text-slate-300 block"
                     >
                       Jam Ke
                     </label>
@@ -139,7 +139,7 @@ export function ScheduleSessionBuilder({
                           jamKeSelesai: Math.min(12, startJp + span),
                         });
                       }}
-                      className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-xs font-semibold text-slate-900 dark:text-slate-100"
+                      className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-[13px] font-semibold text-slate-900 dark:text-slate-100"
                     >
                       {Array.from({ length: 12 }, (_, n) => n + 1).map((n) => (
                         <option key={n} value={n}>
@@ -152,7 +152,7 @@ export function ScheduleSessionBuilder({
                   <div className="col-span-5 sm:col-span-3 space-y-1">
                     <label
                       htmlFor={`${idPrefix}-jam-selesai-${idx}`}
-                      className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block"
+                      className="text-[13px] font-semibold text-slate-600 dark:text-slate-300 block"
                     >
                       Sampai
                     </label>
@@ -161,7 +161,7 @@ export function ScheduleSessionBuilder({
                       value={row.jamKeSelesai}
                       disabled={disabled}
                       onChange={(e) => updateRow(idx, { jamKeSelesai: Number(e.target.value) })}
-                      className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-xs font-semibold text-slate-900 dark:text-slate-100"
+                      className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-[13px] font-semibold text-slate-900 dark:text-slate-100"
                     >
                       {Array.from({ length: 12 }, (_, n) => n + 1)
                         .filter((n) => n >= row.jamKeMulai)
@@ -176,7 +176,7 @@ export function ScheduleSessionBuilder({
                   <div className="col-span-10 sm:col-span-5 space-y-1">
                     <label
                       htmlFor={`${idPrefix}-hari-${idx}`}
-                      className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block"
+                      className="text-[13px] font-semibold text-slate-600 dark:text-slate-300 block"
                     >
                       Hari
                     </label>
@@ -187,7 +187,7 @@ export function ScheduleSessionBuilder({
                       onChange={(e) =>
                         updateRow(idx, { hari: e.target.value as HariBelajar })
                       }
-                      className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-xs font-semibold text-slate-900 dark:text-slate-100"
+                      className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-[13px] font-semibold text-slate-900 dark:text-slate-100"
                     >
                       {HARI_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -237,11 +237,11 @@ export function ScheduleSessionBuilder({
       {/* Daftar sesi preview card (clean summary like Gambar 3) */}
       {sessions.length > 0 && (
         <div className="rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-950/50 p-3.5 space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-slate-800 dark:text-slate-200">
+          <div className="flex items-center justify-between text-[13px]">
+            <span className="font-semibold text-slate-800 dark:text-slate-200">
               Daftar sesi
             </span>
-            <span className="font-mono text-[11px] font-bold text-blue-600 dark:text-blue-400">
+            <span className="text-[13px] font-semibold text-blue-600 dark:text-blue-400">
               {totalJp} JP / minggu • {safeMenitPerJp}m/JP
             </span>
           </div>
@@ -249,13 +249,16 @@ export function ScheduleSessionBuilder({
             {sessions.map((row, idx) => (
               <div
                 key={`preview-${idx}`}
-                className="py-1.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2 text-xs"
+                className="py-1.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2 text-[13px]"
               >
-                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                <span className="font-semibold tracking-[0.04em] text-slate-800 dark:text-slate-200">
                   {formatJamKeLabel(row.jamKeMulai, row.jamKeSelesai)}
                 </span>
-                <span className="font-mono font-bold text-slate-600 dark:text-slate-300 uppercase tabular-nums">
-                  {HARI_LABELS[row.hari]}, {row.jamMulai}–{row.jamSelesai} WIB
+                <span className="text-slate-600 dark:text-slate-300 font-semibold">
+                  {HARI_LABELS[row.hari]},{" "}
+                  <span className="num">
+                    {row.jamMulai}–{row.jamSelesai} WIB
+                  </span>
                 </span>
               </div>
             ))}
@@ -267,7 +270,7 @@ export function ScheduleSessionBuilder({
         type="button"
         disabled={disabled}
         onClick={addRow}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 px-3.5 py-2 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 px-3.5 py-2 text-[13px] font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors cursor-pointer"
       >
         <Plus className="size-3.5" />
         <span>Tambah jam mengajar</span>

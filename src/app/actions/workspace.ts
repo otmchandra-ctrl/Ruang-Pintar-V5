@@ -61,6 +61,11 @@ import {
   type TeacherPlanTier,
 } from "@/lib/admin/super-admin";
 import { validateStudentInput, type StudentSummaryRow } from "@/lib/teacher/classes";
+import {
+  generateTemporaryStudentPassword,
+  validateStudentPasswordInput,
+  type StudentAccountStatus,
+} from "@/lib/student/portal";
 
 const WORKSPACE_PATHS = [
   "/dashboard",
@@ -1117,6 +1122,184 @@ export async function bulkInsertStudentsAction(payload: {
 
   revalidateAllWorkspacePaths();
   return { ok: true, error: null, inserted: (data || []) as StudentSummaryRow[] };
+}
+
+/**
+ * Creates or resets a student portal password/PIN and revokes any old active sessions.
+ */
+export async function setStudentPasswordAction(payload: {
+  studentId: string;
+  newPassword: string;
+}): Promise<{
+  ok: boolean;
+  error: string | null;
+  account?: StudentAccountStatus | null;
+}> {
+  if (!payload.studentId) {
+    return { ok: false, error: "Data siswa tidak ditemukan." };
+  }
+
+  const passCheck = validateStudentPasswordInput(payload.newPassword || "");
+  if (!passCheck.valid) {
+    return { ok: false, error: passCheck.error };
+  }
+
+  const auth = await getActionSupabaseAndUser();
+  if (!auth.supabase || !auth.user) {
+    return { ok: false, error: auth.error };
+  }
+
+  const { data, error } = await auth.supabase.rpc("teacher_set_student_password", {
+    p_student_id: payload.studentId,
+    p_new_password: passCheck.normalized,
+  });
+
+  if (error || !data) {
+    return {
+      ok: false,
+      error:
+        error?.message ||
+        "Gagal mengatur kata sandi siswa. Pastikan migrasi portal siswa sudah dijalankan.",
+    };
+  }
+
+  const res = data as {
+    ok?: boolean;
+    error?: string;
+    student_id?: string;
+    kode_siswa?: string;
+    is_active?: boolean;
+    password_updated_at?: string;
+  };
+
+  if (!res.ok || !res.student_id || !res.kode_siswa) {
+    return { ok: false, error: res.error || "Gagal memperbarui akun siswa." };
+  }
+
+  revalidateAllWorkspacePaths();
+  return {
+    ok: true,
+    error: null,
+    account: {
+      student_id: res.student_id,
+      kode_siswa: res.kode_siswa,
+      is_active: Boolean(res.is_active ?? true),
+      password_updated_at: res.password_updated_at || new Date().toISOString(),
+      last_login_at: null,
+    },
+  };
+}
+
+/**
+ * Generates initial portal accounts & temporary passwords for students in a class without accounts.
+ */
+export async function bulkGenerateStudentAccountsAction(payload: {
+  classId: string;
+  studentIds: string[];
+}): Promise<{
+  ok: boolean;
+  error: string | null;
+  created?: Array<{
+    account: StudentAccountStatus;
+    temporaryPassword: string;
+  }>;
+}> {
+  if (!payload.classId || payload.studentIds.length === 0) {
+    return { ok: false, error: "Pilih minimal 1 siswa yang belum memiliki akun." };
+  }
+
+  const auth = await getActionSupabaseAndUser();
+  if (!auth.supabase || !auth.user) {
+    return { ok: false, error: auth.error };
+  }
+
+  const passwordByStudentId = new Map<string, string>();
+  const entries = payload.studentIds.map((studentId) => {
+    const pwd = generateTemporaryStudentPassword(6);
+    passwordByStudentId.set(studentId, pwd);
+    return { student_id: studentId, password: pwd };
+  });
+
+  const { data, error } = await auth.supabase.rpc("teacher_bulk_generate_student_accounts", {
+    p_class_id: payload.classId,
+    p_entries: entries,
+  });
+
+  if (error || !data) {
+    return {
+      ok: false,
+      error:
+        error?.message ||
+        "Gagal membuat akun siswa massal. Pastikan migrasi portal siswa sudah dijalankan.",
+    };
+  }
+
+  const res = data as {
+    ok?: boolean;
+    error?: string;
+    created?: Array<{
+      student_id: string;
+      kode_siswa: string;
+      is_active: boolean;
+      password_updated_at: string;
+    }>;
+  };
+
+  if (!res.ok) {
+    return { ok: false, error: res.error || "Gagal membuat akun siswa massal." };
+  }
+
+  const created = (res.created || []).map((row) => ({
+    account: {
+      student_id: row.student_id,
+      kode_siswa: row.kode_siswa,
+      is_active: row.is_active,
+      password_updated_at: row.password_updated_at,
+      last_login_at: null,
+    },
+    temporaryPassword: passwordByStudentId.get(row.student_id) || "",
+  }));
+
+  revalidateAllWorkspacePaths();
+  return { ok: true, error: null, created };
+}
+
+/**
+ * Enables or disables a student's portal login access under teacher verification.
+ */
+export async function toggleStudentAccountAction(payload: {
+  studentId: string;
+  isActive: boolean;
+}): Promise<{
+  ok: boolean;
+  error: string | null;
+  isActive?: boolean;
+}> {
+  if (!payload.studentId) {
+    return { ok: false, error: "Data siswa tidak ditemukan." };
+  }
+
+  const auth = await getActionSupabaseAndUser();
+  if (!auth.supabase || !auth.user) {
+    return { ok: false, error: auth.error };
+  }
+
+  const { data, error } = await auth.supabase.rpc("teacher_toggle_student_account", {
+    p_student_id: payload.studentId,
+    p_is_active: payload.isActive,
+  });
+
+  if (error || !data) {
+    return { ok: false, error: error?.message || "Gagal memperbarui status akun siswa." };
+  }
+
+  const res = data as { ok?: boolean; error?: string; is_active?: boolean };
+  if (!res.ok) {
+    return { ok: false, error: res.error || "Gagal memperbarui status akun siswa." };
+  }
+
+  revalidateAllWorkspacePaths();
+  return { ok: true, error: null, isActive: Boolean(res.is_active) };
 }
 
 // --- Fase 3B: CBT Ujian Online & Bank Soal Actions ---

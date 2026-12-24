@@ -72,30 +72,30 @@ export function ProfileSettingsForm({
       className="max-w-xl rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-4"
     >
       <div>
-        <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white">
           Profil Saya
         </h1>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-[13px] text-slate-600 dark:text-slate-400 mt-0.5">
           Perbarui nama tampilan yang muncul di Teaching Command Center Anda.
         </p>
       </div>
 
       {saved && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800">
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13px] font-semibold text-emerald-800">
           <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
           <span>Profil berhasil diperbarui.</span>
         </div>
       )}
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[13px] font-semibold text-rose-800">
           {error}
         </div>
       )}
 
       <div className="space-y-4">
         <div>
-          <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-2">
+          <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-2">
             Avatar Astronot
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -119,10 +119,10 @@ export function ProfileSettingsForm({
                     {preset.symbol}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xs font-bold text-slate-900 dark:text-white leading-tight">
+                    <span className="block text-[13px] font-semibold text-slate-900 dark:text-white leading-tight">
                       {preset.name}
                     </span>
-                    <span className="block text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
+                    <span className="block text-[13px] text-slate-600 dark:text-slate-400 leading-tight">
                       {preset.subtitle}
                     </span>
                   </span>
@@ -133,7 +133,7 @@ export function ProfileSettingsForm({
         </div>
 
         <div>
-          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+          <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
             Nama Lengkap &amp; Gelar
           </label>
           <Input
@@ -144,15 +144,15 @@ export function ProfileSettingsForm({
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
           <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 border border-slate-200/70 dark:border-slate-700">
-            <span className="text-slate-400 block">Email</span>
+            <span className="text-slate-600 dark:text-slate-400 block">Email</span>
             <span className="font-semibold text-slate-800 dark:text-slate-200 break-all">
               {email}
             </span>
           </div>
           <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 border border-slate-200/70 dark:border-slate-700">
-            <span className="text-slate-400 block">Peran &amp; Sekolah</span>
+            <span className="text-slate-600 dark:text-slate-400 block">Peran &amp; Sekolah</span>
             <span className="font-semibold text-slate-800 dark:text-slate-200">
               {roleLabel} • {schoolLabel}
             </span>

@@ -308,7 +308,7 @@ export function StudentExamPortal({
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
         <div className="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 text-center space-y-3">
           <AlertTriangle className="size-10 text-amber-500 mx-auto" />
-          <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
             Portal Ujian Belum Dikonfigurasi
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -329,12 +329,12 @@ export function StudentExamPortal({
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
         <div className="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 text-center space-y-3">
-          <FileCheck2 className="size-10 text-slate-400 mx-auto" />
-          <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+          <FileCheck2 className="size-10 text-slate-500 mx-auto" />
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
             Ruang Ujian Tidak Ditemukan
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Kode ruang <span className="font-mono font-bold">{kodeUjian}</span> tidak terdaftar atau sudah dihapus. Pastikan tautan dari guru Anda sudah benar.
+            Kode ruang <span className="num font-bold">{kodeUjian}</span> tidak terdaftar atau sudah dihapus. Pastikan tautan dari guru Anda sudah benar.
           </p>
           <Link
             href="/"
@@ -354,23 +354,23 @@ export function StudentExamPortal({
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/40 to-sky-50 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 flex items-center justify-center p-4">
         <div className="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-lg p-5 sm:p-8 space-y-6">
           <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/70 px-3 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.04em] text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/70 px-3 py-1 rounded-full">
               <FileCheck2 className="size-3.5" /> Ruang Pintar CBT
             </span>
-            <span className="font-mono text-xs font-bold text-slate-500">
+            <span className="num text-[13px] font-bold text-slate-600 dark:text-slate-400">
               {initialInfo.kode_ujian}
             </span>
           </div>
 
           <div className="space-y-2">
-            <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white leading-snug">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white leading-snug">
               {initialInfo.judul}
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               {initialInfo.nama_kelas} • {initialInfo.mata_pelajaran}
             </p>
             {initialInfo.deskripsi && (
-              <p className="text-xs sm:text-sm rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 p-3 text-slate-600 dark:text-slate-300">
+              <p className="text-[13px] sm:text-sm rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 p-3 text-slate-600 dark:text-slate-300">
                 {initialInfo.deskripsi}
               </p>
             )}
@@ -378,20 +378,20 @@ export function StudentExamPortal({
 
           <div className="grid grid-cols-3 gap-2.5 text-center">
             <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 p-3 border border-slate-200/70 dark:border-slate-800">
-              <span className="text-[11px] text-slate-500 block">Jumlah Soal</span>
-              <span className="font-mono text-base font-bold text-slate-900 dark:text-white">
+              <span className="text-[13px] text-slate-600 dark:text-slate-400 block">Jumlah Soal</span>
+              <span className="num text-base font-bold text-slate-900 dark:text-white">
                 {initialInfo.jumlah_soal ?? 0}
               </span>
             </div>
             <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 p-3 border border-slate-200/70 dark:border-slate-800">
-              <span className="text-[11px] text-slate-500 block">Durasi</span>
-              <span className="font-mono text-base font-bold text-slate-900 dark:text-white">
-                {initialInfo.durasi_menit} mnt
+              <span className="text-[13px] text-slate-600 dark:text-slate-400 block">Durasi</span>
+              <span className="text-base font-bold text-slate-900 dark:text-white">
+                <span className="num">{initialInfo.durasi_menit}</span> mnt
               </span>
             </div>
             <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 p-3 border border-slate-200/70 dark:border-slate-800">
-              <span className="text-[11px] text-slate-500 block">Batas Waktu</span>
-              <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+              <span className="text-[13px] text-slate-600 dark:text-slate-400 block">Batas Waktu</span>
+              <span className="num text-[13px] font-bold text-slate-900 dark:text-white">
                 {initialInfo.jam_selesai} WIB
               </span>
             </div>
@@ -406,7 +406,7 @@ export function StudentExamPortal({
                     ? "Ujian Belum Dibuka"
                     : "Ujian Sudah Ditutup"}
                 </p>
-                <p className="text-xs mt-0.5">
+                <p className="text-[13px] mt-0.5">
                   Hubungi guru pengampu apabila ujian seharusnya sedang berlangsung.
                 </p>
               </div>
@@ -416,12 +416,12 @@ export function StudentExamPortal({
               <div>
                 <label
                   htmlFor="cbt-student-query"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5"
+                  className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1.5"
                 >
                   Nama Lengkap atau NISN Anda *
                 </label>
                 <div className="relative">
-                  <UserCheck className="size-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <UserCheck className="size-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <Input
                     id="cbt-student-query"
                     value={studentQuery}
@@ -436,25 +436,25 @@ export function StudentExamPortal({
               <div>
                 <label
                   htmlFor="cbt-token-input"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5"
+                  className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1.5"
                 >
                   Token Ujian dari Guru *
                 </label>
                 <div className="relative">
-                  <KeyRound className="size-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <KeyRound className="size-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <Input
                     id="cbt-token-input"
                     value={tokenInput}
                     onChange={(e) => setTokenInput(e.target.value.toUpperCase())}
                     placeholder="Contoh: A9K2M4"
-                    className="pl-10 h-11 rounded-xl font-mono uppercase font-bold tracking-widest"
+                    className="pl-10 h-11 rounded-xl num uppercase font-bold tracking-widest"
                     required
                   />
                 </div>
               </div>
 
               {gateError && (
-                <div className="rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-200 font-medium">
+                <div className="rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 px-3.5 py-2.5 text-[13px] text-rose-700 dark:text-rose-200 font-medium">
                   {gateError}
                 </div>
               )}
@@ -489,22 +489,22 @@ export function StudentExamPortal({
         <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
           <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-blue-600 dark:text-blue-400 truncate">
+              <p className="text-[13px] font-semibold text-blue-600 dark:text-blue-400 truncate">
                 {session.student_name} • {session.exam.nama_kelas}
               </p>
-              <h1 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+              <h1 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
                 {session.exam.judul}
               </h1>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
               {tabSwitchCount > 0 && (
-                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                  <ShieldAlert className="size-3.5" /> {tabSwitchCount}× pindah tab
+                <span className="hidden sm:inline-flex items-center gap-1 text-[13px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                  <ShieldAlert className="size-3.5" /> <span className="num">{tabSwitchCount}</span>× pindah tab
                 </span>
               )}
               <div
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-sm font-bold border ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl num text-sm font-bold border ${
                   isCriticalTime
                     ? "bg-rose-600 text-white border-rose-600 animate-pulse"
                     : isLowTime
@@ -522,16 +522,16 @@ export function StudentExamPortal({
         <main className="max-w-3xl mx-auto px-4 py-5 space-y-5">
           {showTabWarning && (
             <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 p-3.5 flex items-start justify-between gap-3">
-              <div className="flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+              <div className="flex items-start gap-2.5 text-[13px] text-amber-900 dark:text-amber-200">
                 <ShieldAlert className="size-4 text-amber-600 shrink-0 mt-0.5" />
                 <p>
-                  Aktivitas keluar dari halaman ujian tercatat ({tabSwitchCount}×). Tetap fokus pada layar ujian hingga selesai.
+                  Aktivitas keluar dari halaman ujian tercatat (<span className="num">{tabSwitchCount}</span>×). Tetap fokus pada layar ujian hingga selesai.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowTabWarning(false)}
-                className="text-xs font-semibold text-amber-700 dark:text-amber-300 shrink-0"
+                className="text-[13px] font-semibold text-amber-700 dark:text-amber-300 shrink-0"
               >
                 Tutup
               </button>
@@ -540,15 +540,15 @@ export function StudentExamPortal({
 
           {/* Question Number Strip */}
           <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 space-y-2">
-            <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="flex items-center justify-between text-[13px] text-slate-600 dark:text-slate-400">
               <span>
                 Terjawab:{" "}
-                <strong className="font-mono text-slate-900 dark:text-white">
+                <strong className="num text-slate-900 dark:text-white">
                   {answeredCount}/{orderedQuestions.length}
                 </strong>
               </span>
-              <span className="font-mono">
-                Soal {currentIndex + 1} dari {orderedQuestions.length}
+              <span>
+                Soal <span className="num font-semibold">{currentIndex + 1}</span> dari <span className="num font-semibold">{orderedQuestions.length}</span>
               </span>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -560,7 +560,7 @@ export function StudentExamPortal({
                     key={q.id}
                     type="button"
                     onClick={() => setCurrentIndex(idx)}
-                    className={`size-9 rounded-xl font-mono text-xs font-bold border transition-colors ${
+                    className={`size-9 rounded-xl num text-[13px] font-bold border transition-colors ${
                       isActive
                         ? "bg-blue-600 text-white border-blue-600 shadow-xs"
                         : isAnswered
@@ -578,11 +578,13 @@ export function StudentExamPortal({
           {/* Active Question Card */}
           {activeQuestion && (
             <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5">
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-mono font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-                  Soal #{currentIndex + 1}
+              <div className="flex items-center justify-between gap-2 text-[13px]">
+                <span className="font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                  Soal <span className="num font-bold">#{currentIndex + 1}</span>
                 </span>
-                <span className="font-mono text-slate-500">{activeQuestion.poin} poin</span>
+                <span className="text-slate-600 dark:text-slate-400">
+                  <span className="num font-semibold">{activeQuestion.poin}</span> poin
+                </span>
               </div>
 
               <p className="text-base sm:text-lg text-slate-900 dark:text-white whitespace-pre-line leading-relaxed font-medium">
@@ -610,7 +612,7 @@ export function StudentExamPortal({
                         }`}
                       >
                         <span
-                          className={`size-8 shrink-0 rounded-xl font-mono text-sm font-bold flex items-center justify-center ${
+                          className={`size-8 shrink-0 rounded-xl text-sm font-bold flex items-center justify-center ${
                             selected
                               ? "bg-blue-600 text-white"
                               : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
@@ -656,7 +658,7 @@ export function StudentExamPortal({
               {/* Esai Singkat */}
               {activeQuestion.tipe === "ESAI" && (
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1.5">
+                  <label className="text-[13px] font-semibold text-slate-600 dark:text-slate-400 block mb-1.5">
                     Jawaban Esai Anda
                   </label>
                   <textarea
@@ -674,7 +676,7 @@ export function StudentExamPortal({
           )}
 
           {submitError && (
-            <div className="rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 p-3.5 text-xs text-rose-700 dark:text-rose-200 font-medium">
+            <div className="rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 p-3.5 text-[13px] text-rose-700 dark:text-rose-200 font-medium">
               {submitError}
             </div>
           )}
@@ -707,7 +709,7 @@ export function StudentExamPortal({
                   type="button"
                   variant="outline"
                   onClick={() => setConfirmSubmitOpen(true)}
-                  className="min-h-[44px] rounded-xl px-3 text-xs hidden sm:inline-flex"
+                  className="min-h-[44px] rounded-xl px-3 text-[13px] hidden sm:inline-flex"
                 >
                   Selesai
                 </Button>
@@ -729,19 +731,19 @@ export function StudentExamPortal({
         {confirmSubmitOpen && (
           <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-xl">
-              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                 Kumpulkan Jawaban Ujian?
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-400">
                 Anda telah menjawab{" "}
-                <strong className="font-mono text-slate-900 dark:text-white">
-                  {answeredCount} dari {orderedQuestions.length} soal
-                </strong>
-                . Setelah dikumpulkan, jawaban tidak dapat diubah lagi.
+                <strong className="num text-slate-900 dark:text-white">
+                  {answeredCount} dari {orderedQuestions.length}
+                </strong>{" "}
+                soal. Setelah dikumpulkan, jawaban tidak dapat diubah lagi.
               </p>
               {answeredCount < orderedQuestions.length && (
-                <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-3 text-xs text-amber-800 dark:text-amber-200">
-                  Masih ada {orderedQuestions.length - answeredCount} soal yang belum diisi.
+                <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-3 text-[13px] text-amber-800 dark:text-amber-200">
+                  Masih ada <span className="num font-semibold">{orderedQuestions.length - answeredCount}</span> soal yang belum diisi.
                 </div>
               )}
               <div className="flex justify-end gap-2 pt-1">
@@ -778,7 +780,7 @@ export function StudentExamPortal({
         </div>
 
         <div className="space-y-1.5">
-          <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
             Jawaban Ujian Diterima!
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -788,27 +790,27 @@ export function StudentExamPortal({
         </div>
 
         {submittedResult?.has_essay ? (
-          <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-4 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+          <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-4 text-[13px] sm:text-sm text-amber-900 dark:text-amber-200">
             Ujian ini memiliki soal <strong>Esai</strong>. Nilai akhir akan diumumkan setelah guru memeriksa jawaban esai Anda.
           </div>
         ) : submittedResult?.tampilkan_skor && submittedResult.skor_akhir !== null ? (
           <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-5 space-y-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center justify-center gap-1">
+            <span className="text-[13px] font-semibold uppercase tracking-[0.04em] text-slate-600 dark:text-slate-400 flex items-center justify-center gap-1">
               <Award className="size-4 text-blue-600" /> Skor Akhir Anda
             </span>
-            <p className="font-mono text-4xl font-bold text-slate-900 dark:text-white">
+            <p className="num text-4xl font-bold text-slate-900 dark:text-white">
               {submittedResult.skor_akhir}
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-[13px] text-slate-600 dark:text-slate-400">
               Benar{" "}
-              <strong className="font-mono text-slate-800 dark:text-slate-200">
+              <strong className="num text-slate-800 dark:text-slate-200">
                 {submittedResult.jumlah_benar}/{submittedResult.jumlah_soal}
               </strong>{" "}
-              soal • KKM {submittedResult.kkm}
+              soal • KKM <span className="num font-semibold">{submittedResult.kkm}</span>
             </p>
           </div>
         ) : (
-          <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 text-xs text-slate-600 dark:text-slate-300">
+          <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 text-[13px] text-slate-600 dark:text-slate-300">
             Hasil nilai Anda telah tersimpan aman dan dapat dilihat oleh guru.
           </div>
         )}

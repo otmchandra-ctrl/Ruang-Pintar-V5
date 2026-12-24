@@ -19,13 +19,15 @@ Jalur dengan observable behavior dan risiko regresi tinggi yang dilindungi denga
 5. **Seam `validateClassInput`, `validateStudentInput` & `computeTeacherDashboardMetrics` (`src/lib/teacher/classes.ts`):** Memastikan validasi form kelas/siswa serta agregasi metrik KPI Dashboard Guru (`totalRombel`, `uniqueMapelsCount`, `totalSiswaBinaan`, `totalJamMinggu`).
 6. **Seam `getAvatarPreset`, `getGradeLevelsByJenjang`, `shouldShowTeacherOnboarding`, `validateOnboardingWizardPayload` (`src/lib/teacher/onboarding-wizard.ts`):** Memastikan preset avatar astronot aman, tingkat kelas dinamis per jenjang (`SD`, `SMP`, `SMA/SMK`, `UMUM`), kondisi tampil wizard guru baru, dan validasi 3 langkah onboarding.
 
+7. **Seam `validateStudentPasswordInput`, `generateTemporaryStudentPassword`, `computeStudentPortalAttendanceSummary` & `buildBulkCredentialsShareText` (`src/lib/student/portal.ts`):** Memastikan validasi sandi siswa min. 6 karakter, pembangkit sandi sementara tanpa karakter ambigu, penghitungan persentase kehadiran portal siswa berbasis `computeAttendanceRate` (tanpa distorsi `0/0 = 100%`), dan pemformatan daftar kredensial massal.
+
 *Pengecualian TDD:* Styling Tailwind, layout *frosted glass*, dan salin aset ilustrasi statis tidak dipaksakan unit test komponen UI; diverifikasi melalui typecheck, `eslint`, build Next.js, dan inspeksi visual/kode.
 
 ## 2. Daftar Pemeriksaan & Bukti (`VERIFY`)
-- Unit Test (`node --test src/lib/auth/*.test.ts src/lib/teacher/*.test.ts`): **PASS** (`68/68` lulus across `34` suites, mencakup validasi penugasan, progres & pending tugas, Rekap WA tugas, rekap per kelas, impor massal siswa `parseBulkStudentsInput`, dan ekspor CSV presensi `buildAttendanceRecapCsv` di samping seluruh seam Fase 1–2).
-- Typecheck (`npx next typegen` & `npx tsc --noEmit`): **PASS** (exit code 0, tanpa error).
+- Unit Test (`node --test src/lib/auth/*.test.ts src/lib/teacher/*.test.ts src/lib/admin/*.test.ts src/lib/student/*.test.ts`): **PASS** (`108/108` lulus across `50` suites, mencakup modul auth, guru, super admin, dan portal siswa).
+- Typecheck (`npx tsc --noEmit`): **PASS** (exit code 0, tanpa error).
 - Lint (`npm run lint` / `eslint`): **PASS** (exit code 0, 0 error, 0 warning).
-- Production Build (`npm run build`): **PASS** (exit code 0; seluruh `27/27` rute termasuk `/sesi-pembelajaran` berhasil dibangun dengan Next.js 16.5.0 Turbopack).
+- Production Build (`npm run build`): **PASS** (exit code 0; Next.js 16.5.0 Turbopack termasuk `/portal-siswa` dan rute API siswa).
 
 ## 3. Risiko Tersisa (*Residual Risk*)
 - Uji coba alur **Google OAuth live** dan **penulisan baris nyata ke Supabase PostgreSQL** bergantung pada env vars Supabase & Google Cloud yang hanya dimiliki pemilik proyek (`TBD` setelah handoff).

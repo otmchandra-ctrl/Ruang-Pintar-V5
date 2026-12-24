@@ -462,7 +462,7 @@ export function AssignmentsWorkspace({
             <School className="size-7" />
           </div>
           <div className="space-y-1">
-            <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+            <h1 className="text-xl font-bold text-slate-900 dark:text-white">
               Buat Kelas Terlebih Dahulu
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">
@@ -472,7 +472,7 @@ export function AssignmentsWorkspace({
           </div>
           <Link
             href="/kelas-saya"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold"
           >
             Buka Kelas Saya
           </Link>
@@ -486,10 +486,10 @@ export function AssignmentsWorkspace({
       {/* Header + Primary Action + 3 Tabs */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
             Pembelajaran &amp; Tugas
           </h1>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
+          <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
             Bagikan tugas per kelas, pantau pengumpulan 1-ketuk, dan sinkronkan nilai otomatis ke Buku Nilai.
           </p>
         </div>
@@ -522,15 +522,15 @@ export function AssignmentsWorkspace({
           role="tab"
           aria-selected={activeTab === "DAFTAR"}
           onClick={() => setActiveTab("DAFTAR")}
-          className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+          className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
             activeTab === "DAFTAR"
               ? "bg-white dark:bg-slate-800 text-blue-700 dark:text-blue-300 shadow-xs"
               : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
           }`}
         >
           <ClipboardCheck className="size-3.5 shrink-0" />
-          <span className="sm:hidden">Tugas ({assignments.length})</span>
-          <span className="hidden sm:inline">Daftar Tugas ({assignments.length})</span>
+          <span className="sm:hidden">Tugas (<span className="num">{assignments.length}</span>)</span>
+          <span className="hidden sm:inline">Daftar Tugas (<span className="num">{assignments.length}</span>)</span>
         </button>
 
         <button
@@ -538,7 +538,7 @@ export function AssignmentsWorkspace({
           role="tab"
           aria-selected={activeTab === "PERIKSA"}
           onClick={() => setActiveTab("PERIKSA")}
-          className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+          className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
             activeTab === "PERIKSA"
               ? "bg-white dark:bg-slate-800 text-blue-700 dark:text-blue-300 shadow-xs"
               : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
@@ -554,7 +554,7 @@ export function AssignmentsWorkspace({
           role="tab"
           aria-selected={activeTab === "REKAP"}
           onClick={() => setActiveTab("REKAP")}
-          className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+          className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
             activeTab === "REKAP"
               ? "bg-white dark:bg-slate-800 text-blue-700 dark:text-blue-300 shadow-xs"
               : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
@@ -569,13 +569,13 @@ export function AssignmentsWorkspace({
       {!schemaReady && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/90 dark:bg-amber-950/40 dark:border-amber-800 px-4 py-3 text-xs text-amber-900 dark:text-amber-200"
+          className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/90 dark:bg-amber-950/40 dark:border-amber-800 px-4 py-3 text-[13px] text-amber-900 dark:text-amber-200"
         >
           <AlertCircle className="size-4 shrink-0 mt-0.5 text-amber-600" />
           <div>
-            <p className="font-bold">Tabel Penugasan Belum Aktif di Database</p>
+            <p className="font-semibold">Tabel Penugasan Belum Aktif di Database</p>
             <p className="mt-0.5">
-              Jalankan migrasi <code className="font-mono">supabase/migrations/0010_assignments_and_submissions.sql</code> di SQL Editor Supabase agar tugas siswa dapat disimpan permanen.
+              Jalankan migrasi <code>supabase/migrations/0010_assignments_and_submissions.sql</code> di SQL Editor Supabase agar tugas siswa dapat disimpan permanen.
             </p>
           </div>
         </div>
@@ -584,7 +584,7 @@ export function AssignmentsWorkspace({
       {errorMessage && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
+          className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[13px] text-rose-800"
         >
           <AlertCircle className="size-4 shrink-0 text-rose-600" />
           <span>{errorMessage}</span>
@@ -601,10 +601,10 @@ export function AssignmentsWorkspace({
             >
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
                 <div>
-                  <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
                     {editingId ? "Edit Penugasan Kelas" : "Buat Penugasan Baru"}
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[13px] text-slate-600 dark:text-slate-400">
                     Gunakan jam tenggat format 24 jam WIB agar jadwal pengumpulan jelas.
                   </p>
                 </div>
@@ -625,7 +625,7 @@ export function AssignmentsWorkspace({
                 <div>
                   <label
                     htmlFor="assignment-class"
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                    className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                   >
                     Kelas Tujuan
                   </label>
@@ -647,7 +647,7 @@ export function AssignmentsWorkspace({
                 <div>
                   <label
                     htmlFor="assignment-kind"
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                    className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                   >
                     Jenis Tugas
                   </label>
@@ -669,7 +669,7 @@ export function AssignmentsWorkspace({
                 <div>
                   <label
                     htmlFor="assignment-due-date"
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                    className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                   >
                     Tanggal Tenggat
                   </label>
@@ -679,6 +679,7 @@ export function AssignmentsWorkspace({
                     value={tanggalTenggat}
                     onChange={(e) => setTanggalTenggat(e.target.value)}
                     disabled={isSavingAssignment}
+                    className="num"
                   />
                 </div>
 
@@ -695,7 +696,7 @@ export function AssignmentsWorkspace({
                 <div className="sm:col-span-6">
                   <label
                     htmlFor="assignment-title"
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                    className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                   >
                     Judul Tugas / Latihan
                   </label>
@@ -712,7 +713,7 @@ export function AssignmentsWorkspace({
                 <div className="sm:col-span-4">
                   <label
                     htmlFor="assignment-url"
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                    className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                   >
                     Tautan LKPD / Instruksi (Opsional)
                   </label>
@@ -729,7 +730,7 @@ export function AssignmentsWorkspace({
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="assignment-status"
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                    className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                   >
                     Status
                   </label>
@@ -738,7 +739,7 @@ export function AssignmentsWorkspace({
                     value={status}
                     onChange={(e) => setStatus(e.target.value as AssignmentStatus)}
                     disabled={isSavingAssignment}
-                    className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-xs font-bold text-slate-900 dark:text-slate-100"
+                    className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-[13px] font-semibold text-slate-900 dark:text-slate-100"
                   >
                     <option value="AKTIF">Aktif</option>
                     <option value="DRAFT">Draft</option>
@@ -750,7 +751,7 @@ export function AssignmentsWorkspace({
               <div>
                 <label
                   htmlFor="assignment-desc"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                  className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                 >
                   Instruksi Singkat untuk Siswa / Kelas (Opsional)
                 </label>
@@ -775,11 +776,11 @@ export function AssignmentsWorkspace({
                     className="mt-0.5 size-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                   />
                   <div>
-                    <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <span className="text-[13px] sm:text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
                       <Link2 className="size-3.5 text-blue-600" />
                       Hubungkan Otomatis ke Buku Nilai &amp; Leger
                     </span>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
+                    <p className="text-[13px] text-slate-600 dark:text-slate-400 mt-0.5">
                       Nilai yang Anda isi di halaman ini langsung tersimpan ke kolom penilaian kelas tanpa input dua kali.
                     </p>
                   </div>
@@ -790,7 +791,7 @@ export function AssignmentsWorkspace({
                     <div>
                       <label
                         htmlFor="assignment-weight"
-                        className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1"
+                        className="text-[13px] font-semibold text-slate-600 dark:text-slate-300 block mb-1"
                       >
                         Bobot Nilai
                       </label>
@@ -802,12 +803,13 @@ export function AssignmentsWorkspace({
                         inputSize="sm"
                         value={bobot}
                         onChange={(e) => setBobot(Number(e.target.value) || 1)}
+                        className="num"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="assignment-kkm"
-                        className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-1"
+                        className="text-[13px] font-semibold text-slate-600 dark:text-slate-300 block mb-1"
                       >
                         KKM / Tuntas
                       </label>
@@ -819,6 +821,7 @@ export function AssignmentsWorkspace({
                         inputSize="sm"
                         value={kkm}
                         onChange={(e) => setKkm(Number(e.target.value) || 75)}
+                        className="num"
                       />
                     </div>
                   </div>
@@ -842,7 +845,7 @@ export function AssignmentsWorkspace({
           <div className="rounded-[24px] bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-6 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="relative flex-1 max-w-sm">
-                <Search className="size-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="size-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -857,7 +860,7 @@ export function AssignmentsWorkspace({
                   aria-label="Filter kelas tugas"
                   value={filterClassId}
                   onChange={(e) => setFilterClassId(e.target.value)}
-                  className="h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
+                  className="h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-[13px] font-semibold text-slate-800 dark:text-slate-200"
                 >
                   <option value="ALL">Semua Kelas ({assignments.length})</option>
                   {classes.map((cls) => (
@@ -871,7 +874,7 @@ export function AssignmentsWorkspace({
                   aria-label="Filter status tugas"
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value as "ALL" | AssignmentStatus)}
-                  className="h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
+                  className="h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-[13px] font-semibold text-slate-800 dark:text-slate-200"
                 >
                   <option value="ALL">Semua Status</option>
                   <option value="AKTIF">Aktif</option>
@@ -883,13 +886,13 @@ export function AssignmentsWorkspace({
 
             {filteredAssignments.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-8 text-center space-y-2">
-                <BookOpen className="size-8 text-slate-400 mx-auto" />
-                <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                <BookOpen className="size-8 text-slate-500 mx-auto" />
+                <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                   {assignments.length === 0
                     ? "Belum Ada Tugas Kelas"
                     : "Tidak Ada Tugas Cocok dengan Filter"}
                 </p>
-                <p className="text-xs text-slate-500 max-w-md mx-auto">
+                <p className="text-[13px] text-slate-600 dark:text-slate-400 max-w-md mx-auto">
                   {assignments.length === 0
                     ? "Buat tugas pertama agar progres pengumpulan dan nilai siswa tercatat rapi."
                     : "Ubah kata kunci pencarian atau filter kelas di atas."}
@@ -918,12 +921,12 @@ export function AssignmentsWorkspace({
                         <div className="space-y-1.5 min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span
-                              className={`px-2 py-0.5 rounded-md border text-[10.5px] font-bold ${kindOpt.badgeClass}`}
+                              className={`px-2 py-0.5 rounded-md border text-[13px] font-semibold tracking-[0.04em] ${kindOpt.badgeClass}`}
                             >
                               {kindOpt.label}
                             </span>
                             <span
-                              className={`px-2 py-0.5 rounded-md text-[10.5px] font-bold ${
+                              className={`px-2 py-0.5 rounded-md text-[13px] font-semibold tracking-[0.04em] ${
                                 item.status === "AKTIF"
                                   ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
                                   : item.status === "SELESAI"
@@ -938,26 +941,26 @@ export function AssignmentsWorkspace({
                                   : "Draft"}
                             </span>
                             {item.linked_assessment_id && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-[10.5px] font-bold">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-[13px] font-semibold tracking-[0.04em]">
                                 <Link2 className="size-3" />
                                 Tertaut Buku Nilai
                               </span>
                             )}
                           </div>
 
-                          <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                          <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                             {item.judul}
                           </h3>
 
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-slate-600 dark:text-slate-400">
                             <span className="font-semibold text-slate-700 dark:text-slate-200">
                               {cls ? `${cls.nama_kelas} (${cls.mata_pelajaran})` : "Kelas"}
                             </span>
-                            <span className="font-mono inline-flex items-center gap-1 text-blue-700 dark:text-blue-400 font-bold">
+                            <span className="num inline-flex items-center gap-1 text-blue-700 dark:text-blue-400 font-semibold">
                               <Calendar className="size-3.5" />
                               {item.tanggal_tenggat}
                             </span>
-                            <span className="font-mono inline-flex items-center gap-1 text-slate-700 dark:text-slate-300 font-semibold">
+                            <span className="num inline-flex items-center gap-1 text-slate-700 dark:text-slate-300 font-semibold">
                               <Clock className="size-3.5" />
                               {item.jam_tenggat} WIB
                             </span>
@@ -975,7 +978,7 @@ export function AssignmentsWorkspace({
                           </div>
 
                           {item.deskripsi && (
-                            <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
+                            <p className="text-[13px] text-slate-600 dark:text-slate-300 line-clamp-2">
                               {item.deskripsi}
                             </p>
                           )}
@@ -996,7 +999,7 @@ export function AssignmentsWorkspace({
                             type="button"
                             onClick={() => handleCopyWhatsAppRecap(item)}
                             title="Salin Rekap WA"
-                            className="inline-flex items-center gap-1 px-2.5 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-100 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[13px] font-semibold hover:bg-emerald-100 cursor-pointer"
                           >
                             <MessageSquareShare className="size-3.5" />
                             <span>WA</span>
@@ -1035,21 +1038,29 @@ export function AssignmentsWorkspace({
 
                       {/* Progress Bar */}
                       <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-                          <span className="text-slate-600 dark:text-slate-300 font-semibold">
-                            {progress.totalStudents > 0
-                              ? `Kumpul: ${progress.submittedCount + progress.lateCount}/${progress.totalStudents} siswa (${progress.submissionRate}%)`
-                              : "Belum ada siswa di kelas ini"}
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+                          <span className="text-slate-600 dark:text-slate-300 font-medium">
+                            {progress.totalStudents > 0 ? (
+                              <>
+                                Kumpul:{" "}
+                                <span className="num font-semibold">
+                                  {progress.submittedCount + progress.lateCount}/{progress.totalStudents}
+                                </span>{" "}
+                                siswa (<span className="num font-semibold">{progress.submissionRate}%</span>)
+                              </>
+                            ) : (
+                              "Belum ada siswa di kelas ini"
+                            )}
                           </span>
                           <div className="flex items-center gap-2">
                             {progress.averageScore !== null && (
-                              <span className="text-blue-700 dark:text-blue-400 font-bold">
-                                Rata Nilai: {progress.averageScore}
+                              <span className="text-blue-700 dark:text-blue-400 font-semibold">
+                                Rata Nilai: <span className="num font-bold">{progress.averageScore}</span>
                               </span>
                             )}
                             {progress.missingCount > 0 && (
-                              <span className="text-rose-600 font-bold">
-                                Belum: {progress.missingCount}
+                              <span className="text-rose-600 font-semibold">
+                                Belum: <span className="num font-bold">{progress.missingCount}</span>
                               </span>
                             )}
                           </div>
@@ -1075,8 +1086,8 @@ export function AssignmentsWorkspace({
         <form onSubmit={handleSaveChecks} className="space-y-4">
           {!activeAssignment ? (
             <div className="rounded-[24px] bg-white/85 dark:bg-slate-900/85 border border-dashed border-slate-200 dark:border-slate-700 p-8 text-center space-y-2">
-              <ClipboardCheck className="size-9 text-slate-400 mx-auto" />
-              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+              <ClipboardCheck className="size-9 text-slate-500 mx-auto" />
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Belum Ada Tugas untuk Diperiksa
               </p>
               <button
@@ -1085,7 +1096,7 @@ export function AssignmentsWorkspace({
                   setActiveTab("DAFTAR");
                   setIsFormOpen(true);
                 }}
-                className="text-xs font-bold text-blue-600 hover:underline cursor-pointer"
+                className="text-[13px] font-semibold text-blue-600 hover:underline cursor-pointer"
               >
                 + Buat Tugas Pertama →
               </button>
@@ -1097,7 +1108,7 @@ export function AssignmentsWorkspace({
                 <div className="flex-1 max-w-xl">
                   <label
                     htmlFor="check-assignment-select"
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                    className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                   >
                     Pilih Tugas yang Diperiksa
                   </label>
@@ -1105,7 +1116,7 @@ export function AssignmentsWorkspace({
                     id="check-assignment-select"
                     value={activeAssignment.id}
                     onChange={(e) => setSelectedAssignmentId(e.target.value)}
-                    className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-sm font-bold text-slate-900 dark:text-slate-100"
+                    className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-sm font-semibold text-slate-900 dark:text-slate-100"
                   >
                     {assignments.map((a) => {
                       const cls = classMap.get(a.class_id);
@@ -1143,14 +1154,14 @@ export function AssignmentsWorkspace({
               </div>
 
               {activeAssignment.linked_assessment_id && (
-                <div className="flex items-center justify-between gap-2 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800 px-3.5 py-2 text-xs text-blue-900 dark:text-blue-200">
+                <div className="flex items-center justify-between gap-2 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800 px-3.5 py-2 text-[13px] text-blue-900 dark:text-blue-200">
                   <span className="flex items-center gap-1.5 font-medium">
                     <Link2 className="size-3.5 text-blue-600 shrink-0" />
                     Nilai di bawah ini otomatis disinkronkan ke Buku Nilai kelas.
                   </span>
                   <Link
                     href={`/penilaian?classId=${activeAssignment.class_id}`}
-                    className="font-bold text-blue-700 dark:text-blue-300 hover:underline shrink-0"
+                    className="font-semibold text-blue-700 dark:text-blue-300 hover:underline shrink-0"
                   >
                     Buka Buku Nilai →
                   </Link>
@@ -1160,23 +1171,23 @@ export function AssignmentsWorkspace({
               {/* Live Tally + Student Search */}
               {liveCheckProgress && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] font-bold">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[13px] font-semibold">
                     <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">
-                      Kumpul: {liveCheckProgress.submittedCount}
+                      Kumpul: <span className="num">{liveCheckProgress.submittedCount}</span>
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800">
-                      Telat: {liveCheckProgress.lateCount}
+                      Telat: <span className="num">{liveCheckProgress.lateCount}</span>
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700">
-                      Revisi: {liveCheckProgress.revisionCount}
+                      Revisi: <span className="num">{liveCheckProgress.revisionCount}</span>
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">
-                      Belum: {liveCheckProgress.missingCount}
+                      Belum: <span className="num">{liveCheckProgress.missingCount}</span>
                     </span>
                   </div>
 
                   <div className="relative w-full sm:w-56">
-                    <Search className="size-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="size-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                     <Input
                       value={studentSearch}
                       onChange={(e) => setStudentSearch(e.target.value)}
@@ -1190,13 +1201,13 @@ export function AssignmentsWorkspace({
 
               {checkStudents.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-6 text-center space-y-2">
-                  <Users className="size-8 text-slate-400 mx-auto" />
-                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <Users className="size-8 text-slate-500 mx-auto" />
+                  <p className="text-[13px] font-semibold text-slate-700 dark:text-slate-300">
                     Belum ada siswa di kelas ini.
                   </p>
                   <Link
                     href={`/kelas-saya/${activeAssignment.class_id}`}
-                    className="text-xs font-bold text-blue-600 hover:underline inline-block"
+                    className="text-[13px] font-semibold text-blue-600 hover:underline inline-block"
                   >
                     + Tambah Siswa Sekarang →
                   </Link>
@@ -1214,16 +1225,16 @@ export function AssignmentsWorkspace({
                         className="p-3 sm:px-4 bg-white dark:bg-slate-900/60 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="font-mono size-6 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10.5px] font-bold flex items-center justify-center shrink-0">
+                          <span className="num size-6 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[13px] font-semibold flex items-center justify-center shrink-0">
                             {idx + 1}
                           </span>
                           <div className="min-w-0">
-                            <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">
+                            <p className="text-[13px] sm:text-sm font-semibold text-slate-900 dark:text-white truncate">
                               {student.nama_lengkap}
                             </p>
                             {student.nisn && (
-                              <p className="text-[10px] font-mono text-slate-400 truncate">
-                                NISN {student.nisn}
+                              <p className="text-[13px] text-slate-600 dark:text-slate-400 truncate">
+                                NISN <span className="num">{student.nisn}</span>
                               </p>
                             )}
                           </div>
@@ -1250,7 +1261,7 @@ export function AssignmentsWorkspace({
                                       [`${activeAssignment.id}:${student.id}`]: opt.value,
                                     }))
                                   }
-                                  className={`h-8 px-2 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                                  className={`h-8 px-2 rounded-lg text-[13px] font-semibold border transition-all cursor-pointer ${
                                     active
                                       ? opt.activeClass
                                       : "bg-slate-50/70 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300"
@@ -1276,7 +1287,7 @@ export function AssignmentsWorkspace({
                             }
                             placeholder="Nilai"
                             inputSize="sm"
-                            className="w-20 font-mono text-center font-bold"
+                            className="w-20 num text-center font-bold"
                             disabled={isSavingChecks}
                           />
 
@@ -1305,14 +1316,18 @@ export function AssignmentsWorkspace({
               {/* Desktop Save Bar */}
               {checkStudents.length > 0 && (
                 <div className="hidden md:flex items-center justify-between pt-2">
-                  <p className="text-xs font-mono text-slate-500">
-                    {liveCheckProgress
-                      ? `Terkumpul: ${
-                          liveCheckProgress.submittedCount + liveCheckProgress.lateCount
-                        }/${liveCheckProgress.totalStudents} • Dinilai: ${
-                          liveCheckProgress.gradedCount
-                        }`
-                      : ""}
+                  <p className="text-[13px] text-slate-600 dark:text-slate-400">
+                    {liveCheckProgress ? (
+                      <>
+                        Terkumpul:{" "}
+                        <span className="num font-semibold">
+                          {liveCheckProgress.submittedCount + liveCheckProgress.lateCount}/{liveCheckProgress.totalStudents}
+                        </span>{" "}
+                        • Dinilai: <span className="num font-semibold">{liveCheckProgress.gradedCount}</span>
+                      </>
+                    ) : (
+                      ""
+                    )}
                   </p>
                   <Button
                     type="submit"
@@ -1331,12 +1346,16 @@ export function AssignmentsWorkspace({
           {activeAssignment && checkStudents.length > 0 && (
             <div className="md:hidden fixed bottom-[68px] left-3 right-3 z-30 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200 dark:border-slate-700 shadow-[0_10px_30px_rgba(15,23,42,0.16)] p-2.5 flex items-center justify-between gap-2.5">
               <div className="min-w-0 pl-1">
-                <p className="font-mono text-[11px] font-bold text-slate-900 dark:text-white truncate">
+                <p className="text-[13px] font-semibold text-slate-900 dark:text-white truncate">
                   {liveCheckProgress
-                    ? `Kumpul:${liveCheckProgress.submittedCount + liveCheckProgress.lateCount} • Belum:${liveCheckProgress.missingCount} • Nilai:${liveCheckProgress.gradedCount}`
+                    ? (
+                      <span className="num">
+                        Kumpul:{liveCheckProgress.submittedCount + liveCheckProgress.lateCount} • Belum:{liveCheckProgress.missingCount} • Nilai:{liveCheckProgress.gradedCount}
+                      </span>
+                    )
                     : activeAssignment.judul}
                 </p>
-                <p className="text-[10px] text-slate-500 truncate">{activeAssignment.judul}</p>
+                <p className="text-[13px] text-slate-600 dark:text-slate-400 truncate">{activeAssignment.judul}</p>
               </div>
               <Button
                 type="button"
@@ -1364,24 +1383,24 @@ export function AssignmentsWorkspace({
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="font-display text-lg font-extrabold text-slate-900 dark:text-white truncate">
+                    <h3 className="text-lg font-semibold text-slate-900 dark:text-white truncate">
                       {item.namaKelas}
                     </h3>
-                    <p className="text-xs text-slate-500 truncate">{item.mataPelajaran}</p>
+                    <p className="text-[13px] text-slate-600 dark:text-slate-400 truncate">{item.mataPelajaran}</p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0">
-                    {item.totalAssignments} Tugas
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[13px] font-semibold text-slate-700 dark:text-slate-200 shrink-0">
+                    <span className="num">{item.totalAssignments}</span> Tugas
                   </span>
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex items-baseline justify-between">
-                    <span className="font-mono text-2xl font-black text-slate-900 dark:text-white">
+                    <span className="num text-2xl font-bold text-slate-900 dark:text-white">
                       {item.averageSubmissionRate !== null
                         ? `${item.averageSubmissionRate}%`
                         : "-"}
                     </span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[13px] text-slate-600 dark:text-slate-400">
                       {item.averageSubmissionRate !== null
                         ? "Rata-rata Kumpul"
                         : "Belum ada tugas aktif"}
@@ -1395,12 +1414,12 @@ export function AssignmentsWorkspace({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 font-mono text-[10.5px] font-bold">
+                <div className="flex flex-wrap gap-1.5 text-[13px] font-semibold">
                   <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">
-                    Aktif: {item.activeAssignments}
+                    Aktif: <span className="num">{item.activeAssignments}</span>
                   </span>
                   <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
-                    Selesai: {item.completedAssignments}
+                    Selesai: <span className="num">{item.completedAssignments}</span>
                   </span>
                 </div>
               </div>
@@ -1408,7 +1427,7 @@ export function AssignmentsWorkspace({
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
                 <Link
                   href={`/kelas-saya/${item.classId}`}
-                  className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-blue-600"
+                  className="text-[13px] font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600"
                 >
                   Detail Kelas
                 </Link>
@@ -1419,7 +1438,7 @@ export function AssignmentsWorkspace({
                     setActiveTab("DAFTAR");
                     setIsFormOpen(true);
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-semibold cursor-pointer"
                 >
                   + Buat Tugas →
                 </button>

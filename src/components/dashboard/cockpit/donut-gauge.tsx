@@ -73,12 +73,12 @@ export function DonutGauge({
           />
         </svg>
 
-        <span className="absolute font-mono text-xs sm:text-sm font-black text-slate-900 dark:text-white tracking-tight">
+        <span className="absolute num text-[13px] sm:text-sm font-bold text-slate-900 dark:text-white tracking-tight">
           {displayValue ?? `${validPercentage}%`}
         </span>
       </div>
 
-      <span className="mt-2 text-[11px] font-semibold text-slate-600 dark:text-slate-400 leading-tight text-center">
+      <span className="mt-2 text-[13px] font-medium text-slate-600 dark:text-slate-400 leading-tight text-center">
         {label}
       </span>
     </motion.div>

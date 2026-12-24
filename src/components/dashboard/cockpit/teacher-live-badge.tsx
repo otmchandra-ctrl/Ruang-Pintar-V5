@@ -60,7 +60,7 @@ export function TeacherLiveBadge({ className }: { className?: string }) {
       suppressHydrationWarning
       className={
         className ||
-        "font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100/90 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs whitespace-nowrap"
+        "num text-[13px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100/90 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 shadow-2xs whitespace-nowrap"
       }
     >
       {badgeText}

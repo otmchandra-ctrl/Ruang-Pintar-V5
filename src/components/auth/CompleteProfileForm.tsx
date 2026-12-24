@@ -97,7 +97,7 @@ export function CompleteProfileForm({
     <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 w-full" noValidate>
       <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 flex items-start gap-2.5">
         <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" />
-        <div className="text-xs text-emerald-900">
+        <div className="text-[13px] text-emerald-900">
           <p className="font-bold">Akun Google Terhubung</p>
           <p className="text-emerald-800">{email}</p>
         </div>
@@ -106,7 +106,7 @@ export function CompleteProfileForm({
       {errorMessage && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50/90 p-2.5 text-xs text-rose-800"
+          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50/90 p-2.5 text-[13px] text-rose-800"
         >
           <AlertCircle className="size-4 shrink-0 text-rose-600 mt-0.5" />
           <span>{errorMessage}</span>
@@ -124,7 +124,7 @@ export function CompleteProfileForm({
       />
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="nama_lengkap" className="text-xs font-semibold text-[#0F172A]">
+        <label htmlFor="nama_lengkap" className="text-[13px] font-semibold text-[#0F172A]">
           {role === "GUARDIAN" ? "Nama Lengkap Orang Tua / Wali" : "Nama Lengkap & Gelar"}
         </label>
         <Input

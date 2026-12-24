@@ -11,7 +11,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     ref
   ) => {
     const sizeStyles = {
-      sm: "h-9 px-3 text-base sm:text-xs rounded-lg",
+      sm: "h-9 px-3 text-base sm:text-[13px] rounded-lg",
       default: "h-11 px-3.5 text-base sm:text-sm rounded-[10px]",
       lg: "h-12 px-4 text-base sm:text-[15px] rounded-[10px]",
     };
@@ -25,7 +25,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         type={type}
         ref={ref}
         disabled={disabled}
-        className={`w-full border bg-white placeholder:text-slate-400 focus:outline-none focus:ring-3 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60 transition-all duration-160 ${sizeStyles[inputSize]} ${errorStyles} ${className}`}
+        className={`w-full border bg-white placeholder:text-slate-500 focus:outline-none focus:ring-3 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60 transition-all duration-160 ${sizeStyles[inputSize]} ${errorStyles} ${className}`}
         {...props}
       />
     );

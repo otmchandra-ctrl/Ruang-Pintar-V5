@@ -44,17 +44,17 @@ export function TeacherKpiGrid({
             hoverScale={1.02}
             className="h-full p-4 rounded-2xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-[16px] border border-white/80 dark:border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-md transition-all flex flex-col justify-between cursor-pointer"
           >
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+            <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-[0.04em] block">
               {isSoloTeacher ? "Total Kelas" : "Rombel Diajar"}
             </span>
             <div className="mt-2.5">
-              <div className="font-mono text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
+              <div className="num text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight leading-none">
                 <AnimatedCounter value={totalRombel} decimals={0} />
               </div>
-              <div className="font-mono text-xs font-bold text-slate-700 dark:text-slate-300 mt-1 whitespace-nowrap">
+              <div className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 mt-1 whitespace-nowrap">
                 Rombel
               </div>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+              <p className="text-[13px] font-normal text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">
                 {activeAssignmentsCount} Kelas • {uniqueMapelsCount} Mapel
               </p>
             </div>
@@ -69,17 +69,17 @@ export function TeacherKpiGrid({
             hoverScale={1.02}
             className="h-full p-4 rounded-2xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-[16px] border border-white/80 dark:border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-md transition-all flex flex-col justify-between cursor-pointer"
           >
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+            <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-[0.04em] block">
               {isSoloTeacher ? "Siswa Kelas" : "Siswa Binaan"}
             </span>
             <div className="mt-2.5">
-              <div className="font-mono text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
+              <div className="num text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight leading-none">
                 <AnimatedCounter value={totalSiswaBinaan} decimals={0} />
               </div>
-              <div className="font-mono text-xs font-bold text-slate-700 dark:text-slate-300 mt-1 whitespace-nowrap">
+              <div className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 mt-1 whitespace-nowrap">
                 Siswa
               </div>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+              <p className="text-[13px] font-normal text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">
                 Siswa terdaftar
               </p>
             </div>
@@ -94,17 +94,17 @@ export function TeacherKpiGrid({
             hoverScale={1.02}
             className="h-full p-4 rounded-2xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-[16px] border border-white/80 dark:border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-md transition-all flex flex-col justify-between cursor-pointer"
           >
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+            <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-[0.04em] block">
               Beban KBM
             </span>
             <div className="mt-2.5">
-              <div className="font-mono text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
+              <div className="num text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight leading-none">
                 <AnimatedCounter value={totalJamMinggu} decimals={0} />
               </div>
-              <div className="font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 mt-1 whitespace-nowrap">
+              <div className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 mt-1 whitespace-nowrap">
                 JP / Minggu
               </div>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+              <p className="text-[13px] font-normal text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">
                 {totalMenitMinggu > 0
                   ? `${totalMenitMinggu} mnt / mgg`
                   : "Belum dijadwalkan"}
@@ -121,17 +121,17 @@ export function TeacherKpiGrid({
             hoverScale={1.02}
             className="h-full p-4 rounded-2xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-[16px] border border-white/80 dark:border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-md transition-all flex flex-col justify-between cursor-pointer"
           >
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+            <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-[0.04em] block">
               Koreksi Tugas
             </span>
             <div className="mt-2.5">
-              <div className="font-mono text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
+              <div className="num text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight leading-none">
                 <AnimatedCounter value={totalTugasPerluDiperiksa} decimals={0} />
               </div>
-              <div className="font-mono text-xs font-bold text-slate-700 dark:text-slate-300 mt-1 whitespace-nowrap">
+              <div className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 mt-1 whitespace-nowrap">
                 Tugas
               </div>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+              <p className="text-[13px] font-normal text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">
                 {totalTugasPerluDiperiksa > 0 ? "Perlu diperiksa" : "Sudah terkoreksi"}
               </p>
             </div>
@@ -146,17 +146,17 @@ export function TeacherKpiGrid({
             hoverScale={1.02}
             className="h-full p-4 rounded-2xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-[16px] border border-white/80 dark:border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-md transition-all flex flex-col justify-between cursor-pointer"
           >
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+            <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-[0.04em] block">
               CBT Aktif
             </span>
             <div className="mt-2.5">
-              <div className="font-mono text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
+              <div className="num text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight leading-none">
                 <AnimatedCounter value={totalCbtAktif} decimals={0} />
               </div>
-              <div className="font-mono text-xs font-bold text-slate-700 dark:text-slate-300 mt-1 whitespace-nowrap">
+              <div className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 mt-1 whitespace-nowrap">
                 Ujian CBT
               </div>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+              <p className="text-[13px] font-normal text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">
                 {totalCbtAktif > 0 ? "Ujian berlangsung" : "Belum ada ujian"}
               </p>
             </div>

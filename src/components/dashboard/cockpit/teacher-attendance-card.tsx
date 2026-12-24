@@ -89,7 +89,7 @@ export function TeacherAttendanceCard({
                   hasSessionsToday ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
                 }`}
               />
-              <h3 className="font-mono text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tracking-tight">
+              <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
                 Rekap Presensi
               </h3>
             </div>
@@ -98,7 +98,7 @@ export function TeacherAttendanceCard({
               <button
                 type="button"
                 onClick={() => setIsFilterOpen(!isFilterOpen)}
-                className="inline-flex items-center gap-1.5 py-0.5 px-1.5 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 text-[11px] font-mono font-semibold transition-colors cursor-pointer group"
+                className="inline-flex items-center gap-1.5 py-0.5 px-1.5 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 text-[13px] font-semibold tracking-[0.04em] transition-colors cursor-pointer group"
                 title="Filter berdasarkan rombel"
               >
                 <Filter className="h-3 w-3 text-blue-600 dark:text-blue-400" />
@@ -110,7 +110,7 @@ export function TeacherAttendanceCard({
 
               {isFilterOpen && (
                 <div className="absolute left-0 top-full mt-2 w-52 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl py-1.5 z-50">
-                  <div className="px-3 py-1 border-b border-slate-100 dark:border-slate-800 text-[10px] font-mono font-bold text-slate-400 uppercase">
+                  <div className="px-3 py-1 border-b border-slate-100 dark:border-slate-800 text-[13px] font-semibold tracking-[0.04em] text-slate-600 dark:text-slate-400 uppercase">
                     Pilih Rombel
                   </div>
                   <button
@@ -119,9 +119,9 @@ export function TeacherAttendanceCard({
                       setSelectedRombelId("ALL");
                       setIsFilterOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-1.5 text-xs font-mono font-semibold flex items-center justify-between hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer ${
+                    className={`w-full text-left px-3 py-1.5 text-[13px] font-medium flex items-center justify-between hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer ${
                       selectedRombelId === "ALL"
-                        ? "text-blue-600 dark:text-blue-400 font-bold"
+                        ? "text-blue-600 dark:text-blue-400 font-semibold"
                         : "text-slate-700 dark:text-slate-300"
                     }`}
                   >
@@ -139,9 +139,9 @@ export function TeacherAttendanceCard({
                           setSelectedRombelId(rombel.id);
                           setIsFilterOpen(false);
                         }}
-                        className={`w-full text-left px-3 py-1.5 text-xs font-mono font-semibold flex items-center justify-between hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer ${
+                        className={`w-full text-left px-3 py-1.5 text-[13px] font-medium flex items-center justify-between hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer ${
                           isSelected
-                            ? "text-blue-600 dark:text-blue-400 font-bold"
+                            ? "text-blue-600 dark:text-blue-400 font-semibold"
                             : "text-slate-700 dark:text-slate-300"
                         }`}
                       >
@@ -155,15 +155,15 @@ export function TeacherAttendanceCard({
             </div>
           </div>
 
-          <TeacherLiveBadge className="font-mono text-[10px] sm:text-[11px] font-medium text-slate-400 dark:text-slate-500 whitespace-nowrap shrink-0" />
+          <TeacherLiveBadge className="num text-[13px] font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap shrink-0" />
         </div>
 
         <div className="mt-4">
-          <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 block">
+          <span className="text-[13px] font-normal text-slate-600 dark:text-slate-400 block">
             {totalPresensi > 0 ? "Kehadiran Siswa Hari Ini" : "Progres KBM Hari Ini"}
           </span>
           <div className="flex items-baseline gap-2 mt-0.5">
-            <span className="font-mono text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+            <span className="num text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
               {totalPresensi > 0 ? (
                 <AnimatedCounter value={hadirPercent} decimals={0} suffix="%" duration={1.2} />
               ) : hasSessionsToday ? (
@@ -178,12 +178,12 @@ export function TeacherAttendanceCard({
               )}
             </span>
             <span
-              className={`text-xs font-bold ${
+              className={`text-[13px] font-semibold ${
                 totalPresensi > 0
                   ? "text-emerald-600 dark:text-emerald-400"
                   : hasSessionsToday
                     ? "text-blue-600 dark:text-blue-400"
-                    : "text-slate-500 dark:text-slate-400"
+                    : "text-slate-600 dark:text-slate-400"
               }`}
             >
               {totalPresensi > 0

@@ -14,7 +14,7 @@ export const InputError = React.forwardRef<HTMLParagraphElement, InputErrorProps
       <p
         ref={ref}
         role="alert"
-        className={`text-xs font-medium text-rose-600 mt-1.5 flex items-center gap-1.5 leading-normal ${className}`}
+        className={`text-[13px] font-medium text-rose-600 mt-1.5 flex items-center gap-1.5 leading-normal ${className}`}
         {...props}
       >
         <AlertCircle className="size-3.5 shrink-0" />

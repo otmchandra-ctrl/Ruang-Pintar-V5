@@ -31,7 +31,7 @@ export function JpDurationInputs({
       <div className="space-y-1.5">
         <label
           htmlFor={`${idPrefix}-jp`}
-          className="text-xs font-semibold text-slate-700 dark:text-slate-300 block"
+          className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block"
         >
           Beban (JP / Minggu)
         </label>
@@ -44,13 +44,13 @@ export function JpDurationInputs({
                 type="button"
                 disabled={disabled}
                 onClick={() => onJpChange(preset)}
-                className={`px-2.5 h-9 rounded-xl text-xs font-bold border transition-all cursor-pointer shrink-0 ${
+                className={`px-2.5 h-9 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer shrink-0 ${
                   active
                     ? "bg-blue-600 text-white border-blue-600 shadow-xs"
                     : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300"
                 }`}
               >
-                {preset} JP
+                <span className="num">{preset}</span> JP
               </button>
             );
           })}
@@ -67,7 +67,7 @@ export function JpDurationInputs({
             }}
             aria-label="Jumlah JP per minggu"
             inputSize="sm"
-            className="w-16 text-center font-semibold"
+            className="w-16 text-center num font-semibold"
           />
         </div>
       </div>
@@ -75,7 +75,7 @@ export function JpDurationInputs({
       <div className="space-y-1.5">
         <label
           htmlFor={`${idPrefix}-menit`}
-          className="text-xs font-semibold text-slate-700 dark:text-slate-300 block"
+          className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block"
         >
           Durasi 1 JP (Menit)
         </label>
@@ -88,13 +88,13 @@ export function JpDurationInputs({
                 type="button"
                 disabled={disabled}
                 onClick={() => onMenitChange(preset)}
-                className={`px-2.5 h-9 rounded-xl text-xs font-bold border transition-all cursor-pointer shrink-0 ${
+                className={`px-2.5 h-9 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer shrink-0 ${
                   active
                     ? "bg-blue-600 text-white border-blue-600 shadow-xs"
                     : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300"
                 }`}
               >
-                {preset}m
+                <span className="num">{preset}</span>m
               </button>
             );
           })}
@@ -111,7 +111,7 @@ export function JpDurationInputs({
             }}
             aria-label="Durasi menit per JP"
             inputSize="sm"
-            className="w-16 text-center font-semibold"
+            className="w-16 text-center num font-semibold"
           />
         </div>
       </div>

@@ -72,11 +72,11 @@ export function MobileBottomNav({
             className={`flex flex-1 flex-col items-center justify-center py-1 px-1 rounded-xl min-h-[48px] transition-colors ${
               isActive
                 ? "text-[#2563EB] dark:text-blue-400 font-bold"
-                : "text-slate-400 dark:text-slate-500 hover:text-slate-700"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-800"
             }`}
           >
             <Icon className="h-5 w-5" />
-            <span className="text-[10px] mt-0.5">{item.label}</span>
+            <span className="text-[13px] mt-0.5">{item.label}</span>
           </Link>
         );
       })}
@@ -84,10 +84,10 @@ export function MobileBottomNav({
       <button
         type="button"
         onClick={onOpenMenu}
-        className="flex flex-1 flex-col items-center justify-center py-1 px-1 rounded-xl min-h-[48px] text-slate-400 dark:text-slate-500 hover:text-slate-700 cursor-pointer"
+        className="flex flex-1 flex-col items-center justify-center py-1 px-1 rounded-xl min-h-[48px] text-slate-600 dark:text-slate-400 hover:text-slate-800 cursor-pointer"
       >
         <Menu className="h-5 w-5" />
-        <span className="text-[10px] mt-0.5">Menu</span>
+        <span className="text-[13px] mt-0.5">Menu</span>
       </button>
     </nav>
   );

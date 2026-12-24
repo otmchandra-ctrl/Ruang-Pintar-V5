@@ -426,7 +426,7 @@ export function AttendanceWorkspace({
       <div className="max-w-4xl mx-auto py-8">
         <div className="rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 p-10 text-center space-y-3">
           <School className="size-10 text-blue-600 mx-auto" />
-          <h2 className="font-display text-xl font-extrabold text-slate-900 dark:text-white">
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
             Buat Kelas Terlebih Dahulu
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
@@ -435,7 +435,7 @@ export function AttendanceWorkspace({
           <div className="pt-2">
             <Link
               href="/kelas-saya"
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-xs font-bold shadow-sm"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-[13px] font-semibold shadow-sm"
             >
               <Plus className="size-4" />
               <span>Buka Kelas Saya</span>
@@ -459,16 +459,16 @@ export function AttendanceWorkspace({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
                 Presensi &amp; Jurnal KBM
               </h1>
               {isQuickMode && (
-                <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-[11px] font-mono font-bold text-blue-700 dark:text-blue-300">
+                <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-[13px] font-semibold tracking-[0.04em] text-blue-700 dark:text-blue-300">
                   Mode Presensi Kilat
                 </span>
               )}
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+            <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
               Presensi 1-ketuk ramah ponsel—otomatis mengikuti jadwal kelas dan langsung terhubung ke Dashboard.
             </p>
           </div>
@@ -514,7 +514,7 @@ export function AttendanceWorkspace({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 active
                   ? "bg-blue-600 text-white shadow-xs"
                   : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -531,7 +531,7 @@ export function AttendanceWorkspace({
       {errorMessage && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-800"
+          className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] sm:text-sm text-rose-800"
         >
           <AlertCircle className="size-4 shrink-0 text-rose-600" />
           <span>{errorMessage}</span>
@@ -541,7 +541,7 @@ export function AttendanceWorkspace({
       {successMessage && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm text-emerald-800"
+          className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] sm:text-sm text-emerald-800"
         >
           <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
           <span>{successMessage}</span>
@@ -558,7 +558,7 @@ export function AttendanceWorkspace({
                 <div className="size-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
                   <ClipboardCheck className="size-4" />
                 </div>
-                <h2 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
                   {editingSessionId ? "Perbarui Sesi & Jurnal" : "Informasi Sesi & Materi"}
                 </h2>
               </div>
@@ -567,7 +567,7 @@ export function AttendanceWorkspace({
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[13px] font-semibold text-rose-600 hover:underline cursor-pointer"
                 >
                   <X className="size-3.5" />
                   <span>Batal Edit</span>
@@ -580,7 +580,7 @@ export function AttendanceWorkspace({
                 <div className="md:col-span-5">
                   <label
                     htmlFor="attendance-class"
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                    className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                   >
                     Kelas &amp; Mapel
                   </label>
@@ -589,7 +589,7 @@ export function AttendanceWorkspace({
                     value={selectedClassId}
                     disabled={isSaving || Boolean(editingSessionId)}
                     onChange={(e) => handleClassSelect(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100"
+                    className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-[13px] sm:text-sm font-semibold text-slate-900 dark:text-slate-100"
                   >
                     {classes.map((cls) => {
                       const stCount = students.filter((s) => s.class_id === cls.id).length;
@@ -606,7 +606,7 @@ export function AttendanceWorkspace({
               <div className={lockedClassId ? "md:col-span-5" : "md:col-span-3"}>
                 <label
                   htmlFor="attendance-date"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+                  className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
                 >
                   Tanggal Sesi
                 </label>
@@ -617,24 +617,24 @@ export function AttendanceWorkspace({
                   disabled={isSaving}
                   onChange={(e) => handleDateChange(e.target.value)}
                   required
-                  className="font-mono text-xs sm:text-sm"
+                  className="num text-[13px] sm:text-sm"
                   inputSize="default"
                 />
               </div>
 
               <div className={lockedClassId ? "md:col-span-7" : "md:col-span-4"}>
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                   Waktu Mengajar
                 </span>
                 <div className="min-h-10 rounded-xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/30 px-3 py-1.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-blue-800 dark:text-blue-200">
+                    <div className="flex items-center gap-1.5 text-[13px] num font-bold text-blue-800 dark:text-blue-200">
                       <Clock className="size-3.5 text-blue-600 shrink-0" />
                       <span className="truncate">
                         {jamMulai}–{jamSelesai} WIB
                       </span>
                     </div>
-                    <p className="text-[10.5px] text-slate-600 dark:text-slate-400 truncate">
+                    <p className="text-[13px] text-slate-600 dark:text-slate-400 truncate">
                       {suggestedTiming.source === "SCHEDULE_MATCHED_DAY"
                         ? `Jadwal ${suggestedTiming.hariLabel}${
                             suggestedTiming.jamKeMulai && suggestedTiming.jamKeSelesai
@@ -652,7 +652,7 @@ export function AttendanceWorkspace({
                   <button
                     type="button"
                     onClick={() => setIsCustomTimeOpen((v) => !v)}
-                    className="shrink-0 text-[11px] font-bold text-blue-700 dark:text-blue-300 hover:underline cursor-pointer"
+                    className="shrink-0 text-[13px] font-semibold text-blue-700 dark:text-blue-300 hover:underline cursor-pointer"
                   >
                     {isCustomTimeOpen ? "Tutup" : "Ubah"}
                   </button>
@@ -683,7 +683,7 @@ export function AttendanceWorkspace({
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="attendance-journal"
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5"
+                  className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5"
                 >
                   <BookOpen className="size-3.5 text-blue-600" />
                   <span>Materi / Topik Jurnal Hari Ini</span>
@@ -691,7 +691,7 @@ export function AttendanceWorkspace({
                 <button
                   type="button"
                   onClick={() => setIsNotesExpanded((v) => !v)}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-blue-600 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[13px] font-semibold text-slate-600 dark:text-slate-400 hover:text-blue-600 cursor-pointer"
                 >
                   {isNotesExpanded ? (
                     <>
@@ -722,7 +722,7 @@ export function AttendanceWorkspace({
                   disabled={isSaving}
                   onChange={(e) => setCatatanJurnal(e.target.value)}
                   placeholder="Catatan tambahan atau refleksi pembelajaran (opsional)..."
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-[13px] sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                 />
               )}
             </div>
@@ -734,32 +734,32 @@ export function AttendanceWorkspace({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <span className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
                     <Users className="size-4 text-blue-600" />
-                    <span>Kehadiran Siswa ({studentsInClass.length})</span>
+                    <span>Kehadiran Siswa (<span className="num">{studentsInClass.length}</span>)</span>
                   </span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[13px] text-slate-600 dark:text-slate-400">
                     Default Hadir • cukup ketuk siswa yang berhalangan
                   </span>
                 </div>
 
                 {/* Live Tally Chips */}
                 {studentsInClass.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] font-bold">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[13px] font-semibold">
                     <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      H:{liveTally.hadir}
+                      H:<span className="num">{liveTally.hadir}</span>
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
-                      T:{liveTally.terlambat}
+                      T:<span className="num">{liveTally.terlambat}</span>
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200">
-                      S:{liveTally.sakit}
+                      S:<span className="num">{liveTally.sakit}</span>
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
-                      I:{liveTally.izin}
+                      I:<span className="num">{liveTally.izin}</span>
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">
-                      A:{liveTally.alpa}
+                      A:<span className="num">{liveTally.alpa}</span>
                     </span>
                   </div>
                 )}
@@ -771,7 +771,7 @@ export function AttendanceWorkspace({
                     type="button"
                     disabled={isSaving}
                     onClick={handleMarkAllPresent}
-                    className="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold hover:bg-emerald-100 cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[13px] font-semibold hover:bg-emerald-100 cursor-pointer"
                   >
                     Semua Hadir
                   </button>
@@ -779,7 +779,7 @@ export function AttendanceWorkspace({
                     type="button"
                     disabled={isSaving}
                     onClick={() => handleCopyOrShareWhatsApp()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold shadow-2xs cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-[13px] font-semibold shadow-2xs cursor-pointer"
                   >
                     <MessageSquareShare className="size-3.5" />
                     <span>Rekap WA</span>
@@ -790,14 +790,14 @@ export function AttendanceWorkspace({
 
             {studentsInClass.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-6 text-center space-y-2">
-                <p className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
+                <p className="text-[13px] sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
                   Belum ada siswa terdaftar di kelas {activeClass?.nama_kelas || "ini"}.
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-[13px] text-slate-600 dark:text-slate-400">
                   Anda tetap bisa menyimpan Jurnal Mengajar hari ini, atau{" "}
                   <Link
                     href={`/kelas-saya/${selectedClassId}?tab=SISWA`}
-                    className="text-blue-600 font-bold hover:underline"
+                    className="text-blue-600 font-semibold hover:underline"
                   >
                     tambahkan siswa di Kelas Saya →
                   </Link>
@@ -808,7 +808,7 @@ export function AttendanceWorkspace({
                 {/* Search Bar + Legend */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="relative flex-1 max-w-md">
-                    <Search className="size-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="size-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                     <Input
                       value={studentQuery}
                       onChange={(e) => setStudentQuery(e.target.value)}
@@ -817,7 +817,7 @@ export function AttendanceWorkspace({
                       className="pl-8"
                     />
                   </div>
-                  <p className="text-[10.5px] font-mono text-slate-500">
+                  <p className="text-[13px] text-slate-600 dark:text-slate-400">
                     H: Hadir • T: Terlambat • S: Sakit • I: Izin • A: Alpa
                   </p>
                 </div>
@@ -825,7 +825,7 @@ export function AttendanceWorkspace({
                 {/* Natural-flow Student Rows (Zero nested double-scroll, 1 compact row per student on phones) */}
                 <div className="divide-y divide-slate-100 dark:divide-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
                   {filteredStudents.length === 0 ? (
-                    <div className="p-6 text-center text-xs text-slate-500">
+                    <div className="p-6 text-center text-[13px] text-slate-600 dark:text-slate-400">
                       Tidak ada siswa dengan nama &ldquo;{studentQuery}&rdquo;.
                     </div>
                   ) : (
@@ -849,16 +849,16 @@ export function AttendanceWorkspace({
                           className={`p-3 sm:px-4 sm:py-3 bg-white dark:bg-slate-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 ${rowBorderAccent}`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                            <span className="font-mono size-6 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10.5px] font-bold flex items-center justify-center shrink-0">
+                            <span className="num size-6 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[13px] font-semibold flex items-center justify-center shrink-0">
                               {originalIdx + 1}
                             </span>
                             <div className="min-w-0">
-                              <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-snug sm:truncate">
+                              <p className="text-[13px] sm:text-sm font-semibold text-slate-900 dark:text-white leading-snug sm:truncate">
                                 {student.nama_lengkap}
                               </p>
                               {student.nisn && (
-                                <p className="text-[10px] font-mono text-slate-400 truncate">
-                                  NISN {student.nisn}
+                                <p className="text-[13px] text-slate-600 dark:text-slate-400 truncate">
+                                  NISN <span className="num">{student.nisn}</span>
                                 </p>
                               )}
                             </div>
@@ -886,7 +886,7 @@ export function AttendanceWorkspace({
                                       [student.id]: opt.value,
                                     }))
                                   }
-                                  className={`h-10 sm:h-9 sm:min-w-[44px] px-2 sm:px-2.5 rounded-xl sm:rounded-lg text-xs sm:text-[11px] font-mono font-bold border transition-all cursor-pointer ${
+                                  className={`h-10 sm:h-9 sm:min-w-[44px] px-2 sm:px-2.5 rounded-xl sm:rounded-lg text-[13px] font-semibold border transition-all cursor-pointer ${
                                     active
                                       ? opt.activeClass
                                       : "bg-slate-50/70 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300"
@@ -907,11 +907,15 @@ export function AttendanceWorkspace({
 
             {/* Desktop Save CTA */}
             <div className="hidden md:flex items-center justify-between gap-3 pt-2">
-              <p className="text-xs font-mono text-slate-500">
+              <p className="text-[13px] text-slate-600 dark:text-slate-400">
                 {studentsInClass.length > 0
-                  ? `${liveTally.hadir} Hadir • ${liveTally.terlambat} Terlambat • ${
-                      liveTally.sakit + liveTally.izin + liveTally.alpa
-                    } Tidak Hadir`
+                  ? (
+                    <>
+                      <span className="num font-semibold">{liveTally.hadir}</span> Hadir •{" "}
+                      <span className="num font-semibold">{liveTally.terlambat}</span> Terlambat •{" "}
+                      <span className="num font-semibold">{liveTally.sakit + liveTally.izin + liveTally.alpa}</span> Tidak Hadir
+                    </>
+                  )
                   : "Simpan jurnal materi tanpa data siswa"}
               </p>
               <Button type="submit" variant="cobalt" isLoading={isSaving} className="min-w-[240px]">
@@ -923,14 +927,16 @@ export function AttendanceWorkspace({
           {/* Mobile Sticky Bottom Save Bar (always reachable with 1 thumb above bottom nav) */}
           <div className="md:hidden fixed bottom-[68px] left-3 right-3 z-30 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200 dark:border-slate-700 shadow-[0_10px_30px_rgba(15,23,42,0.16)] p-2.5 flex items-center justify-between gap-2.5">
             <div className="min-w-0 pl-1">
-              <p className="font-mono text-[11px] font-bold text-slate-900 dark:text-white truncate">
+              <p className="text-[13px] font-semibold text-slate-900 dark:text-white truncate">
                 {studentsInClass.length > 0
-                  ? `H:${liveTally.hadir} • T:${liveTally.terlambat} • Absen:${
-                      liveTally.sakit + liveTally.izin + liveTally.alpa
-                    }`
+                  ? (
+                    <span className="num">
+                      H:{liveTally.hadir} • T:{liveTally.terlambat} • Absen:{liveTally.sakit + liveTally.izin + liveTally.alpa}
+                    </span>
+                  )
                   : activeClass?.nama_kelas || "Jurnal KBM"}
               </p>
-              <p className="text-[10px] text-slate-500 truncate">
+              <p className="num text-[13px] text-slate-600 dark:text-slate-400 truncate">
                 {tanggal} • {jamMulai}–{jamSelesai}
               </p>
             </div>
@@ -953,17 +959,17 @@ export function AttendanceWorkspace({
         <div className="rounded-[24px] bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-6 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-                Riwayat Sesi &amp; Jurnal ({filteredSessions.length})
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                Riwayat Sesi &amp; Jurnal (<span className="num">{filteredSessions.length}</span>)
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-[13px] text-slate-600 dark:text-slate-400">
                 Ketuk Edit untuk mengubah presensi, atau Rekap WA untuk salin ringkasan.
               </p>
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <div className="relative">
-                <Search className="size-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="size-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   value={historySearch}
                   onChange={(e) => {
@@ -984,7 +990,7 @@ export function AttendanceWorkspace({
                     setHistoryClassFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
+                  className="h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-[13px] font-semibold text-slate-800 dark:text-slate-200"
                 >
                   <option value="ALL">Semua Kelas ({sessions.length})</option>
                   {classes.map((cls) => (
@@ -1010,14 +1016,14 @@ export function AttendanceWorkspace({
 
           {paginatedSessions.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-8 text-center space-y-2">
-              <Calendar className="size-9 text-slate-400 mx-auto" />
-              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+              <Calendar className="size-9 text-slate-500 mx-auto" />
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Belum Ada Riwayat Presensi &amp; Jurnal
               </p>
               <button
                 type="button"
                 onClick={() => setActiveTab("CATAT")}
-                className="text-xs font-bold text-blue-600 hover:underline cursor-pointer"
+                className="text-[13px] font-semibold text-blue-600 hover:underline cursor-pointer"
               >
                 + Catat Presensi Pertama →
               </button>
@@ -1044,36 +1050,36 @@ export function AttendanceWorkspace({
                     }`}
                   >
                     <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span className="font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
+                        <span className="num px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold">
                           {ses.tanggal}
                         </span>
-                        <span className="font-mono inline-flex items-center gap-1 text-blue-700 dark:text-blue-400 font-bold">
+                        <span className="num inline-flex items-center gap-1 text-blue-700 dark:text-blue-400 font-semibold">
                           <Clock className="size-3.5" />
                           {ses.jam_mulai}–{ses.jam_selesai} WIB
                         </span>
                       </div>
 
-                      <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                         {cls ? `${cls.nama_kelas} — ${cls.mata_pelajaran}` : "Kelas"}
                       </p>
 
-                      <p className="text-xs text-slate-600 dark:text-slate-300">
+                      <p className="text-[13px] text-slate-600 dark:text-slate-300">
                         {ses.topik_jurnal ? (
                           <span>Jurnal: {ses.topik_jurnal}</span>
                         ) : (
-                          <span className="italic text-slate-400">Belum ada catatan jurnal</span>
+                          <span className="italic text-slate-600 dark:text-slate-400">Belum ada catatan jurnal</span>
                         )}
                       </p>
 
                       {sesRecs.length > 0 && (
-                        <div className="flex items-center gap-2 pt-0.5 font-mono text-[11px]">
-                          <span className="text-emerald-700 dark:text-emerald-400 font-bold">
-                            Hadir: {hadirCount}/{sesRecs.length}
+                        <div className="flex items-center gap-2 pt-0.5 text-[13px]">
+                          <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                            Hadir: <span className="num">{hadirCount}/{sesRecs.length}</span>
                           </span>
                           {absentCount > 0 && (
-                            <span className="text-rose-600 dark:text-rose-400 font-bold">
-                              Tidak Hadir: {absentCount}
+                            <span className="text-rose-600 dark:text-rose-400 font-semibold">
+                              Tidak Hadir: <span className="num">{absentCount}</span>
                             </span>
                           )}
                         </div>
@@ -1085,7 +1091,7 @@ export function AttendanceWorkspace({
                         type="button"
                         onClick={() => handleCopyOrShareWhatsApp(ses)}
                         title="Salin Rekap WA"
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-100 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[13px] font-semibold hover:bg-emerald-100 cursor-pointer"
                       >
                         <MessageSquareShare className="size-3.5" />
                         <span>WA</span>
@@ -1114,9 +1120,9 @@ export function AttendanceWorkspace({
               })}
 
               {totalPages > 1 && (
-                <div className="pt-2 flex items-center justify-between text-xs">
-                  <span className="font-mono text-slate-500">
-                    Halaman {safePage} dari {totalPages}
+                <div className="pt-2 flex items-center justify-between text-[13px]">
+                  <span className="text-slate-600 dark:text-slate-400">
+                    Halaman <span className="num font-semibold">{safePage}</span> dari <span className="num font-semibold">{totalPages}</span>
                   </span>
                   <div className="flex items-center gap-1.5">
                     <Button
@@ -1156,22 +1162,22 @@ export function AttendanceWorkspace({
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="font-display text-lg font-extrabold text-slate-900 dark:text-white truncate">
+                    <h3 className="text-lg font-semibold text-slate-900 dark:text-white truncate">
                       {item.namaKelas}
                     </h3>
-                    <p className="text-xs text-slate-500 truncate">{item.mataPelajaran}</p>
+                    <p className="text-[13px] text-slate-600 dark:text-slate-400 truncate">{item.mataPelajaran}</p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0">
-                    {item.sessionsCount} Sesi
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[13px] font-semibold text-slate-700 dark:text-slate-200 shrink-0">
+                    <span className="num">{item.sessionsCount}</span> Sesi
                   </span>
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex items-baseline justify-between">
-                    <span className="font-mono text-2xl font-black text-slate-900 dark:text-white">
+                    <span className="num text-2xl font-bold text-slate-900 dark:text-white">
                       {item.attendanceRate !== null ? `${item.attendanceRate}%` : "-"}
                     </span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[13px] text-slate-600 dark:text-slate-400">
                       {item.attendanceRate !== null ? "Rata Kehadiran" : "Belum ada catatan"}
                     </span>
                   </div>
@@ -1183,21 +1189,21 @@ export function AttendanceWorkspace({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 font-mono text-[10.5px] font-bold">
+                <div className="flex flex-wrap gap-1.5 text-[13px] font-semibold">
                   <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">
-                    H:{item.hadir}
+                    H:<span className="num">{item.hadir}</span>
                   </span>
                   <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800">
-                    T:{item.terlambat}
+                    T:<span className="num">{item.terlambat}</span>
                   </span>
                   <span className="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700">
-                    S:{item.sakit}
+                    S:<span className="num">{item.sakit}</span>
                   </span>
                   <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">
-                    I:{item.izin}
+                    I:<span className="num">{item.izin}</span>
                   </span>
                   <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">
-                    A:{item.alpa}
+                    A:<span className="num">{item.alpa}</span>
                   </span>
                 </div>
               </div>
@@ -1205,7 +1211,7 @@ export function AttendanceWorkspace({
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
                 <Link
                   href={`/kelas-saya/${item.classId}`}
-                  className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-blue-600"
+                  className="text-[13px] font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600"
                 >
                   Detail Kelas
                 </Link>
@@ -1215,7 +1221,7 @@ export function AttendanceWorkspace({
                     handleClassSelect(item.classId);
                     setActiveTab("CATAT");
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-semibold cursor-pointer"
                 >
                   Catat Baru →
                 </button>

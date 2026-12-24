@@ -136,7 +136,7 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
             <CheckCircle2 className="size-5 text-emerald-600 shrink-0" />
             <span>Pendaftaran Hampir Selesai!</span>
           </div>
-          <p className="text-xs sm:text-[13px] text-emerald-800 leading-relaxed">
+          <p className="text-[13px] text-emerald-800 leading-normal">
             Kami telah mengirimkan tautan verifikasi ke{" "}
             <strong className="font-semibold text-emerald-950">{verificationEmailSent}</strong>.
             Klik tautan di email tersebut untuk langsung masuk ke dashboard Ruang Pintar.
@@ -159,7 +159,7 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
       {!supabaseReady && (
         <div
           role="status"
-          className="rounded-xl border border-amber-200 bg-amber-50/90 p-2.5 text-xs text-amber-900"
+          className="rounded-xl border border-amber-200 bg-amber-50/90 p-2.5 text-[13px] text-amber-900"
         >
           <strong>Mode Persiapan:</strong> Variabel Supabase belum dipasang di environment.
         </div>
@@ -168,7 +168,7 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
       {errorMessage && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50/90 p-2.5 text-xs text-rose-800 shadow-2xs"
+          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50/90 p-2.5 text-[13px] text-rose-800 shadow-2xs"
         >
           <AlertCircle className="size-4 shrink-0 text-rose-600 mt-0.5" />
           <span className="leading-snug">{errorMessage}</span>
@@ -184,7 +184,7 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
 
       <div className="relative flex items-center py-0.5">
         <div className="flex-grow border-t border-slate-200/90" />
-        <span className="mx-3 shrink text-[10.5px] font-semibold uppercase tracking-wider text-slate-500">
+        <span className="mx-3 shrink text-[13px] font-semibold uppercase tracking-[0.04em] text-slate-600">
           atau daftar manual
         </span>
         <div className="flex-grow border-t border-slate-200/90" />
@@ -204,7 +204,7 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
         <div className="flex flex-col gap-1">
           <label
             htmlFor="nama_lengkap"
-            className="text-xs font-semibold text-[#0F172A] select-none"
+            className="text-[13px] font-semibold text-[#0F172A] select-none"
           >
             {role === "GUARDIAN" ? "Nama Lengkap Orang Tua / Wali" : "Nama Lengkap & Gelar"}
           </label>
@@ -225,7 +225,7 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
         </div>
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="email" className="text-xs font-semibold text-[#0F172A] select-none">
+          <label htmlFor="email" className="text-[13px] font-semibold text-[#0F172A] select-none">
             Email Akun
           </label>
           <Input
@@ -244,7 +244,7 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div className="flex flex-col gap-1">
-            <label htmlFor="password" className="text-xs font-semibold text-[#0F172A] select-none">
+            <label htmlFor="password" className="text-[13px] font-semibold text-[#0F172A] select-none">
               Kata Sandi
             </label>
             <PasswordInput
@@ -263,7 +263,7 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
           <div className="flex flex-col gap-1">
             <label
               htmlFor="confirmPassword"
-              className="text-xs font-semibold text-[#0F172A] select-none"
+              className="text-[13px] font-semibold text-[#0F172A] select-none"
             >
               Konfirmasi Sandi
             </label>
@@ -306,7 +306,7 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
             )}
           </button>
 
-          <div className="text-center text-xs text-slate-500 py-0.5">
+          <div className="text-center text-[13px] text-slate-600 py-0.5">
             Sudah memiliki akun?{" "}
             <Link
               href="/masuk"

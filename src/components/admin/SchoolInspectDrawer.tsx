@@ -60,11 +60,11 @@ export function SchoolInspectDrawer({
         <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <span className="inline-flex items-center gap-1 text-[13px] font-semibold tracking-[0.04em] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                 <Building2 className="size-3" /> {school.jenjang}
               </span>
               <span
-                className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                className={`text-[13px] font-semibold tracking-[0.04em] px-2.5 py-0.5 rounded-full border ${
                   isSuspended
                     ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800"
                     : "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800"
@@ -73,11 +73,11 @@ export function SchoolInspectDrawer({
                 {summary.planLabel}
               </span>
             </div>
-            <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white truncate">
+            <h2 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white truncate">
               {school.nama}
             </h2>
-            <p className="text-xs text-slate-500">
-              NPSN: {school.npsn || "Belum diisi"} • Lokasi: {school.lokasi || "Belum diisi"}
+            <p className="text-[13px] text-slate-600 dark:text-slate-400">
+              NPSN: <span className="num">{school.npsn || "Belum diisi"}</span> • Lokasi: {school.lokasi || "Belum diisi"}
             </p>
           </div>
 
@@ -96,20 +96,20 @@ export function SchoolInspectDrawer({
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
           <div className="grid grid-cols-3 gap-2.5 text-center rounded-2xl bg-slate-50 dark:bg-slate-950 p-3.5 border border-slate-200/70 dark:border-slate-800">
             <div>
-              <span className="text-[11px] text-slate-500 block">Guru Terdaftar</span>
-              <span className="font-mono text-lg font-bold text-slate-900 dark:text-white">
+              <span className="text-[13px] text-slate-600 dark:text-slate-400 block">Guru Terdaftar</span>
+              <span className="num text-lg font-bold text-slate-900 dark:text-white">
                 {school.teacher_count}
               </span>
             </div>
             <div>
-              <span className="text-[11px] text-slate-500 block">Total Kelas</span>
-              <span className="font-mono text-lg font-bold text-slate-900 dark:text-white">
+              <span className="text-[13px] text-slate-600 dark:text-slate-400 block">Total Kelas</span>
+              <span className="num text-lg font-bold text-slate-900 dark:text-white">
                 {school.class_count}
               </span>
             </div>
             <div>
-              <span className="text-[11px] text-slate-500 block">Total Siswa</span>
-              <span className="font-mono text-lg font-bold text-slate-900 dark:text-white">
+              <span className="text-[13px] text-slate-600 dark:text-slate-400 block">Total Siswa</span>
+              <span className="num text-lg font-bold text-slate-900 dark:text-white">
                 {school.student_count}
               </span>
             </div>
@@ -123,7 +123,7 @@ export function SchoolInspectDrawer({
                 onClose();
                 onEditLicense(school);
               }}
-              className="rounded-xl min-h-[42px] text-xs bg-blue-600 hover:bg-blue-700 text-white"
+              className="rounded-xl min-h-[42px] text-[13px] bg-blue-600 hover:bg-blue-700 text-white"
             >
               <GraduationCap className="size-3.5 mr-1.5" /> Atur Paket Sekolah
             </Button>
@@ -135,7 +135,7 @@ export function SchoolInspectDrawer({
                 onClose();
                 onEditMeta(school);
               }}
-              className="rounded-xl min-h-[42px] text-xs"
+              className="rounded-xl min-h-[42px] text-[13px]"
             >
               <Pencil className="size-3.5 mr-1.5" /> Edit Profil
             </Button>
@@ -145,7 +145,7 @@ export function SchoolInspectDrawer({
               size="sm"
               disabled={isBusy}
               onClick={() => onToggleStatus(school)}
-              className={`rounded-xl min-h-[42px] text-xs ${
+              className={`rounded-xl min-h-[42px] text-[13px] ${
                 isSuspended
                   ? "text-emerald-700 border-emerald-200"
                   : "text-rose-700 border-rose-200"
@@ -165,14 +165,14 @@ export function SchoolInspectDrawer({
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                 <Users className="size-4 text-blue-600" />
                 <span>Daftar Guru di Sekolah Ini ({summary.teachers.length})</span>
               </h3>
             </div>
 
             {summary.teachers.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-5 text-center text-xs text-slate-500">
+              <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-5 text-center text-[13px] text-slate-600 dark:text-slate-400">
                 Belum ada akun guru yang terhubung ke sekolah ini. Guru dapat memilih sekolah ini saat mendaftar atau melengkapi profil.
               </div>
             ) : (
@@ -188,18 +188,18 @@ export function SchoolInspectDrawer({
                           {teacher.nama_lengkap}
                         </span>
                         {teacher.is_school_owner && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-[13px] font-semibold tracking-[0.04em]">
                             <Crown className="size-2.5" /> Pendaftar Awal
                           </span>
                         )}
                         <span
-                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${effective.badgeClass}`}
+                          className={`text-[13px] font-semibold tracking-[0.04em] px-2 py-0.5 rounded-full border ${effective.badgeClass}`}
                         >
                           {effective.label}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 truncate">
-                        {teacher.email} • {teacher.class_count} kelas / {teacher.student_count} siswa
+                      <p className="text-[13px] text-slate-600 dark:text-slate-400 truncate">
+                        {teacher.email} • <span className="num">{teacher.class_count}</span> kelas / <span className="num">{teacher.student_count}</span> siswa
                       </p>
                     </div>
 
@@ -211,7 +211,7 @@ export function SchoolInspectDrawer({
                         onClose();
                         onEditTeacher(teacher);
                       }}
-                      className="rounded-xl min-h-[38px] text-xs shrink-0"
+                      className="rounded-xl min-h-[38px] text-[13px] shrink-0"
                     >
                       Atur Paket
                     </Button>

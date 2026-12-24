@@ -59,7 +59,7 @@ export function ResetPasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full" noValidate>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="password" className="text-xs sm:text-sm font-semibold text-[#0F172A]">
+        <Label htmlFor="password" className="text-[13px] sm:text-sm font-semibold text-[#0F172A]">
           Kata Sandi Baru
         </Label>
         <PasswordInput
@@ -78,7 +78,7 @@ export function ResetPasswordForm() {
       <div className="flex flex-col gap-1.5">
         <Label
           htmlFor="confirmPassword"
-          className="text-xs sm:text-sm font-semibold text-[#0F172A]"
+          className="text-[13px] sm:text-sm font-semibold text-[#0F172A]"
         >
           Konfirmasi Kata Sandi Baru
         </Label>

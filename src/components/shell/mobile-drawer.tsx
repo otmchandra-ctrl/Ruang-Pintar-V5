@@ -120,7 +120,7 @@ export function MobileDrawer({
         <div className="flex-1 overflow-y-auto p-3 space-y-4 no-scrollbar">
           {navigationGroups.map((group) => (
             <div key={group.id} className="space-y-1">
-              <h4 className="px-3 text-[10px] font-bold text-blue-200/75 uppercase tracking-wider mb-1">
+              <h4 className="px-3 text-[13px] font-semibold text-blue-100 uppercase tracking-[0.04em] mb-1">
                 {group.title}
               </h4>
               <nav aria-label={group.title} className="space-y-0.5">
@@ -138,7 +138,7 @@ export function MobileDrawer({
                       href={item.href}
                       prefetch={true}
                       onClick={onClose}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
+                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-colors ${
                         isActive
                           ? "bg-white text-[#1D4ED8] shadow-sm"
                           : "text-blue-100 hover:bg-white/10 hover:text-white"
@@ -158,7 +158,7 @@ export function MobileDrawer({
           <form action="/api/auth/logout" method="POST">
             <button
               type="submit"
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-blue-100 hover:bg-rose-500/20 hover:text-rose-200 cursor-pointer"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-blue-100 hover:bg-rose-500/20 hover:text-rose-200 cursor-pointer"
             >
               <LogOut className="h-4 w-4 shrink-0" />
               <span>Keluar</span>

@@ -46,7 +46,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizeStyles: Record<string, string> = {
-      sm: "min-h-[36px] px-3 py-1.5 text-xs rounded-lg gap-1.5",
+      sm: "min-h-[36px] px-3 py-1.5 text-[13px] rounded-lg gap-1.5",
       default: "min-h-[44px] px-4 py-2 text-sm rounded-xl gap-2",
       lg: "min-h-[48px] px-6 py-3 text-base rounded-xl gap-2.5",
       icon: "min-h-[44px] min-w-[44px] p-2.5 rounded-xl justify-center",

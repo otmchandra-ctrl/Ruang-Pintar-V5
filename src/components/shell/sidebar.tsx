@@ -96,10 +96,10 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
           </div>
           {!isCollapsed && (
             <div className="hidden lg:flex flex-col overflow-hidden">
-              <span className="text-base font-bold text-white tracking-tight leading-tight truncate">
+              <span className="text-base font-bold text-white leading-tight truncate">
                 Ruang Pintar
               </span>
-              <span className="text-[11px] text-blue-200/90 font-medium tracking-wide leading-tight truncate">
+              <span className="text-[13px] text-blue-100 font-medium leading-tight truncate">
                 Academic Learning Platform
               </span>
             </div>
@@ -111,7 +111,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
         {navigationGroups.map((group) => (
           <div key={group.id} className="space-y-0.5">
             {!isCollapsed && (
-              <h4 className="hidden lg:block px-5 text-[10px] font-bold text-blue-200/75 uppercase tracking-wider mb-1 truncate">
+              <h4 className="hidden lg:block px-5 text-[13px] font-semibold text-blue-100 uppercase tracking-[0.04em] mb-1 truncate">
                 {group.title}
               </h4>
             )}
@@ -159,13 +159,13 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
                         }`}
                       />
                       {!isCollapsed && (
-                        <span className="hidden lg:inline truncate flex-1 text-xs sm:text-[13px]">
+                        <span className="hidden lg:inline truncate flex-1 text-[13px]">
                           {item.title}
                         </span>
                       )}
                     </Link>
 
-                    <div className="absolute left-full top-1/2 -translate-y-1/2 ml-3 hidden group-hover:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium whitespace-nowrap shadow-xl z-50 pointer-events-none">
+                    <div className="absolute left-full top-1/2 -translate-y-1/2 ml-3 hidden group-hover:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[13px] font-medium whitespace-nowrap shadow-xl z-50 pointer-events-none">
                       <span>{item.title}</span>
                     </div>
                   </div>
@@ -182,10 +182,10 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
                 <GraduationCap className="h-3.5 w-3.5" />
               </div>
               <div className="flex flex-col overflow-hidden">
-                <span className="text-[11px] font-bold text-white leading-tight">
+                <span className="text-[13px] font-semibold text-white leading-tight">
                   Masa Uji Coba
                 </span>
-                <span className="text-[10px] text-blue-100/85 leading-tight truncate">
+                <span className="text-[13px] text-blue-100 leading-tight truncate">
                   {user.is_trial_active
                     ? `Sisa trial ${user.trial_days_remaining} hari`
                     : "Aktifkan Guru Pro"}
@@ -194,7 +194,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
             </div>
             <Link
               href="/#biaya"
-              className="w-full py-1.5 rounded-lg bg-white text-[#2563EB] hover:bg-blue-50 text-[11px] font-bold shadow-sm transition-all text-center flex items-center justify-center gap-1"
+              className="w-full py-1.5 rounded-lg bg-white text-[#2563EB] hover:bg-blue-50 text-[13px] font-semibold shadow-sm transition-all text-center flex items-center justify-center gap-1"
             >
               <ArrowUpRight className="h-3.5 w-3.5" />
               <span>Lihat Paket Pro</span>
@@ -209,7 +209,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
           prefetch={true}
           aria-label="Profil Saya"
           title="Profil Saya"
-          className={`flex items-center gap-3 rounded-xl text-xs font-medium text-blue-100/90 hover:bg-white/10 hover:text-white transition-colors min-h-[36px] ${
+          className={`flex items-center gap-3 rounded-xl text-[13px] font-medium text-blue-100/90 hover:bg-white/10 hover:text-white transition-colors min-h-[36px] ${
             isCollapsed
               ? "justify-center p-1.5"
               : "justify-center lg:justify-start p-1.5 lg:px-3 lg:py-1.5"
@@ -224,7 +224,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
           prefetch={true}
           aria-label="Pusat Bantuan"
           title="Pusat Bantuan"
-          className={`flex items-center gap-3 rounded-xl text-xs font-medium text-blue-100/85 hover:bg-white/10 hover:text-white transition-colors min-h-[36px] ${
+          className={`flex items-center gap-3 rounded-xl text-[13px] font-medium text-blue-100/85 hover:bg-white/10 hover:text-white transition-colors min-h-[36px] ${
             isCollapsed
               ? "justify-center p-1.5"
               : "justify-center lg:justify-start p-1.5 lg:px-3 lg:py-1.5"
@@ -241,7 +241,7 @@ export function Sidebar({ user, isCollapsed }: SidebarProps) {
             type="submit"
             aria-label="Keluar"
             title="Keluar"
-            className={`flex items-center gap-3 rounded-xl text-xs font-medium text-blue-100/80 hover:bg-rose-500/20 hover:text-rose-200 transition-colors min-h-[36px] cursor-pointer text-left w-full ${
+            className={`flex items-center gap-3 rounded-xl text-[13px] font-medium text-blue-100/80 hover:bg-rose-500/20 hover:text-rose-200 transition-colors min-h-[36px] cursor-pointer text-left w-full ${
               isCollapsed
                 ? "justify-center p-1.5"
                 : "justify-center lg:justify-start p-1.5 lg:px-3 lg:py-1.5"
