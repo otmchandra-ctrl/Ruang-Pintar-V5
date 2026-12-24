@@ -103,7 +103,7 @@ export function AuthLoginLayout({
           <div
             className={`w-full ${
               wideForm ? "max-w-[500px] xl:max-w-[530px]" : "max-w-[420px] sm:max-w-[440px]"
-            } rounded-2xl sm:rounded-3xl bg-white/60 backdrop-blur-md border border-white/80 shadow-[0_12px_36px_-8px_rgba(15,23,42,0.08),0_1px_2px_rgba(255,255,255,0.75)] p-5 sm:p-6 lg:p-7 transition-all`}
+            } rounded-2xl sm:rounded-3xl bg-white/95 border border-slate-200/90 shadow-md p-5 sm:p-6 lg:p-7 transition-all`}
           >
             {backLink && (
               <Link

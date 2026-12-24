@@ -7,11 +7,9 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Calendar,
   Check,
-  GraduationCap,
   School,
-  Sparkles,
+  Users,
   X,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -19,10 +17,8 @@ import { Button } from "@/components/ui/button";
 import { useWorkspaceToast } from "@/components/ui/workspace-toast";
 import type { ShellUser } from "@/components/shell/navigation";
 import {
-  AVATAR_PRESETS,
   JENJANG_OPTIONS,
   SUBJECT_PRESETS,
-  getAvatarPreset,
   getGradeLevelsByJenjang,
   shouldShowTeacherOnboarding,
   type WizardSchoolJenjang,
@@ -31,14 +27,10 @@ import {
   completeTeacherOnboardingAction,
   skipTeacherOnboardingAction,
 } from "@/app/actions/workspace";
-import { getDefaultMinutesPerJp } from "@/lib/teacher/classes";
 import {
-  calculateEndTime,
-  computeTotalJpFromSessions,
-  validateScheduleDraftRows,
-  type ScheduleDraftSession,
-} from "@/lib/teacher/schedules";
-import { ScheduleSessionBuilder } from "@/components/teacher/ScheduleSessionBuilder";
+  getDefaultMinutesPerJp,
+  parseBulkStudentsInput,
+} from "@/lib/teacher/classes";
 
 interface TeacherOnboardingModalProps {
   user: ShellUser;
@@ -55,14 +47,11 @@ export function TeacherOnboardingModal({
 }: TeacherOnboardingModalProps) {
   const router = useRouter();
   const toast = useWorkspaceToast();
-  const [step, setStep] = React.useState<1 | 2 | 3 | 4>(1);
+  const [step, setStep] = React.useState<1 | 2>(1);
 
   const initialJenjang: WizardSchoolJenjang = user.school_jenjang ?? "SMA";
   const initialMenit = getDefaultMinutesPerJp(initialJenjang);
 
-  const [avatarId, setAvatarId] = React.useState<string>(
-    getAvatarPreset(user.avatar_id).id
-  );
   const [teachingPlaceName, setTeachingPlaceName] = React.useState<string>(
     user.school_raw_name || "Ruang Kelas Mandiri"
   );
@@ -73,16 +62,7 @@ export function TeacherOnboardingModal({
     getGradeLevelsByJenjang(initialJenjang)[0] ?? ""
   );
   const [menitPerJp, setMenitPerJp] = React.useState<number>(initialMenit);
-
-  const [scheduleDrafts, setScheduleDrafts] = React.useState<ScheduleDraftSession[]>([
-    {
-      hari: "SENIN",
-      jamKeMulai: 1,
-      jamKeSelesai: 2,
-      jamMulai: "08:00",
-      jamSelesai: calculateEndTime("08:00", 2, initialMenit),
-    },
-  ]);
+  const [rawStudentsText, setRawStudentsText] = React.useState<string>("");
 
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
@@ -96,51 +76,30 @@ export function TeacherOnboardingModal({
     ? tingkat
     : (availableGrades[0] ?? "");
 
+  const parsedStudents = React.useMemo(
+    () => parseBulkStudentsInput(rawStudentsText),
+    [rawStudentsText]
+  );
+
   if (!isOpen) return null;
 
   const isJoinedSchool = user.teacher_mode === "JOIN" && Boolean(user.school_raw_name);
-  const activeAvatar = getAvatarPreset(avatarId);
-
-  const handleMenitChange = (nextMenit: number) => {
-    const safeMenit = Math.max(15, Math.min(120, nextMenit || 45));
-    setMenitPerJp(safeMenit);
-    setScheduleDrafts((prev) =>
-      prev.map((row) => ({
-        ...row,
-        jamSelesai: calculateEndTime(
-          row.jamMulai,
-          Math.max(1, row.jamKeSelesai - row.jamKeMulai + 1),
-          safeMenit
-        ),
-      }))
-    );
-  };
 
   const handleNextStep1 = () => {
     setErrorMessage(null);
     if (teachingPlaceName.trim().length < 2) {
-      setErrorMessage("Nama tempat mengajar minimal 2 karakter.");
+      setErrorMessage("Nama sekolah atau ruang mengajar minimal 2 karakter.");
       return;
     }
-    setStep(2);
-  };
-
-  const handleNextStep2 = () => {
-    setErrorMessage(null);
     if (mataPelajaran.trim().length < 2) {
       setErrorMessage("Pilih atau tuliskan mata pelajaran minimal 2 karakter.");
       return;
     }
-    setStep(3);
-  };
-
-  const handleNextStep3 = () => {
-    setErrorMessage(null);
     if (namaKelas.trim().length < 2) {
-      setErrorMessage("Nama kelas minimal 2 karakter (contoh: X IPA 1 atau 7A).");
+      setErrorMessage("Nama kelas minimal 2 karakter (contoh: X TKJ 1 atau 7A).");
       return;
     }
-    setStep(4);
+    setStep(2);
   };
 
   const handleComplete = async (e: React.FormEvent) => {
@@ -149,44 +108,57 @@ export function TeacherOnboardingModal({
 
     if (namaKelas.trim().length < 2) {
       setErrorMessage("Nama kelas minimal 2 karakter.");
-      setStep(3);
+      setStep(1);
       return;
     }
 
-    if (scheduleDrafts.length > 0) {
-      const check = validateScheduleDraftRows(scheduleDrafts);
-      if (!check.valid) {
-        setErrorMessage(check.error);
-        return;
-      }
+    if (parsedStudents.invalidLines.length > 0 && parsedStudents.validRows.length === 0) {
+      setErrorMessage(
+        "Daftar siswa yang ditempel belum terbaca dengan benar. Periksa baris nama atau kosongkan untuk mengisi nanti."
+      );
+      return;
     }
 
     setIsSaving(true);
     try {
-      const result = await completeTeacherOnboardingAction({
-        avatarId,
-        teachingPlaceName,
+      const res = await completeTeacherOnboardingAction({
+        avatarId: user.avatar_id || "kapten-kosmik",
+        teachingPlaceName: teachingPlaceName.trim(),
         jenjang,
-        mataPelajaran,
-        namaKelas,
+        mataPelajaran: mataPelajaran.trim(),
+        namaKelas: namaKelas.trim(),
         tingkat: activeTingkat,
-        jpPerMinggu: computeTotalJpFromSessions(scheduleDrafts, 2),
+        jpPerMinggu: 2,
         menitPerJp,
-        schedules: scheduleDrafts,
+        students: parsedStudents.validRows.slice(0, 150).map((s) => ({
+          nama_lengkap: s.namaLengkap,
+          nisn: s.nisn,
+          jenis_kelamin: s.jenisKelamin,
+        })),
       });
 
-      if (!result.ok) {
-        setErrorMessage(result.error || "Gagal menyimpan persiapan mengajar.");
+      if (!res.ok) {
+        setErrorMessage(res.error || "Gagal menyimpan persiapan kelas.");
+        setIsSaving(false);
         return;
       }
 
+      const studentMsg =
+        res.insertedStudentsCount && res.insertedStudentsCount > 0
+          ? ` dengan ${res.insertedStudentsCount} siswa`
+          : "";
+
       toast.success(
-        "Ruang mengajar siap dipakai!",
-        `Kelas ${namaKelas.trim()} & jadwal mengajar Anda sudah aktif di Dashboard.`
+        "Kelas Pertama Siap Dipakai!",
+        `${namaKelas.trim()} (${mataPelajaran.trim()})${studentMsg} berhasil dibuat.`
       );
       onClose();
+      if (res.createdClassId) {
+        router.push(`/kelas-saya/${res.createdClassId}`);
+      }
       router.refresh();
-    } finally {
+    } catch {
+      setErrorMessage("Terjadi kesalahan saat menyimpan persiapan kelas.");
       setIsSaving(false);
     }
   };
@@ -194,48 +166,49 @@ export function TeacherOnboardingModal({
   const handleSkip = async () => {
     setIsSaving(true);
     try {
-      await skipTeacherOnboardingAction({ avatarId });
+      await skipTeacherOnboardingAction({
+        avatarId: user.avatar_id || "kapten-kosmik",
+      });
       toast.info(
-        "Persiapan awal dilewati",
-        "Anda dapat membuat kelas dan jadwal kapan saja melalui menu Kelas Saya."
+        "Persiapan Dilewati",
+        "Anda bisa membuat kelas kapan saja dari menu Kelas Saya."
       );
       onClose();
       router.refresh();
+    } catch {
+      onClose();
     } finally {
       setIsSaving(false);
     }
   };
 
-  const classPlaceholder =
-    jenjang === "SD"
-      ? "cth: Kelas 4A"
-      : jenjang === "SMP"
-        ? "cth: Kelas 7B"
-        : "cth: XI IPA 1";
-
   return (
     <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="teacher-onboarding-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto"
+      aria-labelledby="onboarding-wizard-title"
     >
-      <div className="relative w-full max-w-xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden my-auto">
-        {/* Header */}
-        <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 text-[13px] font-semibold tracking-[0.04em] text-[#2563EB] dark:text-blue-400">
-              <Sparkles className="size-3.5" />
-              <span>Langkah {step} dari 4</span>
-            </div>
+      <div className="w-full max-w-2xl rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
+        {/* Header Ringkas */}
+        <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-blue-600 dark:text-blue-400">
+              <School className="size-3.5" />
+              <span>Persiapan Kilat 60 Detik</span>
+            </span>
             <h2
-              id="teacher-onboarding-title"
-              className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white"
+              id="onboarding-wizard-title"
+              className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight"
             >
-              Persiapan Ruang Mengajar
+              {step === 1
+                ? "Buat Kelas Pertama Anda"
+                : "Masukkan Daftar Siswa (Opsional)"}
             </h2>
             <p className="text-[13px] text-slate-600 dark:text-slate-400">
-              Siapkan sekolah, kelas, dan jadwal pertama Anda agar dashboard siap dipakai langsung.
+              {step === 1
+                ? "Cukup isi sekolah, mata pelajaran, dan nama kelas."
+                : "Tempel daftar nama siswa dari WhatsApp atau Excel agar kelas langsung siap diabsen."}
             </p>
           </div>
 
@@ -243,335 +216,261 @@ export function TeacherOnboardingModal({
             type="button"
             onClick={handleSkip}
             disabled={isSaving}
-            aria-label="Tutup dan lewati persiapan"
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+            aria-label="Tutup persiapan awal"
+            className="size-10 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0 cursor-pointer"
           >
-            <X className="size-4" />
+            <X className="size-5" />
           </button>
         </div>
 
-        {/* 4-Step Visual Progress Bar */}
-        <div className="px-5 sm:px-6 pt-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-          {[
-            { num: 1, label: "1. Sekolah" },
-            { num: 2, label: "2. Mapel" },
-            { num: 3, label: "3. Kelas" },
-            { num: 4, label: "4. Jadwal" },
-          ].map((item) => {
-            const isActive = step === item.num;
-            const isDone = step > item.num;
-            return (
-              <div
-                key={item.num}
-                className={`rounded-xl px-2 py-1.5 text-[13px] font-semibold border transition-colors text-center truncate ${
-                  isActive
-                    ? "bg-blue-600 text-white border-blue-600 shadow-xs"
-                    : isDone
-                      ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
-                      : "bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 border-slate-200/70 dark:border-slate-700"
-                }`}
-              >
-                {item.label}
-              </div>
-            );
-          })}
+        {/* Stepper 2 Langkah */}
+        <div className="px-5 sm:px-6 py-2.5 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setStep(1)}
+            className={`px-3 py-2 rounded-xl text-xs sm:text-[13px] font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+              step === 1
+                ? "bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800 shadow-2xs"
+                : "text-emerald-700 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/30"
+            }`}
+          >
+            <BookOpen className="size-3.5 shrink-0" />
+            <span className="truncate">1. Identitas &amp; Kelas</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (namaKelas.trim().length >= 2) setStep(2);
+            }}
+            className={`px-3 py-2 rounded-xl text-xs sm:text-[13px] font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+              step === 2
+                ? "bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800 shadow-2xs"
+                : "text-slate-600 dark:text-slate-400"
+            }`}
+          >
+            <Users className="size-3.5 shrink-0" />
+            <span className="truncate">2. Daftar Siswa (WA/Excel)</span>
+          </button>
         </div>
 
         {/* Body */}
-        <div className="px-5 sm:px-6 py-4 space-y-4">
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
           {errorMessage && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[13px] font-medium text-rose-800"
+              className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 dark:bg-rose-950/40 dark:border-rose-800 p-3 text-[13px] text-rose-800 dark:text-rose-200"
             >
               <AlertCircle className="size-4 shrink-0 text-rose-600 mt-0.5" />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          {/* STEP 1: Sekolah & Tempat Mengajar utama, Avatar ringkas di bawah */}
           {step === 1 && (
             <div className="space-y-4">
-              <div className="rounded-2xl border border-blue-100 dark:border-blue-900/50 bg-blue-50/40 dark:bg-blue-950/20 p-4 space-y-3">
-                <div className="space-y-1">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2 space-y-1.5">
                   <label
-                    htmlFor="onboarding-school"
-                    className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-1.5"
+                    htmlFor="onb-school"
+                    className="text-[13px] font-semibold text-slate-800 dark:text-slate-200"
                   >
-                    <School className="size-4 text-blue-600" />
-                    <span>Nama Tempat Mengajar / Sekolah</span>
+                    Nama Sekolah / Tempat Mengajar
                   </label>
                   <Input
-                    id="onboarding-school"
+                    id="onb-school"
+                    type="text"
                     value={teachingPlaceName}
                     onChange={(e) => setTeachingPlaceName(e.target.value)}
-                    disabled={isSaving || isJoinedSchool}
-                    placeholder="cth: SMA PGRI 1 Bekasi atau Bimbel Mandiri"
-                    inputSize="default"
-                    autoFocus={!isJoinedSchool}
+                    disabled={isJoinedSchool || isSaving}
+                    placeholder="cth: SMK Pancasila Bekasi"
+                    className="text-base sm:text-sm"
                   />
-                  {isJoinedSchool && (
-                    <span className="text-[13px] text-slate-600 dark:text-slate-400 block">
-                      Mengikuti sekolah yang sudah Anda pilih saat pendaftaran.
-                    </span>
-                  )}
                 </div>
-
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <label
-                    htmlFor="onboarding-jenjang"
-                    className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 block"
+                    htmlFor="onb-jenjang"
+                    className="text-[13px] font-semibold text-slate-800 dark:text-slate-200"
                   >
-                    Jenjang Pendidikan
+                    Jenjang
                   </label>
-                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
-                    {JENJANG_OPTIONS.map((opt) => {
-                      const active = jenjang === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          disabled={isSaving || isJoinedSchool}
-                          onClick={() => {
-                            const nextJenjang = opt.value;
-                            setJenjang(nextJenjang);
-                            handleMenitChange(getDefaultMinutesPerJp(nextJenjang));
-                            const nextGrades = getGradeLevelsByJenjang(nextJenjang);
-                            if (!nextGrades.includes(tingkat)) {
-                              setTingkat(nextGrades[0] ?? "");
-                            }
-                          }}
-                          className={`py-2 px-2 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer disabled:opacity-60 ${
-                            active
-                              ? "bg-blue-600 text-white border-blue-600 shadow-xs"
-                              : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300"
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <select
+                    id="onb-jenjang"
+                    value={jenjang}
+                    onChange={(e) => {
+                      const nextJenjang = e.target.value as WizardSchoolJenjang;
+                      setJenjang(nextJenjang);
+                      setMenitPerJp(getDefaultMinutesPerJp(nextJenjang));
+                      const nextGrades = getGradeLevelsByJenjang(nextJenjang);
+                      setTingkat(nextGrades[0] ?? "");
+                    }}
+                    disabled={isJoinedSchool || isSaving}
+                    className="w-full h-11 px-3 rounded-[10px] border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-sm text-slate-900 dark:text-slate-100"
+                  >
+                    {JENJANG_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
-              {/* Avatar kompak & sekunder */}
-              <div className="pt-1 space-y-2">
-                <div className="flex items-center justify-between text-[13px]">
-                  <span className="font-semibold text-slate-600 dark:text-slate-300">
-                    Avatar Profil (Opsional)
-                  </span>
-                  <span className="font-semibold text-blue-600 dark:text-blue-400">
-                    {activeAvatar.name}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  {AVATAR_PRESETS.map((preset) => {
-                    const selected = preset.id === avatarId;
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        onClick={() => setAvatarId(preset.id)}
-                        title={`${preset.name} — ${preset.subtitle}`}
-                        aria-label={`Pilih avatar ${preset.name}`}
-                        className={`relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br ${preset.bgGradient} text-lg transition-all cursor-pointer ${
-                          selected
-                            ? "ring-2 ring-blue-600 ring-offset-2 dark:ring-offset-slate-900 scale-105"
-                            : "opacity-75 hover:opacity-100"
-                        }`}
-                      >
-                        <span aria-hidden="true">{preset.symbol}</span>
-                        {selected && (
-                          <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-blue-600 text-white border border-white dark:border-slate-900">
-                            <Check className="size-2.5" />
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 2: Mata Pelajaran */}
-          {step === 2 && (
-            <div className="space-y-3">
-              <div>
-                <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 mb-2">
-                  <BookOpen className="size-3.5 text-blue-600" />
-                  <span>Pilih Mata Pelajaran Utama</span>
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {SUBJECT_PRESETS.map((subject) => {
-                    const active =
-                      mataPelajaran.trim().toLowerCase() === subject.toLowerCase();
-                    return (
-                      <button
-                        key={subject}
-                        type="button"
-                        onClick={() => setMataPelajaran(subject)}
-                        className={`px-3 py-1.5 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${
-                          active
-                            ? "bg-blue-600 text-white border-blue-600 shadow-xs"
-                            : "bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300"
-                        }`}
-                      >
-                        {subject}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-1">
+              <div className="space-y-2">
                 <label
-                  htmlFor="onboarding-mapel"
-                  className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 block"
+                  htmlFor="onb-mapel"
+                  className="text-[13px] font-semibold text-slate-800 dark:text-slate-200 block"
                 >
-                  Atau Tulis Mata Pelajaran Lainnya
+                  Mata Pelajaran yang Diampu
                 </label>
-                <Input
-                  id="onboarding-mapel"
-                  value={mataPelajaran}
-                  onChange={(e) => setMataPelajaran(e.target.value)}
-                  disabled={isSaving}
-                  placeholder="cth: Fisika, PJOK, Ekonomi"
-                  inputSize="default"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* STEP 3: Kelas Pertama (Bersih & Rapi) */}
-          {step === 3 && (
-            <div className="space-y-4">
-              <div className="rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 p-3 flex items-center justify-between gap-3 text-[13px]">
-                <div className="flex items-center gap-2 min-w-0">
-                  <GraduationCap className="size-4 text-blue-600 shrink-0" />
-                  <span className="text-slate-700 dark:text-slate-200 truncate">
-                    <strong>{teachingPlaceName}</strong> • {mataPelajaran}
-                  </span>
-                </div>
-                <span className="shrink-0 font-bold text-blue-700 dark:text-blue-400">
-                  {jenjang}
-                </span>
-              </div>
-
-              <div className="space-y-1">
-                <label
-                  htmlFor="onboarding-class-name"
-                  className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 block"
-                >
-                  Nama Kelas Pertama
-                </label>
-                <Input
-                  id="onboarding-class-name"
-                  value={namaKelas}
-                  onChange={(e) => setNamaKelas(e.target.value)}
-                  disabled={isSaving}
-                  placeholder={classPlaceholder}
-                  inputSize="default"
-                  autoFocus
-                />
-              </div>
-
-              <div>
-                <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 block mb-2">
-                  Tingkat Kelas ({jenjang})
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {availableGrades.map((grade) => {
-                    const selected = activeTingkat === grade;
-                    return (
-                      <button
-                        key={grade}
-                        type="button"
-                        onClick={() => setTingkat(grade)}
-                        className={`min-w-[46px] px-3 py-1.5 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${
-                          selected
-                            ? "bg-blue-600 text-white border-blue-600 shadow-xs"
-                            : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300"
-                        }`}
-                      >
-                        {grade}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="onboarding-menit-jp"
-                  className="text-[13px] font-semibold text-slate-700 dark:text-slate-200 block"
-                >
-                  Durasi 1 Jam Pelajaran (JP)
-                </label>
-                <div className="flex flex-wrap items-center gap-2">
-                  {MENIT_PRESETS.map((preset) => {
-                    const active = menitPerJp === preset;
+                <div className="flex flex-wrap gap-1.5">
+                  {SUBJECT_PRESETS.map((preset) => {
+                    const active = mataPelajaran.trim().toLowerCase() === preset.toLowerCase();
                     return (
                       <button
                         key={preset}
                         type="button"
-                        onClick={() => handleMenitChange(preset)}
-                        className={`px-3.5 h-9.5 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${
+                        onClick={() => setMataPelajaran(preset)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                           active
-                            ? "bg-blue-600 text-white border-blue-600 shadow-xs"
-                            : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-300"
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100"
                         }`}
                       >
-                        {preset} Menit
+                        {preset}
                       </button>
                     );
                   })}
-                  <div className="flex items-center gap-1.5">
-                    <Input
-                      id="onboarding-menit-jp"
-                      type="number"
-                      min={15}
-                      max={120}
-                      value={menitPerJp || ""}
-                      onChange={(e) => {
-                        const parsed = Number.parseInt(e.target.value, 10);
-                        handleMenitChange(Number.isFinite(parsed) ? parsed : 45);
-                      }}
-                      className="w-20 text-center num font-bold"
-                      inputSize="sm"
-                      aria-label="Durasi menit kustom"
-                    />
-                    <span className="text-[13px] text-slate-600 dark:text-slate-400">menit</span>
-                  </div>
+                </div>
+                <Input
+                  id="onb-mapel"
+                  type="text"
+                  value={mataPelajaran}
+                  onChange={(e) => setMataPelajaran(e.target.value)}
+                  disabled={isSaving}
+                  placeholder="Atau ketik nama mata pelajaran lain..."
+                  className="text-base sm:text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2 space-y-1.5">
+                  <label
+                    htmlFor="onb-kelas"
+                    className="text-[13px] font-semibold text-slate-800 dark:text-slate-200"
+                  >
+                    Nama Kelas Pertama
+                  </label>
+                  <Input
+                    id="onb-kelas"
+                    type="text"
+                    value={namaKelas}
+                    onChange={(e) => setNamaKelas(e.target.value)}
+                    disabled={isSaving}
+                    placeholder="cth: X TKJ 1, 7A, atau XI IPA 2"
+                    className="text-base sm:text-sm"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="onb-tingkat"
+                    className="text-[13px] font-semibold text-slate-800 dark:text-slate-200"
+                  >
+                    Tingkat Kelas
+                  </label>
+                  <select
+                    id="onb-tingkat"
+                    value={activeTingkat}
+                    onChange={(e) => setTingkat(e.target.value)}
+                    disabled={isSaving}
+                    className="w-full h-11 px-3 rounded-[10px] border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-sm text-slate-900 dark:text-slate-100"
+                  >
+                    {availableGrades.map((g) => (
+                      <option key={g} value={g}>
+                        Kelas {g}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-200 block">
+                  Durasi 1 Jam Pelajaran (JP)
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {MENIT_PRESETS.map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setMenitPerJp(m)}
+                      className={`num px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                        menitPerJp === m
+                          ? "bg-slate-900 dark:bg-blue-600 text-white border-slate-900 dark:border-blue-600"
+                          : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50"
+                      }`}
+                    >
+                      {m} Menit
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
           )}
 
-          {/* STEP 4: Jadwal Mengajar Pertama (Gaya Gambar 3 yang Lebih Rapi + 24 Jam WIB) */}
-          {step === 4 && (
-            <form id="onboarding-step4-form" onSubmit={handleComplete} className="space-y-3.5">
-              <div className="rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 p-3 flex items-center justify-between gap-3 text-[13px]">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Calendar className="size-4 text-blue-600 shrink-0" />
-                  <span className="text-slate-700 dark:text-slate-200 truncate">
-                    <strong>{namaKelas}</strong> • {mataPelajaran}
-                  </span>
-                </div>
-                <span className="shrink-0 font-semibold text-blue-700 dark:text-blue-400">
-                  {menitPerJp} mnt/JP
-                </span>
+          {step === 2 && (
+            <form id="onboarding-step2-form" onSubmit={handleComplete} className="space-y-4">
+              <div className="rounded-2xl border border-blue-200/80 bg-blue-50/70 dark:bg-blue-950/30 dark:border-blue-800/60 p-3.5 text-[13px] text-blue-900 dark:text-blue-200 space-y-1">
+                <p className="font-semibold">
+                  Punya daftar nama siswa di WhatsApp atau Excel?
+                </p>
+                <p className="text-blue-800 dark:text-blue-300">
+                  Salin lalu tempel langsung ke kotak di bawah (cukup 1 nama per baris, atau format
+                  <span className="num"> Nama, NISN, L/P</span>). Kalau belum ada, langsung tekan{" "}
+                  <strong>Simpan &amp; Buka Kelas</strong>.
+                </p>
               </div>
 
-              <ScheduleSessionBuilder
-                sessions={scheduleDrafts}
-                onChange={setScheduleDrafts}
-                menitPerJp={menitPerJp}
-                disabled={isSaving}
-                allowEmpty
-                idPrefix="onboarding-sched"
-              />
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="onb-students-bulk"
+                  className="text-[13px] font-semibold text-slate-800 dark:text-slate-200 block"
+                >
+                  Tempel Daftar Siswa untuk Kelas{" "}
+                  <span className="text-blue-600 dark:text-blue-400">{namaKelas}</span>
+                </label>
+                <textarea
+                  id="onb-students-bulk"
+                  rows={6}
+                  value={rawStudentsText}
+                  onChange={(e) => setRawStudentsText(e.target.value)}
+                  disabled={isSaving}
+                  placeholder={"Ahmad Fauzi\nBela Kartika\nCitra Lestari"}
+                  className="w-full rounded-xl border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-3 focus:ring-blue-500/25"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 px-3.5 py-2.5 text-[13px]">
+                <span className="font-semibold text-slate-700 dark:text-slate-200">
+                  Siswa Terdeteksi:{" "}
+                  <span className="num text-blue-600 dark:text-blue-400 font-bold">
+                    {parsedStudents.validRows.length}
+                  </span>
+                  {parsedStudents.duplicateLines.length > 0 && (
+                    <span className="text-amber-700 dark:text-amber-400 font-normal ml-2">
+                      ({parsedStudents.duplicateLines.length} duplikat dilewati)
+                    </span>
+                  )}
+                </span>
+                {parsedStudents.validRows.length > 0 && (
+                  <span className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-full">
+                    Contoh:{" "}
+                    {parsedStudents.validRows
+                      .slice(0, 3)
+                      .map((r) => r.namaLengkap)
+                      .join(", ")}
+                    {parsedStudents.validRows.length > 3 ? ", ..." : ""}
+                  </span>
+                )}
+              </div>
             </form>
           )}
         </div>
@@ -579,7 +478,7 @@ export function TeacherOnboardingModal({
         {/* Footer */}
         <div className="px-5 sm:px-6 py-4 bg-slate-50/80 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            {step > 1 && (
+            {step === 2 && (
               <Button
                 type="button"
                 variant="outline"
@@ -587,7 +486,7 @@ export function TeacherOnboardingModal({
                 disabled={isSaving}
                 onClick={() => {
                   setErrorMessage(null);
-                  setStep((prev) => (prev === 4 ? 3 : prev === 3 ? 2 : 1));
+                  setStep(1);
                 }}
                 className="gap-1.5"
               >
@@ -607,56 +506,32 @@ export function TeacherOnboardingModal({
             </Button>
           </div>
 
-          {step === 1 && (
+          {step === 1 ? (
             <Button
               type="button"
               variant="cobalt"
-              size="sm"
+              size="default"
               onClick={handleNextStep1}
               className="gap-1.5"
             >
-              <span>Lanjut ke Mapel</span>
-              <ArrowRight className="size-3.5" />
+              <span>Lanjut: Masukkan Siswa</span>
+              <ArrowRight className="size-4" />
             </Button>
-          )}
-
-          {step === 2 && (
-            <Button
-              type="button"
-              variant="cobalt"
-              size="sm"
-              onClick={handleNextStep2}
-              className="gap-1.5"
-            >
-              <span>Lanjut ke Buat Kelas</span>
-              <ArrowRight className="size-3.5" />
-            </Button>
-          )}
-
-          {step === 3 && (
-            <Button
-              type="button"
-              variant="cobalt"
-              size="sm"
-              onClick={handleNextStep3}
-              className="gap-1.5"
-            >
-              <span>Lanjut ke Jadwal</span>
-              <ArrowRight className="size-3.5" />
-            </Button>
-          )}
-
-          {step === 4 && (
+          ) : (
             <Button
               type="submit"
-              form="onboarding-step4-form"
+              form="onboarding-step2-form"
               variant="cobalt"
-              size="sm"
+              size="default"
               isLoading={isSaving}
               className="gap-1.5"
             >
-              <span>Simpan &amp; Mulai Mengajar</span>
-              <Check className="size-3.5" />
+              <span>
+                {parsedStudents.validRows.length > 0
+                  ? `Simpan & Buka Kelas (${parsedStudents.validRows.length} Siswa)`
+                  : "Simpan & Buka Kelas"}
+              </span>
+              <Check className="size-4" />
             </Button>
           )}
         </div>

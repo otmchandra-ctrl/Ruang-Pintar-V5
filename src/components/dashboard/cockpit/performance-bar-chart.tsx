@@ -26,11 +26,10 @@ export function PerformanceBarChart({
   const best = hasData ? chartData.find((d) => d.score === highestScore) ?? chartData[0] : null;
 
   return (
-    <div className="rounded-[28px] bg-white/70 dark:bg-slate-900/70 backdrop-blur-[20px] border border-white/80 dark:border-white/15 p-6 shadow-[0_12px_36px_rgba(0,0,0,0.04)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.4)] flex flex-col justify-between h-full">
+    <div className="rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 p-6 shadow-2xs flex flex-col justify-between h-full">
       <div>
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2">
-            <div className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
             <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
               Ketuntasan Penilaian
             </h3>

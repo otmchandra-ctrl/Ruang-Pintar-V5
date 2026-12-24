@@ -42,7 +42,7 @@ export function TeacherKpiGrid({
           <InteractiveCard
             hoverY={-3}
             hoverScale={1.02}
-            className="h-full p-4 rounded-2xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-[16px] border border-white/80 dark:border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-md transition-all flex flex-col justify-between cursor-pointer"
+            className="h-full p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:border-blue-300/80 dark:hover:border-blue-700 hover:shadow-sm transition-all flex flex-col justify-between cursor-pointer"
           >
             <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-[0.04em] block">
               {isSoloTeacher ? "Total Kelas" : "Rombel Diajar"}
@@ -67,7 +67,7 @@ export function TeacherKpiGrid({
           <InteractiveCard
             hoverY={-3}
             hoverScale={1.02}
-            className="h-full p-4 rounded-2xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-[16px] border border-white/80 dark:border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-md transition-all flex flex-col justify-between cursor-pointer"
+            className="h-full p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:border-blue-300/80 dark:hover:border-blue-700 hover:shadow-sm transition-all flex flex-col justify-between cursor-pointer"
           >
             <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-[0.04em] block">
               {isSoloTeacher ? "Siswa Kelas" : "Siswa Binaan"}
@@ -92,7 +92,7 @@ export function TeacherKpiGrid({
           <InteractiveCard
             hoverY={-3}
             hoverScale={1.02}
-            className="h-full p-4 rounded-2xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-[16px] border border-white/80 dark:border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-md transition-all flex flex-col justify-between cursor-pointer"
+            className="h-full p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:border-blue-300/80 dark:hover:border-blue-700 hover:shadow-sm transition-all flex flex-col justify-between cursor-pointer"
           >
             <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-[0.04em] block">
               Beban KBM
@@ -119,7 +119,7 @@ export function TeacherKpiGrid({
           <InteractiveCard
             hoverY={-3}
             hoverScale={1.02}
-            className="h-full p-4 rounded-2xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-[16px] border border-white/80 dark:border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-md transition-all flex flex-col justify-between cursor-pointer"
+            className="h-full p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:border-blue-300/80 dark:hover:border-blue-700 hover:shadow-sm transition-all flex flex-col justify-between cursor-pointer"
           >
             <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-[0.04em] block">
               Koreksi Tugas
@@ -144,7 +144,7 @@ export function TeacherKpiGrid({
           <InteractiveCard
             hoverY={-3}
             hoverScale={1.02}
-            className="h-full p-4 rounded-2xl bg-white/75 dark:bg-slate-900/75 backdrop-blur-[16px] border border-white/80 dark:border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-md transition-all flex flex-col justify-between cursor-pointer"
+            className="h-full p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:border-blue-300/80 dark:hover:border-blue-700 hover:shadow-sm transition-all flex flex-col justify-between cursor-pointer"
           >
             <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-[0.04em] block">
               CBT Aktif

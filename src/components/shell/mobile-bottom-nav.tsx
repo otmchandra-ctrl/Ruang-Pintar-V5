@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Calendar,
-  UserSquare2,
+  UserCheck,
   School,
   Menu,
   Megaphone,
@@ -42,7 +42,7 @@ export function MobileBottomNav({
       ? [
           { id: "home", label: "Beranda", href: "/dashboard", icon: LayoutDashboard },
           { id: "classes", label: "Kelas", href: "/kelas-saya", icon: School },
-          { id: "students", label: "Siswa", href: "/data-siswa", icon: UserSquare2 },
+          { id: "attendance", label: "Presensi", href: "/presensi-kelas", icon: UserCheck },
           { id: "schedule", label: "Jadwal", href: "/jadwal-saya", icon: Calendar },
         ]
       : [

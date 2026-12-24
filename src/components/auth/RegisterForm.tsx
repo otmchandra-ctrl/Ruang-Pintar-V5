@@ -34,7 +34,6 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
   const [namaLengkap, setNamaLengkap] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
-  const [confirmPassword, setConfirmPassword] = React.useState("");
   const [isPending, setIsPending] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(
     searchParams.get("error") === "google_failed"
@@ -53,7 +52,6 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
       namaLengkap,
       email,
       password,
-      confirmPassword,
       requirePassword: true,
       schoolChoice,
     });
@@ -155,7 +153,7 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
   }
 
   return (
-    <div className="flex flex-col gap-3 w-full">
+    <div className="flex flex-col gap-3.5 w-full">
       {!supabaseReady && (
         <div
           role="status"
@@ -175,22 +173,27 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
         </div>
       )}
 
-      <GoogleAuthButton
-        label="Daftar Cepat dengan Google"
-        nextPath="/dashboard"
-        disabled={isPending}
-        onError={(msg) => setErrorMessage(msg)}
-      />
+      <div className="space-y-1.5">
+        <GoogleAuthButton
+          label="Daftar Cepat 1-Klik dengan Google"
+          nextPath="/dashboard"
+          disabled={isPending}
+          onError={(msg) => setErrorMessage(msg)}
+        />
+        <p className="text-[12px] text-center text-slate-500">
+          Disarankan — langsung masuk kelas tanpa perlu bikin sandi baru
+        </p>
+      </div>
 
       <div className="relative flex items-center py-0.5">
         <div className="flex-grow border-t border-slate-200/90" />
-        <span className="mx-3 shrink text-[13px] font-semibold uppercase tracking-[0.04em] text-slate-600">
-          atau daftar manual
+        <span className="mx-3 shrink text-[12px] font-semibold uppercase tracking-[0.04em] text-slate-500">
+          atau pakai email
         </span>
         <div className="flex-grow border-t border-slate-200/90" />
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-2.5 sm:gap-3 w-full" noValidate>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3 w-full" noValidate>
         <RoleSchoolSelector
           role={role}
           onRoleChange={setRole}
@@ -206,7 +209,7 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
             htmlFor="nama_lengkap"
             className="text-[13px] font-semibold text-[#0F172A] select-none"
           >
-            {role === "GUARDIAN" ? "Nama Lengkap Orang Tua / Wali" : "Nama Lengkap & Gelar"}
+            {role === "GUARDIAN" ? "Nama Lengkap Orang Tua / Wali" : "Nama Lengkap Anda"}
           </label>
           <Input
             id="nama_lengkap"
@@ -217,16 +220,16 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
             onChange={(e) => setNamaLengkap(e.target.value)}
             disabled={isPending}
             placeholder={
-              role === "GUARDIAN" ? "cth: Hendra Setiawan" : "cth: Drs. Budi Setiawan, M.Pd"
+              role === "GUARDIAN" ? "cth: Hendra Setiawan" : "cth: Budi Setiawan, S.Pd"
             }
             inputSize="default"
-            className="min-h-[44px] h-11 text-sm shadow-2xs"
+            className="min-h-[44px] h-11 text-base sm:text-sm shadow-2xs"
           />
         </div>
 
         <div className="flex flex-col gap-1">
           <label htmlFor="email" className="text-[13px] font-semibold text-[#0F172A] select-none">
-            Email Akun
+            Email Aktif
           </label>
           <Input
             id="email"
@@ -238,59 +241,40 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
             disabled={isPending}
             placeholder="nama@email.com"
             inputSize="default"
-            className="min-h-[44px] h-11 text-sm shadow-2xs"
+            className="min-h-[44px] h-11 text-base sm:text-sm shadow-2xs"
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="password" className="text-[13px] font-semibold text-[#0F172A] select-none">
-              Kata Sandi
-            </label>
-            <PasswordInput
-              id="password"
-              name="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={isPending}
-              placeholder="Min. 8 karakter"
-              inputSize="default"
-              className="min-h-[44px] h-11 text-sm shadow-2xs"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label
-              htmlFor="confirmPassword"
-              className="text-[13px] font-semibold text-[#0F172A] select-none"
-            >
-              Konfirmasi Sandi
-            </label>
-            <PasswordInput
-              id="confirmPassword"
-              name="confirmPassword"
-              required
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              disabled={isPending}
-              placeholder="Ulangi sandi"
-              inputSize="default"
-              className="min-h-[44px] h-11 text-sm shadow-2xs"
-            />
-          </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="password" className="text-[13px] font-semibold text-[#0F172A] select-none">
+            Buat Kata Sandi
+          </label>
+          <PasswordInput
+            id="password"
+            name="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            disabled={isPending}
+            placeholder="Min. 8 karakter (huruf & angka, mis. guru2026)"
+            inputSize="default"
+            className="min-h-[44px] h-11 text-base sm:text-sm shadow-2xs"
+          />
+          <p className="text-[12px] text-slate-500">
+            Cukup minimal 8 huruf &amp; angka (tanpa wajib simbol). Klik ikon mata untuk melihat sandi.
+          </p>
         </div>
 
         <div className="flex flex-col gap-2 pt-1">
           <button
             type="submit"
             disabled={isPending}
-            className="min-h-[46px] h-11.5 w-full flex items-center justify-center gap-2 rounded-xl bg-[#1E293B] hover:bg-[#2B3B52] active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-slate-900/10 focus:outline-none focus:ring-3 focus:ring-slate-900/20 disabled:opacity-70 disabled:cursor-not-allowed transition-all cursor-pointer"
+            className="min-h-[46px] h-12 w-full flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm focus:outline-none focus:ring-3 focus:ring-blue-500/25 disabled:opacity-70 disabled:cursor-not-allowed transition-all cursor-pointer"
           >
             {isPending ? (
               <>
                 <Loader2 className="size-4 animate-spin text-white" />
-                <span>Memproses Pendaftaran...</span>
+                <span>Membuat Akun...</span>
               </>
             ) : (
               <>
@@ -298,8 +282,8 @@ export function RegisterForm({ supabaseReady }: RegisterFormProps) {
                   {role === "GUARDIAN"
                     ? "Daftar Akun Wali Murid"
                     : teacherMode === "TRIAL"
-                      ? "Mulai Coba Gratis 30 Hari"
-                      : "Daftar & Terhubung ke Sekolah"}
+                      ? "Buat Akun & Coba Gratis 30 Hari"
+                      : "Daftar & Gabung Sekolah"}
                 </span>
                 <ArrowRight className="size-4" />
               </>

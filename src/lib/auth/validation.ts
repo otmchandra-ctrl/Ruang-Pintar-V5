@@ -41,23 +41,21 @@ export function sanitizeRedirectPath(
 }
 
 /**
- * Validates strong password rules matching Ruang Pintar security policy.
+ * Validates friendly password rules: min 8 characters with letters and numbers
+ * (no special symbol forced so teachers on mobile can register smoothly).
  */
 export function validatePasswordStrength(password: string): ValidationResult {
   if (password.length < 8) {
     return { valid: false, error: "Kata sandi minimal 8 karakter." };
   }
 
-  const hasUpper = /[A-Z]/.test(password);
-  const hasLower = /[a-z]/.test(password);
+  const hasLetter = /[A-Za-z]/.test(password);
   const hasNumber = /[0-9]/.test(password);
-  const hasSymbol = /[^A-Za-z0-9]/.test(password);
 
-  if (!hasUpper || !hasLower || !hasNumber || !hasSymbol) {
+  if (!hasLetter || !hasNumber) {
     return {
       valid: false,
-      error:
-        "Kata sandi wajib memadukan huruf besar, huruf kecil, angka, dan simbol (misal: RuangPintar@2026).",
+      error: "Kata sandi wajib memadukan huruf dan angka (minimal 8 karakter, misal: guru2026).",
     };
   }
 
@@ -85,7 +83,10 @@ export function validateRegisterInput(input: RegisterValidationInput): Validatio
     const strength = validatePasswordStrength(password);
     if (!strength.valid) return strength;
 
-    if (password !== (input.confirmPassword ?? "")) {
+    if (
+      input.confirmPassword !== undefined &&
+      password !== input.confirmPassword
+    ) {
       return { valid: false, error: "Konfirmasi kata sandi tidak cocok." };
     }
   }

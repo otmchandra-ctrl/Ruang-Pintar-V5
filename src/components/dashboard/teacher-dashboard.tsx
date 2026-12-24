@@ -117,7 +117,7 @@ export function TeacherDashboard({
           <div className="grid grid-cols-2 gap-2">
             <Link
               href="/kelas-saya"
-              className="px-3 py-2.5 rounded-xl text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 shadow-sm"
+              className="px-3 py-2.5 rounded-xl text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 bg-[#2563EB] hover:bg-blue-700 transition-colors shadow-xs"
             >
               <ClipboardCheck className="h-3.5 w-3.5 shrink-0" />
               <span>Kelas Saya</span>

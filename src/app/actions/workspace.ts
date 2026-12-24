@@ -107,6 +107,8 @@ export async function revalidateWorkspaceRoutes(): Promise<void> {
 export interface OnboardingActionResult {
   ok: boolean;
   error: string | null;
+  createdClassId?: string | null;
+  insertedStudentsCount?: number;
 }
 
 /**
@@ -237,8 +239,40 @@ export async function completeTeacherOnboardingAction(
     }
   }
 
+  let insertedStudentsCount = 0;
+  const studentRows = (payload.students ?? [])
+    .map((s) => ({
+      teacher_id: user.id,
+      class_id: classInsertRes.data.id,
+      nama_lengkap: s.nama_lengkap.trim(),
+      nisn: s.nisn?.trim() || null,
+      jenis_kelamin: s.jenis_kelamin === "L" || s.jenis_kelamin === "P" ? s.jenis_kelamin : null,
+    }))
+    .filter((s) => s.nama_lengkap.length >= 2);
+
+  if (studentRows.length > 0) {
+    const { error: studentsInsertError } = await supabase
+      .from("students")
+      .insert(studentRows);
+
+    if (studentsInsertError) {
+      return {
+        ok: false,
+        error:
+          studentsInsertError.message ||
+          "Kelas berhasil dibuat, tetapi gagal menyimpan daftar siswa awal.",
+      };
+    }
+    insertedStudentsCount = studentRows.length;
+  }
+
   revalidateAllWorkspacePaths();
-  return { ok: true, error: null };
+  return {
+    ok: true,
+    error: null,
+    createdClassId: classInsertRes.data.id,
+    insertedStudentsCount,
+  };
 }
 
 /**

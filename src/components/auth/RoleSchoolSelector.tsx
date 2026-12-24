@@ -43,14 +43,14 @@ export function RoleSchoolSelector({
               onTeacherModeChange("TRIAL");
               onSchoolChoiceChange(null);
             }}
-            className={`min-h-[44px] py-2.5 px-3 rounded-lg text-[13px] font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`min-h-[44px] py-2.5 px-3 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               role === "TEACHER"
                 ? "bg-white text-slate-900 shadow-2xs"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <GraduationCap className="h-4 w-4 text-[#2563EB]" />
-            <span>Guru Mandiri</span>
+            <span>Saya Guru</span>
           </button>
           <button
             type="button"
@@ -59,7 +59,7 @@ export function RoleSchoolSelector({
               onRoleChange("GUARDIAN");
               onSchoolChoiceChange(null);
             }}
-            className={`min-h-[44px] py-2.5 px-3 rounded-lg text-[13px] font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`min-h-[44px] py-2.5 px-3 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               role === "GUARDIAN"
                 ? "bg-white text-slate-900 shadow-2xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -72,11 +72,11 @@ export function RoleSchoolSelector({
       </div>
 
       {role === "TEACHER" && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] px-3 py-2 rounded-xl bg-blue-50/85 border border-blue-200/80">
-          <span className="font-semibold text-blue-950">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] px-1">
+          <span className="text-slate-600">
             {teacherMode === "TRIAL"
-              ? "Mode: Coba Gratis 30 Hari"
-              : "Mode: Gabung Sekolah"}
+              ? "Otomatis gratis 30 hari penuh — isi nama sekolah setelah masuk."
+              : "Gabung ke profil sekolah yang sudah terdaftar."}
           </span>
           <button
             type="button"
@@ -86,15 +86,17 @@ export function RoleSchoolSelector({
               onTeacherModeChange(nextMode);
               onSchoolChoiceChange(null);
             }}
-            className="min-h-[34px] px-3 py-1 rounded-lg bg-white hover:bg-blue-100/70 border border-blue-200 font-bold text-[#2563EB] transition-colors cursor-pointer"
+            className="text-[13px] font-semibold text-[#2563EB] hover:underline cursor-pointer whitespace-nowrap"
           >
-            {teacherMode === "TRIAL" ? "Gabung Sekolah?" : "Pilih Coba Mandiri"}
+            {teacherMode === "TRIAL"
+              ? "Sekolah sudah terdaftar? Cari sekolah"
+              : "Kembali ke Coba Gratis 30 Hari"}
           </button>
         </div>
       )}
 
       {(role === "GUARDIAN" || (role === "TEACHER" && teacherMode === "JOIN")) && (
-        <div className="rounded-xl border border-slate-200 bg-white/80 p-3 shadow-2xs">
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
           <SchoolDiscovery
             key={`${role}-${role === "TEACHER" ? teacherMode : "guardian"}`}
             selectedChoice={schoolChoice}

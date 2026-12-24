@@ -17,9 +17,9 @@
   - Referensi Desain Lama (V4): `https://ruang-pintar.otmchandra.workers.dev`
   - Supabase Project Ref: `owupuhtjbigbixtgltiz`
 - **Status Terakhir Sesi Ini (`2026-12-24`):**
-  - **Status Online & Sinkronisasi:** Pembaruan **Fase 3E (Penyederhanaan Super Admin + Grafik Trafik Aktif)**, **Kokpit Guru V4**, **Tipografi DM Sans + JetBrains Mono**, **Akun & Portal Siswa (`/portal-siswa`)**, serta **Perombakan Landing Page Bersih ala Animate UI** (`src/components/landing/*`, `src/components/motion/animate-primitives.tsx`) telah di-*commit* dan di-*push* ke `origin main` untuk tayang di `https://ruang-pintarv5.vercel.app`.
+  - **Status Online & Sinkronisasi:** Pembaruan **Fase 3E (Penyederhanaan Super Admin + Grafik Trafik Aktif)**, **Kokpit Guru V4**, **Tipografi Playfair Display + Times New Roman + JetBrains Mono**, **Akun & Portal Siswa (`/portal-siswa`)**, **Perombakan Landing Page Bersih ala Animate UI**, serta **Penyederhanaan `/daftar` & Onboarding Guru 2 Langkah (Impor Siswa WA/Excel)** telah disiapkan untuk tayang di `https://ruang-pintarv5.vercel.app`.
   - **Catatan Migrasi Supabase (`owupuhtjbigbixtgltiz`):** Migrasi `0001`–`0012` telah diterapkan; pastikan migrasi `0013`, `0014`, dan `0015_student_accounts_and_portal.sql` dijalankan di Supabase SQL Editor agar fitur grafik trafik Super Admin dan Portal Siswa bekerja penuh di produksi.
-  - **Bukti Verifikasi Lokal Terakhir:** Unit Test **`108/108` lulus** (`50` suite termasuk `src/lib/auth/*.test.ts`, `src/lib/teacher/*.test.ts`, `src/lib/admin/*.test.ts`, `src/lib/student/*.test.ts`), `npx tsc --noEmit` **PASS**, `npm run lint` **PASS** (0 error/warning), dan `npm run build` **PASS** (`34/34` halaman statis + seluruh rute dinamis).
+  - **Bukti Verifikasi Lokal Terakhir:** Unit Test **`109/109` lulus** (`50` suite termasuk `src/lib/auth/*.test.ts`, `src/lib/teacher/*.test.ts`, `src/lib/admin/*.test.ts`, `src/lib/student/*.test.ts`), `npx tsc --noEmit` **PASS**, `npm run lint` **PASS** (0 error/warning), dan `npm run build` **PASS** (`34/34` halaman statis + seluruh rute dinamis).
 
 ---
 
@@ -167,6 +167,7 @@ File 1–12 seluruhnya sudah diterapkan pada proyek `owupuhtjbigbixtgltiz` (`202
 - `phase3c-super-admin-saas.md`
 - `phase3d-super-admin-v4-adaptation.md`
 - `student-accounts-and-portal.md`
+- `onboarding-and-register-simplification.md`
 
 ---
 

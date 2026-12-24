@@ -29,14 +29,18 @@ describe("sanitizeRedirectPath", () => {
 });
 
 describe("validatePasswordStrength", () => {
-  it("menolak kata sandi kurang dari 8 karakter atau kurang kombinasi karakter", () => {
+  it("menolak kata sandi kurang dari 8 karakter atau hanya huruf/hanya angka", () => {
     assert.equal(validatePasswordStrength("Ab1!").valid, false);
     assert.equal(validatePasswordStrength("abcdefgh").valid, false);
+    assert.equal(validatePasswordStrength("12345678").valid, false);
     assert.equal(validatePasswordStrength("Abcdefgh").valid, false);
-    assert.equal(validatePasswordStrength("Abcdefg1").valid, false);
   });
 
-  it("menerima kata sandi kuat sesuai standar Ruang Pintar", () => {
+  it("menerima kata sandi minimal 8 karakter dengan kombinasi huruf dan angka tanpa wajib simbol", () => {
+    assert.deepEqual(validatePasswordStrength("RuangPintar2026"), {
+      valid: true,
+      error: null,
+    });
     assert.deepEqual(validatePasswordStrength("RuangPintar@2026"), {
       valid: true,
       error: null,

@@ -140,4 +140,32 @@ describe("onboarding-wizard helpers", () => {
     });
     assert.equal(validWithSchedules.valid, true);
   });
+
+  it("menerima daftar siswa awal opsional untuk impor cepat 60 detik dan menolak nama siswa terlalu pendek", () => {
+    const validWithStudents = validateOnboardingWizardPayload({
+      avatarId: "kapten-kosmik",
+      teachingPlaceName: "SMK Pancasila Bekasi",
+      jenjang: "SMK",
+      mataPelajaran: "Informatika",
+      namaKelas: "X TKJ 1",
+      tingkat: "X",
+      menitPerJp: 45,
+      students: [
+        { nama_lengkap: "Ahmad Fauzi", nisn: "0081234567", jenis_kelamin: "L" },
+        { nama_lengkap: "Bela Kartika", nisn: null, jenis_kelamin: "P" },
+      ],
+    });
+    assert.equal(validWithStudents.valid, true);
+
+    const invalidStudent = validateOnboardingWizardPayload({
+      avatarId: "kapten-kosmik",
+      teachingPlaceName: "SMK Pancasila Bekasi",
+      jenjang: "SMK",
+      mataPelajaran: "Informatika",
+      namaKelas: "X TKJ 1",
+      tingkat: "X",
+      students: [{ nama_lengkap: "A" }],
+    });
+    assert.equal(invalidStudent.valid, false);
+  });
 });

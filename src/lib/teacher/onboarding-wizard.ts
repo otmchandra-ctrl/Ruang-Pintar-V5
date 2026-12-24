@@ -134,6 +134,12 @@ export function shouldShowTeacherOnboarding(input: {
   );
 }
 
+export interface OnboardingStudentDraft {
+  nama_lengkap: string;
+  nisn?: string | null;
+  jenis_kelamin?: "L" | "P" | null;
+}
+
 export interface OnboardingWizardPayload {
   avatarId: string;
   teachingPlaceName: string;
@@ -144,6 +150,7 @@ export interface OnboardingWizardPayload {
   jpPerMinggu?: number;
   menitPerJp?: number;
   schedules?: ScheduleDraftSession[];
+  students?: OnboardingStudentDraft[];
 }
 
 /**
@@ -183,6 +190,23 @@ export function validateOnboardingWizardPayload(input: OnboardingWizardPayload):
     const scheduleCheck = validateScheduleDraftRows(input.schedules);
     if (!scheduleCheck.valid) {
       return scheduleCheck;
+    }
+  }
+
+  if (input.students && input.students.length > 0) {
+    if (input.students.length > 150) {
+      return {
+        valid: false,
+        error: "Maksimal impor awal 150 siswa per kelas.",
+      };
+    }
+    for (const student of input.students) {
+      if (!student.nama_lengkap || student.nama_lengkap.trim().length < 2) {
+        return {
+          valid: false,
+          error: "Setiap nama siswa minimal 2 karakter.",
+        };
+      }
     }
   }
 
