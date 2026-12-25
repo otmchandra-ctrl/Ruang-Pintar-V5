@@ -3,10 +3,18 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, PanelLeftClose, PanelLeft, Search, ChevronRight } from "lucide-react";
+import {
+  ArrowLeft,
+  Menu,
+  PanelLeftClose,
+  PanelLeft,
+  Search,
+  ChevronRight,
+} from "lucide-react";
 import { UserMenu } from "./user-menu";
 import { ThemeSwitcher } from "./theme-switcher";
 import type { BreadcrumbItem, ShellUser } from "./navigation";
+import { resolveMobileSubpageHeader } from "@/lib/teacher/mobile-shell";
 
 export interface TopbarProps {
   user: ShellUser;
@@ -72,18 +80,46 @@ export function Topbar({
   const pathname = usePathname();
   const resolvedBreadcrumbs =
     breadcrumbItems ?? resolveBreadcrumbs(pathname, Boolean(user.is_super_admin));
+  const isTeacherHomeMobile =
+    pathname === "/dashboard" && user.role === "TEACHER" && !user.is_super_admin;
+  const mobileSubpage = resolveMobileSubpageHeader(pathname);
 
   return (
-    <header className="sticky top-0 z-40 flex h-20 w-full items-center justify-between bg-[#F8FAFC]/85 dark:bg-[#090D16]/85 backdrop-blur-xl px-4 sm:px-6 lg:px-8 border-b border-slate-200/50 dark:border-white/5 transition-colors duration-200">
-      <div className="flex items-center gap-2 sm:gap-3">
-        <button
-          type="button"
-          onClick={onOpenMobileDrawer}
-          aria-label="Buka Menu Navigasi"
-          className="md:hidden flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 rounded-full transition-colors cursor-pointer"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
+    <header
+      className={`${
+        isTeacherHomeMobile ? "hidden md:flex" : "flex"
+      } sticky top-0 z-40 min-h-16 md:h-20 w-full items-center justify-between bg-[#E6EFF9]/75 dark:bg-[#090D16]/85 md:bg-[#F8FAFC]/85 backdrop-blur-xl px-4 sm:px-6 lg:px-8 border-b border-white/60 md:border-slate-200/50 dark:border-white/5 transition-colors duration-200`}
+    >
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        {mobileSubpage ? (
+          <Link
+            href={user.is_super_admin ? "/super-admin" : "/dashboard"}
+            aria-label="Kembali ke Beranda"
+            className="md:hidden flex h-9 w-9 items-center justify-center rounded-full bg-white/60 dark:bg-slate-800/70 backdrop-blur-md text-slate-700 hover:bg-white dark:text-slate-200 shrink-0 transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={onOpenMobileDrawer}
+            aria-label="Buka Menu Navigasi"
+            className="md:hidden flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 rounded-full transition-colors cursor-pointer"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        )}
+
+        {mobileSubpage && (
+          <div className="md:hidden min-w-0">
+            <p className="font-display text-base font-bold text-slate-900 dark:text-white truncate leading-tight">
+              {mobileSubpage.title}
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+              {mobileSubpage.subtitle}
+            </p>
+          </div>
+        )}
 
         {onToggleSidebar && (
           <button
@@ -149,7 +185,17 @@ export function Topbar({
         </div>
       )}
 
-      <div className="flex items-center gap-1.5 sm:gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {mobileSubpage && (
+          <button
+            type="button"
+            onClick={onOpenMobileDrawer}
+            aria-label="Buka Menu Lengkap"
+            className="md:hidden flex h-9 w-9 items-center justify-center text-slate-600 hover:bg-white/70 dark:text-slate-300 dark:hover:bg-slate-800 rounded-full transition-colors cursor-pointer"
+          >
+            <Menu className="h-4 w-4" />
+          </button>
+        )}
         <ThemeSwitcher />
         <UserMenu user={user} />
       </div>

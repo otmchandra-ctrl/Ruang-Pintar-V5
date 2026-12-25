@@ -1,6 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
-import { GraduationCap, ClipboardCheck, BookOpen } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import type { ShellUser } from "@/components/shell/navigation";
 import type { ClassSummaryRow, TeacherDashboardMetrics } from "@/lib/teacher/classes";
 import {
@@ -25,7 +24,10 @@ import { TeacherKpiGrid } from "./cockpit/teacher-kpi-grid";
 import { PerformanceBarChart } from "./cockpit/performance-bar-chart";
 import { TeacherAttendanceCard } from "./cockpit/teacher-attendance-card";
 import { TeachingTimelineRail } from "./cockpit/teaching-timeline-rail";
+import { MobileTeacherCockpit } from "./mobile-teacher-cockpit";
+import { TeacherGuidedTour } from "./teacher-guided-tour";
 import { TeacherOnboardingGate } from "./teacher-onboarding-modal";
+import { shouldShowTeacherOnboarding } from "@/lib/teacher/onboarding-wizard";
 
 export interface TeacherDashboardProps {
   user: ShellUser;
@@ -96,44 +98,32 @@ export function TeacherDashboard({
     nama: c.nama_kelas,
   }));
 
+  const onboardingWillAutoOpen = shouldShowTeacherOnboarding({
+    role: user.role,
+    onboardingCompletedAt: user.onboarding_completed_at,
+    classesCount: classes.length,
+  });
+
   return (
     <div className="w-full">
       <TeacherOnboardingGate user={user} classesCount={classes.length} />
+      <TeacherGuidedTour
+        role={user.role}
+        isSuperAdmin={Boolean(user.is_super_admin)}
+        onboardingWillAutoOpen={onboardingWillAutoOpen}
+      />
       <div className="space-y-4 sm:space-y-5 pb-10 w-full max-w-7xl mx-auto">
-        {/* Mobile Quick Actions Bar (<768px) */}
-        <div className="md:hidden rounded-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-white/80 dark:border-white/15 p-3 shadow-xs space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[13px] font-semibold text-slate-700 dark:text-slate-200">
-              Aksi Cepat Mengajar
-            </p>
-            <TeacherTrialPill
-              teacherMode={user.teacher_mode}
-              isTrialActive={user.is_trial_active}
-              daysRemaining={user.trial_days_remaining}
-              hasPaidPlan={user.has_paid_plan}
-              activePlanLabel={user.active_plan_label}
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <Link
-              href="/kelas-saya"
-              className="px-3 py-2.5 rounded-xl text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 bg-[#2563EB] hover:bg-blue-700 transition-colors shadow-xs"
-            >
-              <ClipboardCheck className="h-3.5 w-3.5 shrink-0" />
-              <span>Kelas Saya</span>
-            </Link>
-            <Link
-              href="/materi"
-              className="px-3 py-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/15 text-[13px] font-semibold flex items-center justify-center gap-1.5"
-            >
-              <BookOpen className="h-3.5 w-3.5 shrink-0" />
-              <span>Materi Ajar</span>
-            </Link>
-          </div>
-        </div>
+        {/* Native-Grade Mobile Cockpit (<768px) */}
+        <MobileTeacherCockpit
+          user={user}
+          classes={classes}
+          timelineSummary={timelineSummary}
+          attendanceSummary={attendanceSummary}
+          metrics={metrics}
+        />
 
-        {/* Main Teaching Cockpit Grid */}
-        <div className="pt-1.5 sm:pt-2.5 md:pt-4 grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 items-start">
+        {/* Desktop Teaching Command Center Grid (>=768px) */}
+        <div className="hidden md:grid pt-1.5 sm:pt-2.5 md:pt-4 grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 items-start">
           {/* LEFT WORKSPACE (8 Cols) */}
           <div className="order-2 md:order-1 xl:order-1 xl:col-span-8 space-y-4 sm:space-y-5">
             {/* Hero Greeting Banner */}

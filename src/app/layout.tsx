@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { PwaRegister } from "@/components/pwa/pwa-register";
 import "./globals.css";
 
 const timesNewRoman = localFont({
@@ -51,10 +52,33 @@ const jetbrainsMono = localFont({
   fallback: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#2563EB" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1221" },
+  ],
+};
+
 export const metadata: Metadata = {
   title: "Ruang Pintar - Pendamping Kelas Digital untuk Guru",
   description:
     "Ruang Pintar membantu guru mencatat presensi, merapikan materi, dan merekap nilai kelas dengan tampilan yang terang, jelas, dan ringan.",
+  applicationName: "Ruang Pintar",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Ruang Pintar",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -63,6 +87,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body
         className={`${timesNewRoman.variable} ${playfairDisplay.variable} ${jetbrainsMono.variable} min-h-full flex flex-col bg-[#F8FAFC] text-[#0F172A] font-sans text-base leading-normal selection:bg-blue-100 selection:text-blue-900`}
       >
+        <PwaRegister />
         {children}
       </body>
     </html>

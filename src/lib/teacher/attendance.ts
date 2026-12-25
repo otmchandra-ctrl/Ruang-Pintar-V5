@@ -399,6 +399,7 @@ export function buildAttendanceWhatsAppRecap(input: {
   topikJurnal?: string | null;
   students: Array<{ id: string; nama_lengkap?: string }>;
   statusMap: Record<string, AttendanceStatus>;
+  notesMap?: Record<string, string>;
 }): string {
   const tally = computeAttendanceTally(input.students, input.statusMap);
   const hari = HARI_LABELS[getHariFromDateString(input.tanggal)];
@@ -412,7 +413,9 @@ export function buildAttendanceWhatsAppRecap(input: {
   for (const st of input.students) {
     const status = input.statusMap[st.id] ?? "HADIR";
     if (status !== "HADIR") {
-      buckets[status].push(st.nama_lengkap || "Siswa");
+      const baseName = st.nama_lengkap || "Siswa";
+      const note = input.notesMap?.[st.id]?.trim();
+      buckets[status].push(note ? `${baseName} (${note})` : baseName);
     }
   }
 
@@ -585,4 +588,51 @@ export function buildAttendanceRecapCsv(
   }
 
   return `\uFEFF${rows.join("\n")}`;
+}
+
+export interface PaginatedStudentsResult<T> {
+  items: T[];
+  currentPage: number;
+  totalPages: number;
+  startNumber: number;
+  endNumber: number;
+  totalItems: number;
+}
+
+/**
+ * Slices student attendance rows into ergonomic 10-student pages for mobile phones.
+ */
+export function paginateAttendanceStudents<T>(
+  items: T[],
+  requestedPage: number,
+  pageSize = 10
+): PaginatedStudentsResult<T> {
+  const safePageSize = Math.max(1, Math.floor(pageSize));
+  const totalItems = items.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / safePageSize));
+  const currentPage = Math.min(Math.max(1, Math.floor(requestedPage || 1)), totalPages);
+  const startIndex = (currentPage - 1) * safePageSize;
+  const sliced = items.slice(startIndex, startIndex + safePageSize);
+
+  return {
+    items: sliced,
+    currentPage,
+    totalPages,
+    startNumber: totalItems === 0 ? 0 : startIndex + 1,
+    endNumber: totalItems === 0 ? 0 : startIndex + sliced.length,
+    totalItems,
+  };
+}
+
+/**
+ * Returns the most recent non-empty journal topic recorded for a given class.
+ */
+export function getLatestTopicForClass(
+  classId: string,
+  sessions: TeachingSessionRow[]
+): string | null {
+  const candidates = sessions
+    .filter((s) => s.class_id === classId && Boolean(s.topik_jurnal?.trim()))
+    .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+  return candidates[0]?.topik_jurnal?.trim() ?? null;
 }

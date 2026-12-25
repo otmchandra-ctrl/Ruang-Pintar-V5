@@ -324,7 +324,7 @@ export interface SaveAttendancePayload {
   jamSelesai: string;
   topikJurnal?: string | null;
   catatan?: string | null;
-  entries: Array<{ studentId: string; status: AttendanceStatus }>;
+  entries: Array<{ studentId: string; status: AttendanceStatus; catatan?: string | null }>;
 }
 
 export interface SaveAttendanceResult {
@@ -418,6 +418,7 @@ export async function saveAttendanceSessionAction(
       student_id: entry.studentId,
       teacher_id: user.id,
       status: entry.status,
+      catatan: entry.catatan?.trim() || null,
     }));
 
     const { data: recData, error: recError } = await supabase

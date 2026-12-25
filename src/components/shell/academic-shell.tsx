@@ -60,7 +60,7 @@ export function AcademicShell({
             isSuperAdmin={Boolean(user.is_super_admin)}
           />
 
-          <div className="flex flex-1 flex-col overflow-hidden relative bg-[#F8FAFC] dark:bg-[#090D16]">
+          <div className="flex flex-1 flex-col overflow-hidden relative rp-canvas-light dark:bg-[#090D16]">
             <Topbar
               user={user}
               breadcrumbItems={breadcrumbItems}

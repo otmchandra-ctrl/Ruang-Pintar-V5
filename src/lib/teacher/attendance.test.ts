@@ -8,7 +8,9 @@ import {
   computeAttendanceDashboardSummary,
   computeAttendanceRate,
   computeAttendanceTally,
+  getLatestTopicForClass,
   getStudentsNeedingAttention,
+  paginateAttendanceStudents,
   resolveSuggestedSessionTiming,
   validateAttendanceSessionInput,
 } from "./attendance.ts";
@@ -270,5 +272,43 @@ describe("mobile attendance tally, WhatsApp recap, and per-class recap", () => {
     assert.ok(csv.includes("X TO 1"));
     assert.ok(csv.includes("Bela Kartika (Sakit)"));
     assert.ok(csv.includes("Cahyo Nugroho (Alpa)"));
+  });
+
+  it("menyertakan catatan alasan siswa (notesMap) di Rekap WA dan mempaginasi daftar siswa 10 per halaman", () => {
+    const text = buildAttendanceWhatsAppRecap({
+      className: "X IPA 1",
+      subjectName: "Matematika",
+      tanggal: "2026-12-25",
+      jamMulai: "07:00",
+      jamSelesai: "08:30",
+      topikJurnal: "Persamaan Kuadrat",
+      students,
+      statusMap: { s2: "SAKIT", s1: "TERLAMBAT" },
+      notesMap: { s2: "Demam / Flu", s1: "Macet di jalan" },
+    });
+
+    assert.ok(text.includes("Bela Kartika (Demam / Flu)"));
+    assert.ok(text.includes("Ahmad Fauzi (Macet di jalan)"));
+
+    const twentyThree = Array.from({ length: 23 }, (_, idx) => ({ id: `id-${idx + 1}` }));
+    const p1 = paginateAttendanceStudents(twentyThree, 1, 10);
+    assert.equal(p1.totalPages, 3);
+    assert.equal(p1.currentPage, 1);
+    assert.equal(p1.items.length, 10);
+    assert.equal(p1.startNumber, 1);
+    assert.equal(p1.endNumber, 10);
+
+    const p4Clamped = paginateAttendanceStudents(twentyThree, 9, 10);
+    assert.equal(p4Clamped.currentPage, 3);
+    assert.equal(p4Clamped.items.length, 3);
+    assert.equal(p4Clamped.startNumber, 21);
+    assert.equal(p4Clamped.endNumber, 23);
+
+    const lastTopic = getLatestTopicForClass("c1", [
+      { id: "1", class_id: "c1", tanggal: "2026-12-18", jam_mulai: "07:00", jam_selesai: "08:30", topik_jurnal: "Bab 1", status: "SELESAI" },
+      { id: "2", class_id: "c1", tanggal: "2026-12-21", jam_mulai: "07:00", jam_selesai: "08:30", topik_jurnal: "Bab 2: Persamaan Kuadrat", status: "SELESAI" },
+      { id: "3", class_id: "c2", tanggal: "2026-12-24", jam_mulai: "09:00", jam_selesai: "10:30", topik_jurnal: "Biologi Sel", status: "SELESAI" },
+    ]);
+    assert.equal(lastTopic, "Bab 2: Persamaan Kuadrat");
   });
 });

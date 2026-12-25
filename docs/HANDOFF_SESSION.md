@@ -16,10 +16,9 @@
   - Vercel Alias Branch: `https://ruang-pintarv5-git-main-chandra-f87a.vercel.app`
   - Referensi Desain Lama (V4): `https://ruang-pintar.otmchandra.workers.dev`
   - Supabase Project Ref: `owupuhtjbigbixtgltiz`
-- **Status Terakhir Sesi Ini (`2026-12-24`):**
-  - **Status Online & Sinkronisasi:** Pembaruan **Fase 3E (Penyederhanaan Super Admin + Grafik Trafik Aktif)**, **Kokpit Guru V4**, **Tipografi Playfair Display + Times New Roman + JetBrains Mono**, **Akun & Portal Siswa (`/portal-siswa`)**, **Perombakan Landing Page Bersih ala Animate UI**, serta **Penyederhanaan `/daftar` & Onboarding Guru 2 Langkah (Impor Siswa WA/Excel)** telah disiapkan untuk tayang di `https://ruang-pintarv5.vercel.app`.
-  - **Catatan Migrasi Supabase (`owupuhtjbigbixtgltiz`):** Migrasi `0001`–`0012` telah diterapkan; pastikan migrasi `0013`, `0014`, dan `0015_student_accounts_and_portal.sql` dijalankan di Supabase SQL Editor agar fitur grafik trafik Super Admin dan Portal Siswa bekerja penuh di produksi.
-  - **Bukti Verifikasi Lokal Terakhir:** Unit Test **`109/109` lulus** (`50` suite termasuk `src/lib/auth/*.test.ts`, `src/lib/teacher/*.test.ts`, `src/lib/admin/*.test.ts`, `src/lib/student/*.test.ts`), `npx tsc --noEmit` **PASS**, `npm run lint` **PASS** (0 error/warning), dan `npm run build` **PASS** (`34/34` halaman statis + seluruh rute dinamis).
+- **Status Terakhir Sesi Ini (`2026-12-25`):**
+  - **Status Online & Sinkronisasi:** Fitur **PWA Installable (`/manifest.webmanifest`, `public/sw.js`, ikon 192/512/Apple Touch)**, **Mobile Teacher Cockpit dengan latar biru-ke-putih & hero gradien es-ke-kobalt + 8 ikon duotone custom + Guided Tour `Panduan`**, **Navigasi Bawah Lengkung Dinamis (curved-notch + medali biru-putih)**, serta **Presensi Cepat v2 (avatar lingkaran, tombol bulat `H/T/S/I/A`, modal alasan `T/S/I`, paginasi 10 siswa, SweetAlert2 `Hadir Semua` & `Simpan`, serta `Pilih dari Materi` & `Lanjut sesi lalu`)** telah diimplementasikan dan diverifikasi penuh.
+  - **Bukti Verifikasi Lokal Terakhir:** Unit Test **`113/113` lulus** (`51` suite termasuk `src/lib/auth/*.test.ts`, `src/lib/teacher/*.test.ts`, `src/lib/admin/*.test.ts`, `src/lib/student/*.test.ts`), `npx tsc --noEmit` **PASS**, `npm run lint` **PASS**, dan `npm run build` **PASS** (`35/35` rute statis/manifest + seluruh rute dinamis).
 
 ---
 

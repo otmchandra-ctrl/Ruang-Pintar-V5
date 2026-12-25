@@ -8,87 +8,137 @@ import {
   Calendar,
   UserCheck,
   School,
-  Menu,
+  User,
   Megaphone,
   ShieldCheck,
-  User,
+  Users,
+  Activity,
   type LucideIcon,
 } from "lucide-react";
 import type { ShellRole } from "./navigation";
+import {
+  getMobileNavActiveIndex,
+  getTeacherMobileNavItems,
+} from "@/lib/teacher/mobile-shell";
 
-interface MobileNavItem {
-  id: string;
-  label: string;
-  href: string;
-  icon: LucideIcon;
-}
+const ICON_MAP: Record<string, LucideIcon> = {
+  home: LayoutDashboard,
+  schedule: Calendar,
+  attendance: UserCheck,
+  classes: School,
+  profile: User,
+  announcements: Megaphone,
+  "super-admin": ShieldCheck,
+  schools: School,
+  users: Users,
+  activity: Activity,
+};
 
 export function MobileBottomNav({
   userRole,
   isSuperAdmin = false,
-  onOpenMenu,
 }: {
   userRole: ShellRole;
   isSuperAdmin?: boolean;
-  onOpenMenu: () => void;
+  onOpenMenu?: () => void;
 }) {
   const pathname = usePathname();
-  const items: MobileNavItem[] = isSuperAdmin
-    ? [
-        { id: "super-admin", label: "Super Admin", href: "/super-admin", icon: ShieldCheck },
-        { id: "profile", label: "Profil", href: "/profil", icon: User },
-      ]
-    : userRole === "TEACHER"
-      ? [
-          { id: "home", label: "Beranda", href: "/dashboard", icon: LayoutDashboard },
-          { id: "classes", label: "Kelas", href: "/kelas-saya", icon: School },
-          { id: "attendance", label: "Presensi", href: "/presensi-kelas", icon: UserCheck },
-          { id: "schedule", label: "Jadwal", href: "/jadwal-saya", icon: Calendar },
-        ]
-      : [
-          { id: "home", label: "Beranda", href: "/dashboard", icon: LayoutDashboard },
-          { id: "announcements", label: "Info", href: "/pengumuman", icon: Megaphone },
-        ];
+  const items = React.useMemo(
+    () => getTeacherMobileNavItems(userRole, isSuperAdmin),
+    [userRole, isSuperAdmin]
+  );
+
+  const activeIndex = getMobileNavActiveIndex(pathname, items);
+  const count = Math.max(items.length, 1);
+  const stepPct = 100 / count;
+  const centerPct = activeIndex * stepPct + stepPct / 2;
 
   return (
     <nav
       aria-label="Navigasi Bawah Mobile"
-      className="fixed bottom-0 left-0 right-0 z-30 flex md:hidden items-center justify-around bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-200/80 dark:border-blue-500/20 px-1.5 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
-      style={{ paddingBottom: "max(0.45rem, env(safe-area-inset-bottom))" }}
+      className="fixed bottom-0 left-0 right-0 z-30 md:hidden pointer-events-none select-none"
     >
-      {items.map((item) => {
-        const Icon = item.icon;
-        const isActive =
-          item.href === "/dashboard"
-            ? pathname === "/dashboard"
-            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+      <div className="relative w-full pointer-events-auto drop-shadow-[0_-6px_18px_rgba(15,23,42,0.08)] dark:drop-shadow-[0_-6px_20px_rgba(0,0,0,0.45)]">
+        {/* Sliding Curved-Notch Background Layer */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 bottom-0 flex items-stretch pointer-events-none overflow-hidden"
+        >
+          {/* Left Wing */}
+          <div
+            className="bg-white dark:bg-[#111A2E] border-t border-slate-200/80 dark:border-slate-800 rounded-tl-2xl transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0"
+            style={{ width: `max(0px, calc(${centerPct}% - 34px))` }}
+          />
 
-        return (
-          <Link
-            key={item.id}
-            href={item.href}
-            prefetch={true}
-            aria-current={isActive ? "page" : undefined}
-            className={`flex flex-1 flex-col items-center justify-center py-1 px-1 rounded-xl min-h-[48px] transition-colors ${
-              isActive
-                ? "text-[#2563EB] dark:text-blue-400 font-bold"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-800"
-            }`}
-          >
-            <Icon className="h-5 w-5" />
-            <span className="text-[13px] mt-0.5">{item.label}</span>
-          </Link>
-        );
-      })}
+          {/* Sliding 68px Curved Basin Cutout */}
+          <div className="w-[68px] shrink-0 relative">
+            <svg
+              viewBox="0 0 68 64"
+              preserveAspectRatio="none"
+              className="w-full h-full block"
+            >
+              <path
+                d="M 0,0 C 12,0 16,26 34,26 C 52,26 56,0 68,0 L 68,64 L 0,64 Z"
+                className="fill-white dark:fill-[#111A2E]"
+              />
+              <path
+                d="M 0,0.5 C 12,0.5 16,26 34,26 C 52,26 56,0.5 68,0.5"
+                fill="none"
+                strokeWidth="1.2"
+                className="stroke-slate-200/80 dark:stroke-slate-800"
+              />
+            </svg>
+          </div>
 
-      <button
-        type="button"
-        onClick={onOpenMenu}
-        className="flex flex-1 flex-col items-center justify-center py-1 px-1 rounded-xl min-h-[48px] text-slate-600 dark:text-slate-400 hover:text-slate-800 cursor-pointer"
-      >
-        <Menu className="h-5 w-5" />
-        <span className="text-[13px] mt-0.5">Menu</span>
-      </button>
+          {/* Right Wing */}
+          <div className="flex-1 bg-white dark:bg-[#111A2E] border-t border-slate-200/80 dark:border-slate-800 rounded-tr-2xl" />
+        </div>
+
+        {/* Interactive Tab Slots */}
+        <div
+          className="relative grid items-end px-1 pt-2"
+          style={{
+            gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))`,
+            paddingBottom: "max(0.55rem, env(safe-area-inset-bottom))",
+          }}
+        >
+          {items.map((item, idx) => {
+            const Icon = ICON_MAP[item.id] ?? LayoutDashboard;
+            const isActive = idx === activeIndex;
+
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                prefetch={true}
+                aria-current={isActive ? "page" : undefined}
+                className="flex flex-col items-center justify-end min-h-[52px] pb-0.5 relative cursor-pointer group"
+              >
+                {isActive ? (
+                  <>
+                    {/* Floating Circular Medallion in Blue & White */}
+                    <span className="-mt-7 mb-1 w-12 h-12 rounded-full bg-white dark:bg-[#131C31] border-[3px] border-[#2563EB] text-[#2563EB] dark:text-blue-400 shadow-[0_8px_18px_rgba(37,99,235,0.28)] flex items-center justify-center transition-transform duration-300 scale-100">
+                      <Icon className="w-5 h-5" strokeWidth={2.2} />
+                    </span>
+                    <span className="text-[12px] font-bold text-[#1D57B5] dark:text-blue-400 leading-tight">
+                      {item.label}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="w-9 h-7 flex items-center justify-center text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200 transition-colors">
+                      <Icon className="w-5 h-5" strokeWidth={1.8} />
+                    </span>
+                    <span className="text-[12px] font-medium text-slate-500 dark:text-slate-400 leading-tight">
+                      {item.label}
+                    </span>
+                  </>
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
     </nav>
   );
 }

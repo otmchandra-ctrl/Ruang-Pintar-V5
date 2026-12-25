@@ -577,7 +577,10 @@ function TeacherOnboardingGateInner({
     <TeacherOnboardingModal
       user={user}
       isOpen={isOpen}
-      onClose={() => setIsDismissed(true)}
+      onClose={() => {
+        setIsDismissed(true);
+        window.dispatchEvent(new CustomEvent("rp:teacher-onboarding-closed"));
+      }}
     />
   );
 }
