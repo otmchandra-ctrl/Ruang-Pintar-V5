@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   Calendar,
+  ChevronRight,
   Clock,
   MapPin,
   Pencil,
@@ -22,11 +23,13 @@ import { revalidateWorkspaceRoutes } from "@/app/actions/workspace";
 import type { ClassSummaryRow } from "@/lib/teacher/classes";
 import {
   HARI_LABELS,
-  HARI_OPTIONS,
+  buildWeeklyCalendarStrip,
   calculateEndTime,
   checkScheduleConflict,
   formatJamKeLabel,
+  getTimelineSummary,
   parseHHMMToMinutes,
+  resolveInitialScheduleDaySelection,
   validateScheduleDraftRows,
   validateScheduleInput,
   type HariBelajar,
@@ -49,29 +52,42 @@ export function ScheduleManager({
   const router = useRouter();
   const toast = useWorkspaceToast();
   const [schedules, setSchedules] = React.useState<TeachingScheduleRow[]>(initialSchedules);
-  const [selectedDayFilter, setSelectedDayFilter] = React.useState<"ALL" | HariBelajar>("ALL");
+
+  const todayHari = React.useMemo(
+    () => getTimelineSummary(initialSchedules, classes).todayHari,
+    [initialSchedules, classes]
+  );
+
+  const [selectedDayFilter, setSelectedDayFilter] = React.useState<"ALL" | HariBelajar>(() =>
+    resolveInitialScheduleDaySelection(initialSchedules, todayHari)
+  );
+  const [isMobileFormOpen, setIsMobileFormOpen] = React.useState<boolean>(false);
 
   const firstClass = classes[0] ?? null;
   const initialMenit = firstClass?.menit_per_jp ?? 45;
 
-  const makeInitialDraft = (cls: ClassSummaryRow | null): ScheduleDraftSession[] => {
-    const jp = Math.max(1, Math.min(12, cls?.jp_per_minggu ?? 2));
-    const menit = cls?.menit_per_jp ?? 45;
-    return [
-      {
-        hari: "SENIN",
-        jamKeMulai: 1,
-        jamKeSelesai: jp,
-        jamMulai: "08:00",
-        jamSelesai: calculateEndTime("08:00", jp, menit),
-      },
-    ];
-  };
+  const makeInitialDraft = React.useCallback(
+    (cls: ClassSummaryRow | null, preferredDay: HariBelajar = "SENIN"): ScheduleDraftSession[] => {
+      const jp = Math.max(1, Math.min(12, cls?.jp_per_minggu ?? 2));
+      const menit = cls?.menit_per_jp ?? 45;
+      const safeDay: HariBelajar = preferredDay === "MINGGU" ? "SENIN" : preferredDay;
+      return [
+        {
+          hari: safeDay,
+          jamKeMulai: 1,
+          jamKeSelesai: jp,
+          jamMulai: "08:00",
+          jamSelesai: calculateEndTime("08:00", jp, menit),
+        },
+      ];
+    },
+    []
+  );
 
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [classId, setClassId] = React.useState<string>(firstClass?.id ?? "");
   const [draftSessions, setDraftSessions] = React.useState<ScheduleDraftSession[]>(() =>
-    makeInitialDraft(firstClass)
+    makeInitialDraft(firstClass, todayHari)
   );
   const [ruangan, setRuangan] = React.useState<string>("");
   const [isSaving, setIsSaving] = React.useState<boolean>(false);
@@ -98,13 +114,22 @@ export function ScheduleManager({
     }
   };
 
-  const resetForm = () => {
+  const resetForm = (preferredDay?: HariBelajar) => {
     const fallbackClass = classes[0] ?? null;
+    const targetDay =
+      preferredDay ?? (selectedDayFilter !== "ALL" ? selectedDayFilter : todayHari);
     setEditingId(null);
     setClassId(fallbackClass?.id ?? "");
-    setDraftSessions(makeInitialDraft(fallbackClass));
+    setDraftSessions(makeInitialDraft(fallbackClass, targetDay));
     setRuangan("");
     setErrorMessage(null);
+  };
+
+  const openCreateFormForDay = (day?: HariBelajar) => {
+    const targetDay =
+      day ?? (selectedDayFilter !== "ALL" ? selectedDayFilter : todayHari);
+    resetForm(targetDay);
+    setIsMobileFormOpen(true);
   };
 
   const startEdit = (item: TeachingScheduleRow) => {
@@ -121,6 +146,7 @@ export function ScheduleManager({
       },
     ]);
     setRuangan(item.ruangan || "");
+    setIsMobileFormOpen(true);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -203,11 +229,13 @@ export function ScheduleManager({
 
         const updated = data as TeachingScheduleRow;
         setSchedules((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+        setSelectedDayFilter(updated.hari);
         toast.success(
           "Jadwal mengajar diperbarui",
           `${activeClass?.nama_kelas || "Kelas"} • ${HARI_LABELS[updated.hari]}, ${updated.jam_mulai}–${updated.jam_selesai} WIB.`
         );
-        resetForm();
+        resetForm(updated.hari);
+        setIsMobileFormOpen(false);
         await revalidateWorkspaceRoutes();
         router.refresh();
       } finally {
@@ -216,7 +244,6 @@ export function ScheduleManager({
       return;
     }
 
-    // Batch mode (create 1 or more sessions at once, style Gambar 3)
     const batchValidation = validateScheduleDraftRows(draftSessions, schedules);
     if (!batchValidation.valid) {
       setErrorMessage(batchValidation.error);
@@ -248,12 +275,17 @@ export function ScheduleManager({
         return;
       }
 
-      setSchedules((prev) => [...prev, ...(data as TeachingScheduleRow[])]);
+      const inserted = data as TeachingScheduleRow[];
+      setSchedules((prev) => [...prev, ...inserted]);
+      if (inserted[0]?.hari) {
+        setSelectedDayFilter(inserted[0].hari);
+      }
       toast.success(
         `${rows.length} sesi jadwal disimpan`,
-        `${activeClass?.nama_kelas || "Kelas"} langsung tersinkron ke Lini Masa Dashboard.`
+        `${activeClass?.nama_kelas || "Kelas"} langsung tersinkron ke Dashboard dan Presensi.`
       );
-      resetForm();
+      resetForm(inserted[0]?.hari);
+      setIsMobileFormOpen(false);
       await revalidateWorkspaceRoutes();
       router.refresh();
     } finally {
@@ -281,18 +313,16 @@ export function ScheduleManager({
     toast.info("Jadwal mengajar dihapus.");
     if (editingId === id) {
       resetForm();
+      setIsMobileFormOpen(false);
     }
     await revalidateWorkspaceRoutes();
     router.refresh();
   };
 
-  const dayCounts = React.useMemo(() => {
-    const counts = new Map<HariBelajar, number>();
-    for (const s of schedules) {
-      counts.set(s.hari, (counts.get(s.hari) ?? 0) + 1);
-    }
-    return counts;
-  }, [schedules]);
+  const stripDays = React.useMemo(
+    () => buildWeeklyCalendarStrip(schedules, todayHari),
+    [schedules, todayHari]
+  );
 
   const dayOrderMap = React.useMemo(
     () =>
@@ -324,7 +354,7 @@ export function ScheduleManager({
   if (classes.length === 0) {
     return (
       <div className="max-w-4xl mx-auto py-8">
-        <div className="rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 p-10 text-center space-y-3">
+        <div className="rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-[#131C31] p-10 text-center space-y-3">
           <School className="size-10 text-blue-600 mx-auto" />
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">
             Buat Kelas Terlebih Dahulu
@@ -346,169 +376,242 @@ export function ScheduleManager({
     );
   }
 
-  return (
-    <div className="max-w-7xl mx-auto py-4 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            Jadwal Mengajar Guru
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Susun beberapa hari &amp; jam mengajar per kelas dalam format 24 jam WIB; otomatis terhubung ke Dashboard dan Presensi.
-          </p>
+  const formFieldsContent = (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <div className="size-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+            {editingId ? <Pencil className="size-4" /> : <Plus className="size-4" />}
+          </div>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            {editingId ? "Edit Sesi Jadwal" : "Tambah Jadwal Mengajar"}
+          </h2>
         </div>
+
+        {(editingId || isMobileFormOpen) && (
+          <button
+            type="button"
+            onClick={() => {
+              resetForm();
+              setIsMobileFormOpen(false);
+            }}
+            className="inline-flex items-center gap-1 text-[13px] font-semibold text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer"
+          >
+            <X className="size-4" />
+            <span>{editingId ? "Batal" : "Tutup"}</span>
+          </button>
+        )}
       </div>
 
       {errorMessage && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className="flex items-center gap-2 rounded-xl border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/60 px-3.5 py-2.5 text-[13px] text-rose-800 dark:text-rose-200"
         >
-          <AlertCircle className="size-4 shrink-0 text-rose-600" />
+          <AlertCircle className="size-4 shrink-0 text-rose-600 dark:text-rose-400" />
           <span>{errorMessage}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Form Tambah / Edit Jadwal Gaya Gambar 3 (Rapi + Multi-sesi + 24 Jam WIB) */}
-        <form
-          onSubmit={handleSubmit}
-          className="lg:col-span-5 rounded-[24px] bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-4"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="size-8 rounded-xl bg-blue-600 text-white flex items-center justify-center">
-                {editingId ? <Pencil className="size-4" /> : <Plus className="size-4" />}
+      <div className="space-y-3.5">
+        <div>
+          <label
+            htmlFor="schedule-class"
+            className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+          >
+            Kelas &amp; Mata Pelajaran
+          </label>
+          <select
+            id="schedule-class"
+            value={classId}
+            onChange={(e) => handleClassChange(e.target.value)}
+            disabled={isSaving}
+            className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0F172A] px-3 text-[13px] sm:text-sm font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+          >
+            {classes.map((cls) => (
+              <option key={cls.id} value={cls.id}>
+                {cls.nama_kelas} • {cls.mata_pelajaran} ({cls.menit_per_jp ?? initialMenit}m/JP)
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <ScheduleSessionBuilder
+          sessions={draftSessions}
+          onChange={setDraftSessions}
+          menitPerJp={activeClass?.menit_per_jp ?? initialMenit}
+          disabled={isSaving}
+          allowEmpty={false}
+          idPrefix="manager-sched"
+        />
+
+        <div>
+          <label
+            htmlFor="schedule-room"
+            className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
+          >
+            Ruang / Lokasi (Opsional)
+          </label>
+          <Input
+            id="schedule-room"
+            value={ruangan}
+            disabled={isSaving}
+            onChange={(e) => setRuangan(e.target.value)}
+            placeholder="cth: Ruang XI IPA 1 / Lab Komputer"
+            inputSize="default"
+          />
+        </div>
+      </div>
+
+      <Button type="submit" variant="cobalt" isLoading={isSaving} className="w-full">
+        {editingId ? "Simpan Perubahan Jadwal" : "Simpan Jadwal"}
+      </Button>
+    </form>
+  );
+
+  return (
+    <div className="max-w-7xl mx-auto py-3 md:py-4 space-y-5 pb-24 md:pb-10">
+      {/* Desktop Page Title (Mobile title is handled cleanly by Topbar) */}
+      <div className="hidden md:flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+            Jadwal Mengajar Guru
+          </h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Susun hari &amp; jam mengajar per kelas dalam format 24 jam WIB; otomatis terhubung ke Dashboard dan Presensi.
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Utama: Strip Kalender 1-Baris + Daftar Jadwal (Ditampilkan PERTAMA di Mobile!) */}
+        <div className="lg:col-span-7 lg:order-2 rounded-2xl bg-white/90 dark:bg-[#131C31] border border-white/90 dark:border-slate-700/70 p-4 sm:p-6 shadow-xs space-y-4">
+          {/* Header Kartu + Toggle "Semua" + CTA "+ Tambah" di Mobile */}
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-700/70">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                  Jadwal Mingguan
+                </h2>
+                <span className="num px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-300 text-xs font-semibold">
+                  {schedules.length} Sesi
+                </span>
               </div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-                {editingId ? "Edit Sesi Jadwal" : "Tambah Jadwal Mengajar"}
-              </h2>
-            </div>
-
-            {editingId && (
-              <button
-                type="button"
-                onClick={resetForm}
-                className="inline-flex items-center gap-1 text-[13px] font-semibold text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer"
-              >
-                <X className="size-3.5" />
-                <span>Batal</span>
-              </button>
-            )}
-          </div>
-
-          <div className="space-y-3.5">
-            <div>
-              <label
-                htmlFor="schedule-class"
-                className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
-              >
-                Kelas &amp; Mata Pelajaran
-              </label>
-              <select
-                id="schedule-class"
-                value={classId}
-                onChange={(e) => handleClassChange(e.target.value)}
-                disabled={isSaving}
-                className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-[13px] sm:text-sm font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
-              >
-                {classes.map((cls) => (
-                  <option key={cls.id} value={cls.id}>
-                    {cls.nama_kelas} • {cls.mata_pelajaran} ({cls.menit_per_jp ?? initialMenit}m/JP)
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <ScheduleSessionBuilder
-              sessions={draftSessions}
-              onChange={setDraftSessions}
-              menitPerJp={activeClass?.menit_per_jp ?? initialMenit}
-              disabled={isSaving}
-              allowEmpty={false}
-              idPrefix="manager-sched"
-            />
-
-            <div>
-              <label
-                htmlFor="schedule-room"
-                className="text-[13px] font-semibold text-slate-700 dark:text-slate-300 block mb-1"
-              >
-                Ruang / Lokasi (Opsional)
-              </label>
-              <Input
-                id="schedule-room"
-                value={ruangan}
-                disabled={isSaving}
-                onChange={(e) => setRuangan(e.target.value)}
-                placeholder="cth: Ruang XI IPA 1 / Lab Komputer"
-                inputSize="default"
-              />
-            </div>
-          </div>
-
-          <Button type="submit" variant="cobalt" isLoading={isSaving} className="w-full">
-            {editingId ? "Simpan Perubahan Jadwal" : "Simpan Jadwal"}
-          </Button>
-        </form>
-
-        {/* Daftar Jadwal Mingguan */}
-        <div className="lg:col-span-7 rounded-[24px] bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                Daftar Jadwal Mingguan ({schedules.length})
-              </h2>
-              <p className="text-[13px] text-slate-600 dark:text-slate-400">
-                Otomatis terhubung ke kotak Jadwal Mengajar di Dashboard dan Presensi.
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                {selectedDayFilter === "ALL"
+                  ? "Menampilkan seluruh jadwal Senin–Minggu"
+                  : `Jadwal hari ${HARI_LABELS[selectedDayFilter]}${selectedDayFilter === todayHari ? " (Hari ini)" : ""}`}
               </p>
             </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() =>
+                  setSelectedDayFilter((cur) =>
+                    cur === "ALL"
+                      ? resolveInitialScheduleDaySelection(schedules, todayHari)
+                      : "ALL"
+                  )
+                }
+                className={`h-8 px-2.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                  selectedDayFilter === "ALL"
+                    ? "rp-pill-active text-white border-transparent"
+                    : "bg-slate-50 dark:bg-[#0F172A] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700/80 hover:border-blue-300"
+                }`}
+              >
+                Semua
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openCreateFormForDay()}
+                className="lg:hidden h-8 px-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1 shadow-2xs cursor-pointer"
+              >
+                <Plus className="size-3.5" />
+                <span>Tambah</span>
+              </button>
+            </div>
           </div>
 
-          {/* Filter per Hari */}
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSelectedDayFilter("ALL")}
-              className={`px-3 py-1.5 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${
-                selectedDayFilter === "ALL"
-                  ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white"
-                  : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"
-              }`}
-            >
-              Semua ({schedules.length})
-            </button>
-            {HARI_OPTIONS.map((opt) => {
-              const count = dayCounts.get(opt.value) ?? 0;
-              const active = selectedDayFilter === opt.value;
+          {/* 1-Row Uniform 6-Column Calendar Day Strip (Never wraps into messy rows) */}
+          <div
+            role="tablist"
+            aria-label="Pilih hari jadwal mingguan"
+            className="grid grid-cols-6 gap-1 rounded-xl bg-slate-50/90 dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-700/70 p-1"
+          >
+            {stripDays.map((day) => {
+              const active = selectedDayFilter === day.value;
               return (
                 <button
-                  key={opt.value}
+                  key={day.value}
                   type="button"
-                  onClick={() => setSelectedDayFilter(opt.value)}
-                  className={`px-3 py-1.5 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedDayFilter(day.value)}
+                  className={`py-2 px-1 rounded-lg flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
                     active
-                      ? "bg-blue-600 text-white border-blue-600"
-                      : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-300"
+                      ? "rp-pill-active text-white shadow-xs"
+                      : "text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800/80"
                   }`}
                 >
-                  {opt.label} ({count})
+                  <span className="text-xs font-semibold leading-none">
+                    {day.shortLabel}
+                  </span>
+                  <span className="flex items-center justify-center h-2">
+                    {day.hasSchedules ? (
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          active ? "bg-white" : "bg-[#2563EB] dark:bg-blue-400"
+                        }`}
+                      />
+                    ) : day.isToday ? (
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full border ${
+                          active ? "border-white/80" : "border-slate-400"
+                        }`}
+                      />
+                    ) : null}
+                  </span>
                 </button>
               );
             })}
           </div>
 
+          {/* Schedule Cards List or Clean Actionable Empty State */}
           {visibleSchedules.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-8 text-center space-y-2">
-              <Calendar className="size-9 text-slate-500 mx-auto" />
-              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                {selectedDayFilter === "ALL"
-                  ? "Belum Ada Jadwal Mengajar"
-                  : `Tidak Ada Jadwal di Hari ${HARI_LABELS[selectedDayFilter]}`}
-              </p>
-              <p className="text-[13px] text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
-                Pilih kelas, tambahkan hari &amp; jam mengajar di sebelah kiri, lalu klik Simpan Jadwal.
-              </p>
+            <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700/80 bg-slate-50/40 dark:bg-[#0F172A]/50 p-7 text-center space-y-3">
+              <div className="w-11 h-11 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-400 flex items-center justify-center mx-auto">
+                <Calendar className="size-5" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                  {selectedDayFilter === "ALL"
+                    ? "Belum Ada Jadwal Mengajar"
+                    : `Kosong di Hari ${HARI_LABELS[selectedDayFilter]}`}
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
+                  {selectedDayFilter === "ALL"
+                    ? "Tambahkan jadwal kelas agar Dashboard dan Presensi otomatis mengikuti jam mengajar Anda."
+                    : `Tidak ada jam mengajar terjadwal untuk hari ${HARI_LABELS[selectedDayFilter]}.`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  openCreateFormForDay(
+                    selectedDayFilter === "ALL" ? "SENIN" : selectedDayFilter
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs cursor-pointer"
+              >
+                <Plus className="size-3.5" />
+                <span>
+                  {selectedDayFilter === "ALL"
+                    ? "Tambah Jadwal Pertama"
+                    : `Isi Jadwal Hari ${HARI_LABELS[selectedDayFilter]}`}
+                </span>
+              </button>
             </div>
           ) : (
             <div className="space-y-2.5">
@@ -523,60 +626,78 @@ export function ScheduleManager({
                 return (
                   <div
                     key={item.id}
-                    className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                    className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex flex-col gap-3 ${
                       editingId === item.id
                         ? "bg-blue-50/90 dark:bg-blue-950/40 border-blue-500"
-                        : "bg-white dark:bg-slate-900/60 border-slate-200/80 dark:border-slate-800 hover:border-blue-300"
+                        : "bg-white dark:bg-[#0F172A]/85 border-slate-200/80 dark:border-slate-700/70 hover:border-blue-300 dark:hover:border-blue-700"
                     }`}
                   >
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[13px] font-semibold uppercase tracking-[0.04em]">
-                          {HARI_LABELS[item.hari]}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800 text-[13px] font-semibold tracking-[0.04em]">
-                          {formatJamKeLabel(item.jam_ke_mulai, item.jam_ke_selesai)}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[13px] num font-semibold text-slate-700 dark:text-slate-300">
-                          <Clock className="size-3.5 text-blue-600" />
-                          {item.jam_mulai} – {item.jam_selesai} WIB
-                        </span>
-                        <span className="text-[13px] text-slate-600 dark:text-slate-400">
-                          ({jpSesi} JP • {menitSesi} mnt)
-                        </span>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="space-y-1.5 min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded-md bg-[#2563EB] text-white text-xs font-semibold">
+                            {HARI_LABELS[item.hari]}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/70 text-xs font-semibold">
+                            {formatJamKeLabel(item.jam_ke_mulai, item.jam_ke_selesai)}
+                          </span>
+                          <span className="num inline-flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                            <Clock className="size-3.5 text-blue-600 dark:text-blue-400" />
+                            {item.jam_mulai}–{item.jam_selesai} WIB
+                          </span>
+                          <span className="num text-xs text-slate-500 dark:text-slate-400">
+                            ({jpSesi} JP • {menitSesi}m)
+                          </span>
+                        </div>
+
+                        <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                          {cls ? `${cls.nama_kelas} — ${cls.mata_pelajaran}` : "Kelas"}
+                        </p>
+
+                        {item.ruangan && (
+                          <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                            <MapPin className="size-3.5 shrink-0" />
+                            <span>{item.ruangan}</span>
+                          </p>
+                        )}
                       </div>
 
-                      <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
-                        {cls ? `${cls.nama_kelas} — ${cls.mata_pelajaran}` : "Kelas"}
-                      </p>
-
-                      {item.ruangan && (
-                        <p className="text-[13px] text-slate-600 dark:text-slate-400 flex items-center gap-1">
-                          <MapPin className="size-3.5 shrink-0" />
-                          <span>{item.ruangan}</span>
-                        </p>
-                      )}
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => startEdit(item)}
+                          aria-label={`Edit jadwal ${cls?.nama_kelas || ""}`}
+                          title="Edit Jadwal"
+                          className="p-2 rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
+                        >
+                          <Pencil className="size-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(item.id)}
+                          aria-label={`Hapus jadwal ${cls?.nama_kelas || ""}`}
+                          title="Hapus Jadwal"
+                          className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0 self-end sm:self-center">
-                      <button
-                        type="button"
-                        onClick={() => startEdit(item)}
-                        aria-label={`Edit jadwal ${cls?.nama_kelas || ""}`}
-                        title="Edit Jadwal"
-                        className="p-2 rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                      <Link
+                        href={`/kelas-saya/${encodeURIComponent(item.class_id)}`}
+                        className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-blue-600"
                       >
-                        <Pencil className="size-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(item.id)}
-                        aria-label={`Hapus jadwal ${cls?.nama_kelas || ""}`}
-                        title="Hapus Jadwal"
-                        className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                        Detail Kelas
+                      </Link>
+                      <Link
+                        href={`/presensi-kelas?classId=${encodeURIComponent(item.class_id)}&quick=1`}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] dark:text-blue-400 hover:underline"
                       >
-                        <Trash2 className="size-4" />
-                      </button>
+                        <span>Catat Presensi</span>
+                        <ChevronRight className="size-3.5" />
+                      </Link>
                     </div>
                   </div>
                 );
@@ -584,7 +705,34 @@ export function ScheduleManager({
             </div>
           )}
         </div>
+
+        {/* Desktop Side Panel Form (Always visible on large screens) */}
+        <div className="hidden lg:block lg:col-span-5 lg:order-1 rounded-[24px] bg-white/90 dark:bg-[#131C31] border border-white/90 dark:border-slate-700/70 p-5 shadow-xs">
+          {formFieldsContent}
+        </div>
       </div>
+
+      {/* Mobile Bottom Sheet / Modal Form for Adding or Editing Schedule */}
+      {isMobileFormOpen && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden bg-slate-950/55 backdrop-blur-[2px] flex items-end justify-center p-0"
+          onClick={() => {
+            resetForm();
+            setIsMobileFormOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={editingId ? "Edit Sesi Jadwal" : "Tambah Jadwal Mengajar"}
+            className="w-full max-h-[88dvh] overflow-y-auto rounded-t-2xl bg-white dark:bg-[#131C31] border-t border-slate-200 dark:border-slate-700/80 p-4 shadow-2xl"
+            style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {formFieldsContent}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

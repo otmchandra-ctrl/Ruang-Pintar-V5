@@ -451,3 +451,56 @@ export function validateScheduleDraftRows(
 
   return { valid: true, error: null };
 }
+
+export interface WeeklyStripDayItem {
+  value: HariBelajar;
+  label: string;
+  shortLabel: string;
+  count: number;
+  hasSchedules: boolean;
+  isToday: boolean;
+}
+
+/**
+ * Builds the 6-column Mon-Sat weekly calendar strip model for mobile & desktop schedules.
+ */
+export function buildWeeklyCalendarStrip(
+  schedules: Array<Pick<TeachingScheduleRow, "hari">>,
+  todayHari: HariBelajar
+): WeeklyStripDayItem[] {
+  const counts = new Map<HariBelajar, number>();
+  for (const s of schedules) {
+    counts.set(s.hari, (counts.get(s.hari) ?? 0) + 1);
+  }
+
+  return HARI_OPTIONS.map((opt) => {
+    const count = counts.get(opt.value) ?? 0;
+    return {
+      value: opt.value,
+      label: opt.label,
+      shortLabel: opt.shortLabel,
+      count,
+      hasSchedules: count > 0,
+      isToday: opt.value === todayHari,
+    };
+  });
+}
+
+/**
+ * Chooses the smartest initial day filter: today if it has classes, otherwise the first
+ * scheduled Mon-Sat day, or today (falling back to SENIN on Sunday) when empty.
+ */
+export function resolveInitialScheduleDaySelection(
+  schedules: Array<Pick<TeachingScheduleRow, "hari">>,
+  todayHari: HariBelajar
+): HariBelajar {
+  const validToday: HariBelajar = todayHari === "MINGGU" ? "SENIN" : todayHari;
+  if (schedules.some((s) => s.hari === validToday)) {
+    return validToday;
+  }
+
+  const firstScheduled = HARI_OPTIONS.find((opt) =>
+    schedules.some((s) => s.hari === opt.value)
+  );
+  return firstScheduled ? firstScheduled.value : validToday;
+}

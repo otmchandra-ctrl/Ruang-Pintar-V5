@@ -1,11 +1,13 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildWeeklyCalendarStrip,
   calculateEndTime,
   checkScheduleConflict,
   computeTotalJpFromSessions,
   getHariFromDateString,
   getTimelineSummary,
+  resolveInitialScheduleDaySelection,
   validateScheduleDraftRows,
   validateScheduleInput,
 } from "./schedules.ts";
@@ -237,5 +239,31 @@ describe("schedule draft & weekday helpers", () => {
       { hari: "SENIN", jamKeMulai: 2, jamKeSelesai: 3, jamMulai: "09:00", jamSelesai: "10:30" },
     ]);
     assert.equal(overlap.valid, false);
+  });
+
+  it("menyusun strip kalender 6 hari sejajar (Sen–Sab) dan memilih hari aktif awal secara pintar", () => {
+    const schedules = [
+      { id: "1", hari: "SENIN" as const },
+      { id: "2", hari: "KAMIS" as const },
+    ];
+
+    const strip = buildWeeklyCalendarStrip(schedules, "SABTU");
+    assert.equal(strip.length, 6);
+    assert.deepEqual(
+      strip.map((d) => d.shortLabel),
+      ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab"]
+    );
+    assert.equal(strip[0].count, 1);
+    assert.equal(strip[0].hasSchedules, true);
+    assert.equal(strip[5].isToday, true);
+    assert.equal(strip[5].hasSchedules, false);
+
+    // Jika hari ini (Kamis) ada jadwal -> langsung pilih KAMIS
+    assert.equal(resolveInitialScheduleDaySelection(schedules, "KAMIS"), "KAMIS");
+    // Jika hari ini (Sabtu) kosong tapi Senin punya jadwal -> pilih hari terdekat yang ada jadwal (SENIN)
+    assert.equal(resolveInitialScheduleDaySelection(schedules, "SABTU"), "SENIN");
+    // Jika belum ada jadwal sama sekali -> pilih hari ini (atau SENIN saat Minggu)
+    assert.equal(resolveInitialScheduleDaySelection([], "JUMAT"), "JUMAT");
+    assert.equal(resolveInitialScheduleDaySelection([], "MINGGU"), "SENIN");
   });
 });

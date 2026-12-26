@@ -117,7 +117,7 @@ export function ScheduleSessionBuilder({
             return (
               <div
                 key={`${idx}-${row.hari}`}
-                className="rounded-2xl border border-slate-200/90 dark:border-slate-700 bg-slate-50/75 dark:bg-slate-900/60 p-3.5 space-y-3"
+                className="rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/75 dark:bg-[#0F172A]/85 p-3.5 space-y-3"
               >
                 <div className="grid grid-cols-12 gap-2 items-end">
                   <div className="col-span-5 sm:col-span-3 space-y-1">
@@ -139,7 +139,7 @@ export function ScheduleSessionBuilder({
                           jamKeSelesai: Math.min(12, startJp + span),
                         });
                       }}
-                      className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-[13px] font-semibold text-slate-900 dark:text-slate-100"
+                      className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0F172A] px-2.5 text-[13px] font-semibold text-slate-900 dark:text-slate-100"
                     >
                       {Array.from({ length: 12 }, (_, n) => n + 1).map((n) => (
                         <option key={n} value={n}>
@@ -161,7 +161,7 @@ export function ScheduleSessionBuilder({
                       value={row.jamKeSelesai}
                       disabled={disabled}
                       onChange={(e) => updateRow(idx, { jamKeSelesai: Number(e.target.value) })}
-                      className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-[13px] font-semibold text-slate-900 dark:text-slate-100"
+                      className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0F172A] px-2.5 text-[13px] font-semibold text-slate-900 dark:text-slate-100"
                     >
                       {Array.from({ length: 12 }, (_, n) => n + 1)
                         .filter((n) => n >= row.jamKeMulai)
@@ -187,7 +187,7 @@ export function ScheduleSessionBuilder({
                       onChange={(e) =>
                         updateRow(idx, { hari: e.target.value as HariBelajar })
                       }
-                      className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-[13px] font-semibold text-slate-900 dark:text-slate-100"
+                      className="h-9.5 w-full rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0F172A] px-2.5 text-[13px] font-semibold text-slate-900 dark:text-slate-100"
                     >
                       {HARI_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -236,7 +236,7 @@ export function ScheduleSessionBuilder({
 
       {/* Daftar sesi preview card (clean summary like Gambar 3) */}
       {sessions.length > 0 && (
-        <div className="rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-950/50 p-3.5 space-y-2">
+        <div className="rounded-2xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-[#0F172A] p-3.5 space-y-2">
           <div className="flex items-center justify-between text-[13px]">
             <span className="font-semibold text-slate-800 dark:text-slate-200">
               Daftar sesi
