@@ -284,12 +284,10 @@ export function MobileTeacherCockpit({
   };
 
   const now = new Date();
-  const dateLabel = new Intl.DateTimeFormat("id-ID", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(now);
+  const dateWeekday = new Intl.DateTimeFormat("id-ID", { weekday: "long" }).format(now);
+  const dateDayNum = now.getDate();
+  const dateMonth = new Intl.DateTimeFormat("id-ID", { month: "long" }).format(now);
+  const dateYearNum = now.getFullYear();
   const firstName = user.nama_lengkap.trim().split(/\s+/)[0] || "Guru";
   const greetingText = `${getGreetingPrefix(now.getHours())}, ${firstName}`;
   const initials = getInitials(user.nama_lengkap);
@@ -309,51 +307,53 @@ export function MobileTeacherCockpit({
 
   return (
     <div className="md:hidden space-y-4 pb-6">
-      {/* Native Home Header (Only on Beranda Mobile) */}
-      <div className="flex items-center justify-between gap-3 pt-1">
-        <div className="min-w-0 flex-1">
-          <p className="num text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
-            {dateLabel}
+      {/* Native Home Header (2-row layout: full date + actions on top, full-width greeting below) */}
+      <div className="space-y-1 pt-1">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+            {dateWeekday}, <span className="num">{dateDayNum}</span> {dateMonth}{" "}
+            <span className="num">{dateYearNum}</span>
           </p>
-          <h1 className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">
-            {greetingText}
-          </h1>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("rp:start-teacher-tour"))}
+              title="Putar Panduan Pemula"
+              className="h-8 px-2.5 rounded-lg bg-white/55 dark:bg-slate-800/70 backdrop-blur-md text-xs font-semibold text-[#2563EB] dark:text-blue-400 flex items-center gap-1 cursor-pointer hover:bg-white/80 transition-colors"
+            >
+              <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>Panduan</span>
+            </button>
+
+            <Link
+              href={hasUnreadBell ? "/penilaian" : "/pengumuman"}
+              aria-label={
+                hasUnreadBell
+                  ? `${metrics.totalTugasPerluDiperiksa} tugas menunggu penilaian`
+                  : "Pesan & Pengumuman"
+              }
+              className="w-8 h-8 rounded-full text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800 flex items-center justify-center relative transition-colors"
+            >
+              <Bell className="w-[18px] h-[18px]" strokeWidth={1.9} />
+              {hasUnreadBell && (
+                <span className="w-2 h-2 rounded-full bg-[#2563EB] absolute top-1.5 right-1.5" />
+              )}
+            </Link>
+
+            <Link
+              href="/profil"
+              aria-label="Buka Profil Akun"
+              className="w-8.5 h-8.5 rounded-full bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center ring-2 ring-blue-500/20"
+            >
+              {initials}
+            </Link>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent("rp:start-teacher-tour"))}
-            title="Putar Panduan Pemula"
-            className="h-9 px-3 rounded-lg bg-white/45 dark:bg-slate-800/60 backdrop-blur-md text-xs font-semibold text-[#2563EB] dark:text-blue-400 flex items-center gap-1 cursor-pointer hover:bg-white/75 transition-colors"
-          >
-            <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-            <span>Panduan</span>
-          </button>
-
-          <Link
-            href={hasUnreadBell ? "/penilaian" : "/pengumuman"}
-            aria-label={
-              hasUnreadBell
-                ? `${metrics.totalTugasPerluDiperiksa} tugas menunggu penilaian`
-                : "Pesan & Pengumuman"
-            }
-            className="w-9 h-9 rounded-full text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800 flex items-center justify-center relative transition-colors"
-          >
-            <Bell className="w-5 h-5" strokeWidth={1.9} />
-            {hasUnreadBell && (
-              <span className="w-2 h-2 rounded-full bg-[#2563EB] absolute top-1.5 right-2" />
-            )}
-          </Link>
-
-          <Link
-            href="/profil"
-            aria-label="Buka Profil Akun"
-            className="w-9 h-9 rounded-full bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center ring-2 ring-blue-500/20"
-          >
-            {initials}
-          </Link>
-        </div>
+        <h1 className="font-display text-[21px] sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white leading-snug">
+          {greetingText}
+        </h1>
       </div>
 
       {/* Hero Focused Active Class Card (Atmospheric Blue-to-White Glow) */}
