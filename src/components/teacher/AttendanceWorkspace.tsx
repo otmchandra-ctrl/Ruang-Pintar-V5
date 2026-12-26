@@ -17,7 +17,10 @@ import {
   ChevronUp,
   ClipboardCheck,
   Clock,
+  Copy,
   Download,
+  ExternalLink,
+  FileSpreadsheet,
   History,
   MessageSquareShare,
   Pencil,
@@ -48,6 +51,7 @@ import {
   buildAttendancePerClassRecap,
   buildAttendanceRecapCsv,
   buildAttendanceWhatsAppRecap,
+  buildWhatsAppShareUrl,
   computeAttendanceTally,
   getLatestTopicForClass,
   getTodayJakartaDateString,
@@ -182,6 +186,7 @@ export function AttendanceWorkspace({
   const [currentPage, setCurrentPage] = React.useState<number>(1);
 
   const [isSaving, setIsSaving] = React.useState<boolean>(false);
+  const [exportingExcelKey, setExportingExcelKey] = React.useState<string | null>(null);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [successMessage, setSuccessMessage] = React.useState<string | null>(null);
 
@@ -388,7 +393,10 @@ export function AttendanceWorkspace({
     setActiveTab("CATAT");
   };
 
-  const handleCopyOrShareWhatsApp = async (customSession?: TeachingSessionRow) => {
+  const handleCopyOrShareWhatsApp = async (
+    customSession?: TeachingSessionRow,
+    mode: "COPY" | "OPEN_WA" = "COPY"
+  ) => {
     const cls = customSession
       ? classMap.get(customSession.class_id)
       : activeClass;
@@ -421,6 +429,19 @@ export function AttendanceWorkspace({
       notesMap: targetNotes,
     });
 
+    if (mode === "OPEN_WA") {
+      window.open(
+        buildWhatsAppShareUrl(recapText),
+        "_blank",
+        "noopener,noreferrer"
+      );
+      toast.info(
+        "Membuka WhatsApp",
+        `Pilih grup kelas atau wali murid untuk mengirim rekap ${cls.nama_kelas}.`
+      );
+      return;
+    }
+
     try {
       await navigator.clipboard.writeText(recapText);
       toast.success(
@@ -429,7 +450,7 @@ export function AttendanceWorkspace({
       );
     } catch {
       window.open(
-        `https://wa.me/?text=${encodeURIComponent(recapText)}`,
+        buildWhatsAppShareUrl(recapText),
         "_blank",
         "noopener,noreferrer"
       );
@@ -569,6 +590,59 @@ export function AttendanceWorkspace({
     );
   };
 
+  const handleExportAttendanceExcel = async (targetClassId: string | "ALL") => {
+    setExportingExcelKey(targetClassId);
+    try {
+      const query =
+        targetClassId && targetClassId !== "ALL"
+          ? `?classId=${encodeURIComponent(targetClassId)}`
+          : "";
+      const response = await fetch(`/api/export/presensi${query}`, {
+        method: "GET",
+        credentials: "same-origin",
+      });
+
+      if (!response.ok) {
+        let errText = "Gagal membuat file Excel (.xlsx).";
+        try {
+          const payload = (await response.json()) as { error?: string };
+          if (payload?.error) errText = payload.error;
+        } catch {
+          // ignore non-json error response
+        }
+        toast.error("Gagal mengunduh Excel", errText);
+        return;
+      }
+
+      const blob = await response.blob();
+      const disposition = response.headers.get("Content-Disposition") || "";
+      const filenameMatch = disposition.match(/filename="?([^";]+)"?/i);
+      const filename =
+        filenameMatch?.[1] || `Rekap_Presensi_${resolvedToday}.xlsx`;
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      toast.success(
+        "File Excel (.xlsx) berhasil diunduh",
+        "Lengkap dengan matriks tanggal pertemuan, warna status, dan jurnal KBM."
+      );
+    } catch {
+      toast.error(
+        "Gagal mengunduh Excel",
+        "Periksa koneksi internet Anda lalu coba lagi."
+      );
+    } finally {
+      setExportingExcelKey(null);
+    }
+  };
+
   const totalPages = Math.max(1, Math.ceil(filteredSessions.length / SESSIONS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
   const paginatedSessions = filteredSessions.slice(
@@ -686,7 +760,7 @@ export function AttendanceWorkspace({
       {errorMessage && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] sm:text-sm text-rose-800"
+          className="flex items-center gap-2 rounded-2xl border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/60 px-4 py-3 text-[13px] sm:text-sm text-rose-800 dark:text-rose-200"
         >
           <AlertCircle className="size-4 shrink-0 text-rose-600" />
           <span>{errorMessage}</span>
@@ -696,7 +770,7 @@ export function AttendanceWorkspace({
       {successMessage && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] sm:text-sm text-emerald-800"
+          className="flex items-center gap-2 rounded-2xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/60 px-4 py-3 text-[13px] sm:text-sm text-emerald-800 dark:text-emerald-200"
         >
           <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
           <span>{successMessage}</span>
@@ -707,7 +781,7 @@ export function AttendanceWorkspace({
       {activeTab === "CATAT" && (
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Card 1: Identitas Sesi & Jurnal */}
-          <div className="rounded-[24px] bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div className="rounded-[24px] bg-white/90 dark:bg-[#131C31] border border-slate-200/80 dark:border-slate-700/70 p-4 sm:p-5 shadow-xs space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <div className="size-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
@@ -744,7 +818,7 @@ export function AttendanceWorkspace({
                     value={selectedClassId}
                     disabled={isSaving || Boolean(editingSessionId)}
                     onChange={(e) => handleClassSelect(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-[13px] sm:text-sm font-semibold text-slate-900 dark:text-slate-100"
+                    className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0F172A] px-3 text-[13px] sm:text-sm font-semibold text-slate-900 dark:text-slate-100"
                   >
                     {classes.map((cls) => {
                       const stCount = students.filter((s) => s.class_id === cls.id).length;
@@ -919,14 +993,14 @@ export function AttendanceWorkspace({
                   disabled={isSaving}
                   onChange={(e) => setCatatanJurnal(e.target.value)}
                   placeholder="Catatan tambahan atau refleksi pembelajaran (opsional)..."
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-[13px] sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0F172A] px-3 py-2 text-[13px] sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                 />
               )}
             </div>
           </div>
 
           {/* Card 2: Daftar Presensi Siswa Mobile-First 1-Tap */}
-          <div className="rounded-2xl bg-white/85 dark:bg-[#131C31] border border-white/90 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div className="rounded-2xl bg-white/90 dark:bg-[#131C31] border border-white/90 dark:border-slate-700/70 p-4 sm:p-5 shadow-xs space-y-3.5">
             {/* Bar Kontrol Atas: Tally Interaktif + Semua Hadir + Kirim Rekap WA */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="space-y-2 min-w-0">
@@ -973,23 +1047,34 @@ export function AttendanceWorkspace({
               </div>
 
               {studentsInClass.length > 0 && (
-                <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
                   <button
                     type="button"
                     disabled={isSaving}
                     onClick={handleMarkAllPresent}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[13px] font-semibold hover:bg-emerald-100 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-[13px] font-semibold hover:bg-emerald-100 cursor-pointer"
                   >
                     Semua Hadir
                   </button>
                   <button
                     type="button"
                     disabled={isSaving}
-                    onClick={() => handleCopyOrShareWhatsApp()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-semibold shadow-2xs cursor-pointer"
+                    onClick={() => handleCopyOrShareWhatsApp(undefined, "COPY")}
+                    title="Salin teks rekap ke clipboard untuk ditempel ke grup WhatsApp"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-[13px] font-semibold hover:bg-emerald-50 cursor-pointer"
+                  >
+                    <Copy className="size-3.5" />
+                    <span>Salin WA</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={() => handleCopyOrShareWhatsApp(undefined, "OPEN_WA")}
+                    title="Buka langsung di aplikasi WhatsApp dengan teks rekap siap kirim"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-[13px] font-semibold shadow-2xs cursor-pointer"
                   >
                     <MessageSquareShare className="size-3.5" />
-                    <span>Rekap WA</span>
+                    <span>Buka WA</span>
                   </button>
                 </div>
               )}
@@ -1235,7 +1320,7 @@ export function AttendanceWorkspace({
           </div>
 
           {/* Mobile Sticky Bottom Save Bar (always reachable with 1 thumb above curved bottom nav) */}
-          <div className="md:hidden fixed bottom-[86px] left-3 right-3 z-30 rounded-xl bg-white/95 dark:bg-[#131C31]/95 backdrop-blur-xl border border-white/90 dark:border-slate-700 shadow-[0_12px_30px_rgba(15,23,42,0.16)] p-2.5 flex items-center justify-between gap-2.5">
+          <div className="md:hidden fixed bottom-[86px] left-3 right-3 z-30 rounded-xl bg-white/95 dark:bg-[#162038] backdrop-blur-xl border border-white/90 dark:border-slate-700/80 shadow-[0_12px_30px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_36px_rgba(2,6,23,0.55)] p-2.5 flex items-center justify-between gap-2.5">
             <div className="min-w-0 pl-1">
               <p className="text-[13px] font-semibold text-slate-900 dark:text-white truncate">
                 {studentsInClass.length > 0
@@ -1266,7 +1351,7 @@ export function AttendanceWorkspace({
 
       {/* TAB 2: RIWAYAT SESI KBM (Mobile-friendly Card List) */}
       {activeTab === "RIWAYAT" && (
-        <div className="rounded-[24px] bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-6 shadow-xs space-y-4">
+        <div className="rounded-[24px] bg-white/90 dark:bg-[#131C31] border border-slate-200/80 dark:border-slate-700/70 p-4 sm:p-6 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
@@ -1300,7 +1385,7 @@ export function AttendanceWorkspace({
                     setHistoryClassFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-[13px] font-semibold text-slate-800 dark:text-slate-200"
+                  className="h-9 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0F172A] px-2.5 text-[13px] font-semibold text-slate-800 dark:text-slate-200"
                 >
                   <option value="ALL">Semua Kelas ({sessions.length})</option>
                   {classes.map((cls) => (
@@ -1311,16 +1396,40 @@ export function AttendanceWorkspace({
                 </select>
               )}
 
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleExportAttendanceCsv}
-                disabled={filteredSessions.length === 0}
-              >
-                <Download className="size-3.5 mr-1.5" />
-                Ekspor CSV
-              </Button>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  isLoading={
+                    exportingExcelKey ===
+                    (lockedClassId ||
+                      (historyClassFilter !== "ALL" ? historyClassFilter : "ALL"))
+                  }
+                  onClick={() =>
+                    handleExportAttendanceExcel(
+                      lockedClassId ||
+                        (historyClassFilter !== "ALL" ? historyClassFilter : "ALL")
+                    )
+                  }
+                  disabled={filteredSessions.length === 0 || exportingExcelKey !== null}
+                  className="border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50"
+                >
+                  <FileSpreadsheet className="size-3.5 mr-1.5" />
+                  Excel (.xlsx)
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportAttendanceCsv}
+                  disabled={filteredSessions.length === 0}
+                >
+                  <Download className="size-3.5 mr-1.5" />
+                  CSV
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -1399,12 +1508,21 @@ export function AttendanceWorkspace({
                     <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
                       <button
                         type="button"
-                        onClick={() => handleCopyOrShareWhatsApp(ses)}
-                        title="Salin Rekap WA"
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[13px] font-semibold hover:bg-emerald-100 cursor-pointer"
+                        onClick={() => handleCopyOrShareWhatsApp(ses, "COPY")}
+                        title="Salin teks rekap ke clipboard"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-200 cursor-pointer"
                       >
-                        <MessageSquareShare className="size-3.5" />
-                        <span>WA</span>
+                        <Copy className="size-3.5" />
+                        <span>Salin</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyOrShareWhatsApp(ses, "OPEN_WA")}
+                        title="Buka langsung di aplikasi WhatsApp"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-100 cursor-pointer"
+                      >
+                        <ExternalLink className="size-3.5" />
+                        <span>Buka WA</span>
                       </button>
                       <button
                         type="button"
@@ -1461,83 +1579,119 @@ export function AttendanceWorkspace({
         </div>
       )}
 
-      {/* TAB 3: REKAP PER ROMBEL */}
+      {/* TAB 3: REKAP PER ROMBEL + UNDUH EXCEL (.XLSX) */}
       {activeTab === "REKAP" && !lockedClassId && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {perClassRecap.map((item) => (
-            <div
-              key={item.classId}
-              className="rounded-[24px] bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between gap-4"
-            >
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h3 className="text-lg font-semibold text-slate-900 dark:text-white truncate">
-                      {item.namaKelas}
-                    </h3>
-                    <p className="text-[13px] text-slate-600 dark:text-slate-400 truncate">{item.mataPelajaran}</p>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[13px] font-semibold text-slate-700 dark:text-slate-200 shrink-0">
-                    <span className="num">{item.sessionsCount}</span> Sesi
-                  </span>
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="flex items-baseline justify-between">
-                    <span className="num text-2xl font-bold text-slate-900 dark:text-white">
-                      {item.attendanceRate !== null ? `${item.attendanceRate}%` : "-"}
-                    </span>
-                    <span className="text-[13px] text-slate-600 dark:text-slate-400">
-                      {item.attendanceRate !== null ? "Rata Kehadiran" : "Belum ada catatan"}
-                    </span>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-blue-600 to-sky-400 transition-all"
-                      style={{ width: `${item.attendanceRate ?? 0}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5 text-[13px] font-semibold">
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">
-                    H:<span className="num">{item.hadir}</span>
-                  </span>
-                  <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800">
-                    T:<span className="num">{item.terlambat}</span>
-                  </span>
-                  <span className="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700">
-                    S:<span className="num">{item.sakit}</span>
-                  </span>
-                  <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">
-                    I:<span className="num">{item.izin}</span>
-                  </span>
-                  <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">
-                    A:<span className="num">{item.alpa}</span>
-                  </span>
-                </div>
-              </div>
-
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                <Link
-                  href={`/kelas-saya/${item.classId}`}
-                  className="text-[13px] font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600"
-                >
-                  Detail Kelas
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleClassSelect(item.classId);
-                    setActiveTab("CATAT");
-                  }}
-                  className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-semibold cursor-pointer"
-                >
-                  Catat Baru →
-                </button>
-              </div>
+        <div className="space-y-4">
+          <div className="rounded-2xl bg-white/90 dark:bg-[#131C31] border border-slate-200/80 dark:border-slate-700/70 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white">
+                Rekap Kehadiran &amp; Ekspor Excel Resmi
+              </h2>
+              <p className="text-[13px] text-slate-600 dark:text-slate-400">
+                Unduh file <span className="font-semibold">.xlsx</span> lengkap dengan kop kelas, matriks tanggal berwarna, total akumulasi, dan jurnal KBM.
+              </p>
             </div>
-          ))}
+            <Button
+              type="button"
+              variant="cobalt"
+              size="sm"
+              isLoading={exportingExcelKey === "ALL"}
+              disabled={exportingExcelKey !== null}
+              onClick={() => handleExportAttendanceExcel("ALL")}
+              className="shrink-0"
+            >
+              <FileSpreadsheet className="size-4 mr-1.5" />
+              Unduh Semua Kelas (.xlsx)
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {perClassRecap.map((item) => (
+              <div
+                key={item.classId}
+                className="rounded-[24px] bg-white/90 dark:bg-[#131C31] border border-slate-200/80 dark:border-slate-700/70 p-5 shadow-xs flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="text-lg font-semibold text-slate-900 dark:text-white truncate">
+                        {item.namaKelas}
+                      </h3>
+                      <p className="text-[13px] text-slate-600 dark:text-slate-400 truncate">{item.mataPelajaran}</p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[13px] font-semibold text-slate-700 dark:text-slate-200 shrink-0">
+                      <span className="num">{item.sessionsCount}</span> Sesi
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-baseline justify-between">
+                      <span className="num text-2xl font-bold text-slate-900 dark:text-white">
+                        {item.attendanceRate !== null ? `${item.attendanceRate}%` : "-"}
+                      </span>
+                      <span className="text-[13px] text-slate-600 dark:text-slate-400">
+                        {item.attendanceRate !== null ? "Rata Kehadiran" : "Belum ada catatan"}
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-blue-600 to-sky-400 transition-all"
+                        style={{ width: `${item.attendanceRate ?? 0}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 text-[13px] font-semibold">
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                      H:<span className="num">{item.hadir}</span>
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                      T:<span className="num">{item.terlambat}</span>
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300">
+                      S:<span className="num">{item.sakit}</span>
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
+                      I:<span className="num">{item.izin}</span>
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">
+                      A:<span className="num">{item.alpa}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+                  <Link
+                    href={`/kelas-saya/${item.classId}`}
+                    className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-blue-600"
+                  >
+                    Detail Kelas
+                  </Link>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={exportingExcelKey !== null}
+                      onClick={() => handleExportAttendanceExcel(item.classId)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-100 cursor-pointer disabled:opacity-50"
+                    >
+                      <FileSpreadsheet className="size-3.5" />
+                      <span>{exportingExcelKey === item.classId ? "Mengunduh..." : "Excel"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleClassSelect(item.classId);
+                        setActiveTab("CATAT");
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Catat →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
@@ -1562,7 +1716,7 @@ export function AttendanceWorkspace({
               role="dialog"
               aria-modal="true"
               aria-labelledby="rp-note-modal-title"
-              className="w-full max-w-[420px] rounded-t-2xl sm:rounded-xl bg-white/95 dark:bg-[#131C31]/95 backdrop-blur-xl text-slate-900 dark:text-white p-4 space-y-3.5 shadow-2xl"
+              className="w-full max-w-[420px] rounded-t-2xl sm:rounded-xl bg-white dark:bg-[#131C31] border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-white p-4 space-y-3.5 shadow-2xl"
               style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
               onClick={(e) => e.stopPropagation()}
             >
@@ -1659,14 +1813,14 @@ export function AttendanceWorkspace({
             role="dialog"
             aria-modal="true"
             aria-labelledby="rp-swal-title"
-            className="w-full max-w-[350px] rounded-2xl bg-white/95 dark:bg-[#131C31]/95 backdrop-blur-xl text-slate-900 dark:text-white p-5 text-center space-y-3.5 shadow-2xl"
+            className="w-full max-w-[350px] rounded-2xl bg-white dark:bg-[#131C31] border border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-white p-5 text-center space-y-3.5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div
               className={`mx-auto w-14 h-14 rounded-full border-2 flex items-center justify-center ${
                 swalDialog.mode === "CONFIRM_ALL_PRESENT"
-                  ? "bg-amber-50 border-amber-200 text-amber-500"
-                  : "bg-emerald-50 border-emerald-200 text-emerald-600"
+                  ? "bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-700/60 text-amber-500 dark:text-amber-400"
+                  : "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-700/60 text-emerald-600 dark:text-emerald-400"
               }`}
             >
               {swalDialog.mode === "CONFIRM_ALL_PRESENT" ? (
@@ -1708,7 +1862,7 @@ export function AttendanceWorkspace({
                   <button
                     type="button"
                     onClick={() => setSwalDialog(null)}
-                    className="h-10 px-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                    className="h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
                   >
                     Tutup
                   </button>
@@ -1717,11 +1871,22 @@ export function AttendanceWorkspace({
                     onClick={() => {
                       const ref = swalDialog.savedSessionRef;
                       setSwalDialog(null);
-                      if (ref) handleCopyOrShareWhatsApp(ref);
+                      if (ref) handleCopyOrShareWhatsApp(ref, "COPY");
                     }}
-                    className="h-10 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                    className="h-10 px-3 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold cursor-pointer"
                   >
-                    Salin Rekap WA
+                    Salin WA
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const ref = swalDialog.savedSessionRef;
+                      setSwalDialog(null);
+                      if (ref) handleCopyOrShareWhatsApp(ref, "OPEN_WA");
+                    }}
+                    className="h-10 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Buka WA
                   </button>
                 </>
               ) : (

@@ -66,7 +66,7 @@ export function MobileBottomNav({
         >
           {/* Left Wing */}
           <div
-            className="bg-white dark:bg-[#111A2E] border-t border-slate-200/80 dark:border-slate-800 rounded-tl-2xl transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0"
+            className="bg-white dark:bg-[#10182B] border-t border-slate-200/80 dark:border-slate-700/70 rounded-tl-2xl transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0"
             style={{ width: `max(0px, calc(${centerPct}% - 34px))` }}
           />
 
@@ -79,19 +79,21 @@ export function MobileBottomNav({
             >
               <path
                 d="M 0,0 C 12,0 16,26 34,26 C 52,26 56,0 68,0 L 68,64 L 0,64 Z"
-                className="fill-white dark:fill-[#111A2E]"
+                fill="currentColor"
+                className="text-white dark:text-[#10182B]"
               />
               <path
                 d="M 0,0.5 C 12,0.5 16,26 34,26 C 52,26 56,0.5 68,0.5"
                 fill="none"
+                stroke="currentColor"
                 strokeWidth="1.2"
-                className="stroke-slate-200/80 dark:stroke-slate-800"
+                className="text-slate-200/80 dark:text-slate-700/70"
               />
             </svg>
           </div>
 
           {/* Right Wing */}
-          <div className="flex-1 bg-white dark:bg-[#111A2E] border-t border-slate-200/80 dark:border-slate-800 rounded-tr-2xl" />
+          <div className="flex-1 bg-white dark:bg-[#10182B] border-t border-slate-200/80 dark:border-slate-700/70 rounded-tr-2xl" />
         </div>
 
         {/* Interactive Tab Slots */}
@@ -117,7 +119,7 @@ export function MobileBottomNav({
                 {isActive ? (
                   <>
                     {/* Floating Circular Medallion in Blue & White */}
-                    <span className="-mt-7 mb-1 w-12 h-12 rounded-full bg-white dark:bg-[#131C31] border-[3px] border-[#2563EB] text-[#2563EB] dark:text-blue-400 shadow-[0_8px_18px_rgba(37,99,235,0.28)] flex items-center justify-center transition-transform duration-300 scale-100">
+                    <span className="-mt-7 mb-1 w-12 h-12 rounded-full bg-white dark:bg-[#16233E] border-[3px] border-[#2563EB] dark:border-blue-500 text-[#2563EB] dark:text-blue-400 shadow-[0_8px_18px_rgba(37,99,235,0.28)] dark:shadow-[0_8px_22px_rgba(37,99,235,0.45)] flex items-center justify-center transition-transform duration-300 scale-100">
                       <Icon className="w-5 h-5" strokeWidth={2.2} />
                     </span>
                     <span className="text-[12px] font-bold text-[#1D57B5] dark:text-blue-400 leading-tight">

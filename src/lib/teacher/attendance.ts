@@ -636,3 +636,27 @@ export function getLatestTopicForClass(
     .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
   return candidates[0]?.topik_jurnal?.trim() ?? null;
 }
+
+/**
+ * Builds a wa.me URL for opening WhatsApp directly with pre-filled recap text (and optional recipient phone).
+ */
+export function buildWhatsAppShareUrl(
+  recapText: string,
+  phoneNumber?: string | null
+): string {
+  const encodedText = encodeURIComponent(recapText);
+  if (!phoneNumber) {
+    return `https://wa.me/?text=${encodedText}`;
+  }
+
+  let digits = phoneNumber.replace(/[^0-9]/g, "");
+  if (!digits) {
+    return `https://wa.me/?text=${encodedText}`;
+  }
+  if (digits.startsWith("0")) {
+    digits = `62${digits.slice(1)}`;
+  } else if (!digits.startsWith("62") && digits.length >= 9) {
+    digits = `62${digits}`;
+  }
+  return `https://wa.me/${digits}?text=${encodedText}`;
+}

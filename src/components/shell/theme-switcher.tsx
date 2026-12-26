@@ -85,65 +85,83 @@ export function ThemeSwitcher() {
       </button>
 
       {isOpen && (
-        <div className="fixed sm:absolute right-4 sm:right-0 top-[5.25rem] sm:top-full mt-0 sm:mt-2 w-[calc(100vw-2rem)] max-w-xs sm:w-64 origin-top-right rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 shadow-2xl p-1.5 z-50">
-          <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">
-            <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-200 block">
-              Mode Tampilan
-            </span>
-            <span className="text-[13px] text-slate-600 dark:text-slate-400">
-              Sesuaikan dengan kenyamanan penglihatan Anda
-            </span>
-          </div>
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setIsOpen(false)}
+            className="fixed inset-0 bg-slate-950/35 dark:bg-black/55 backdrop-blur-[2px] z-40 sm:hidden"
+          />
+          <div className="fixed sm:absolute right-4 sm:right-0 top-[4.75rem] sm:top-full mt-0 sm:mt-2 w-[calc(100vw-2rem)] max-w-xs sm:w-72 origin-top-right rounded-2xl bg-white dark:bg-[#131C31] border border-slate-200 dark:border-slate-700/80 shadow-[0_24px_60px_rgba(2,6,23,0.4)] p-2 z-50">
+            <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-700/70 mb-1.5 flex items-center justify-between gap-2">
+              <div>
+                <span className="text-[13px] font-bold text-slate-900 dark:text-white block">
+                  Mode Tampilan
+                </span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  Pilih tema Siang, Malam, atau Auto
+                </span>
+              </div>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${
+                  resolvedTheme === "dark"
+                    ? "bg-indigo-950/80 text-indigo-300 border border-indigo-700/60"
+                    : "bg-amber-50 text-amber-700 border border-amber-200"
+                }`}
+              >
+                {resolvedTheme === "dark" ? "Malam" : "Siang"}
+              </span>
+            </div>
 
-          <div className="space-y-0.5">
-            {options.map((opt) => {
-              const isSelected = theme === opt.mode;
-              return (
-                <button
-                  key={opt.mode}
-                  type="button"
-                  onClick={() => {
-                    setTheme(opt.mode);
-                    setIsOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-colors cursor-pointer ${
-                    isSelected
-                      ? "bg-blue-50/80 dark:bg-blue-950/40 text-[#2563EB] dark:text-blue-400"
-                      : "hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      className={`h-7 w-7 rounded-lg flex items-center justify-center ${
-                        isSelected
-                          ? "bg-blue-100/70 dark:bg-blue-900/40"
-                          : "bg-slate-100 dark:bg-slate-800"
-                      }`}
-                    >
-                      {opt.icon}
-                    </div>
-                    <div>
-                      <div className="text-[13px] font-semibold leading-tight flex items-center gap-1.5">
-                        <span>{opt.label}</span>
-                        {opt.mode === "auto" && (
-                          <span className="text-[13px] font-semibold px-1.5 py-0.2 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300">
-                            Auto
-                          </span>
-                        )}
+            <div className="space-y-1">
+              {options.map((opt) => {
+                const isSelected = theme === opt.mode;
+                return (
+                  <button
+                    key={opt.mode}
+                    type="button"
+                    onClick={() => {
+                      setTheme(opt.mode);
+                      setIsOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-blue-50 dark:bg-blue-600/20 text-[#2563EB] dark:text-blue-300 ring-1 ring-blue-200/80 dark:ring-blue-500/40"
+                        : "hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div
+                        className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
+                          isSelected
+                            ? "bg-blue-100 dark:bg-blue-500/25"
+                            : "bg-slate-100 dark:bg-slate-800"
+                        }`}
+                      >
+                        {opt.icon}
                       </div>
-                      <div className="text-[13px] text-slate-600 dark:text-slate-400 leading-tight mt-0.5">
-                        {opt.desc}
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-semibold leading-tight flex items-center gap-1.5">
+                          <span>{opt.label}</span>
+                          {opt.mode === "auto" && (
+                            <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-500/25 text-blue-700 dark:text-blue-300">
+                              Auto
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
+                          {opt.desc}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  {isSelected && (
-                    <Check className="h-4 w-4 text-[#2563EB] dark:text-blue-400 flex-shrink-0" />
-                  )}
-                </button>
-              );
-            })}
+                    {isSelected && (
+                      <Check className="h-4 w-4 text-[#2563EB] dark:text-blue-400 flex-shrink-0 ml-2" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

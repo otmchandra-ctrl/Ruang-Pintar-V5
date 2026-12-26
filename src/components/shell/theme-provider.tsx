@@ -2,9 +2,15 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
+import {
+  THEME_STORAGE_KEY,
+  getColorSchemeDirective,
+  resolveThemeAtHour,
+  type ResolvedTheme,
+  type ThemeMode,
+} from "@/lib/teacher/theme";
 
-export type ThemeMode = "light" | "dark" | "auto";
-export type ResolvedTheme = "light" | "dark";
+export type { ThemeMode, ResolvedTheme };
 
 interface ThemeContextType {
   theme: ThemeMode;
@@ -13,18 +19,11 @@ interface ThemeContextType {
 }
 
 const ThemeContext = React.createContext<ThemeContextType | undefined>(undefined);
-const STORAGE_KEY = "rp-theme";
-
-function getAutoTheme(): ResolvedTheme {
-  if (typeof window === "undefined") return "light";
-  const hour = new Date().getHours();
-  return hour >= 18 || hour < 6 ? "dark" : "light";
-}
 
 function getStoredTheme(): ThemeMode {
   if (typeof window === "undefined") return "auto";
   try {
-    const val = localStorage.getItem(STORAGE_KEY) as ThemeMode | null;
+    const val = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
     return val === "light" || val === "dark" || val === "auto" ? val : "auto";
   } catch {
     return "auto";
@@ -37,6 +36,26 @@ function subscribeStorage(callback: () => void) {
   return () => window.removeEventListener("storage", callback);
 }
 
+function applyDocumentTheme(resolved: ResolvedTheme) {
+  if (typeof document === "undefined") return;
+  const isDark = resolved === "dark";
+  const directive = getColorSchemeDirective(resolved);
+  const root = document.documentElement;
+
+  root.classList.toggle("dark", isDark);
+  root.style.colorScheme = directive;
+
+  const csMeta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  if (csMeta) {
+    csMeta.content = directive;
+  }
+
+  const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (themeMeta) {
+    themeMeta.content = isDark ? "#0B1120" : "#2563EB";
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isLandingPage = pathname === "/";
@@ -47,41 +66,51 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     () => "auto" as ThemeMode
   );
 
-  const resolvedTheme: ResolvedTheme = React.useMemo(() => {
-    if (isLandingPage) return "light";
-    if (theme === "light") return "light";
-    if (theme === "dark") return "dark";
-    return getAutoTheme();
-  }, [theme, isLandingPage]);
+  // Sync device local hour cleanly after mount, on intervals, and when resuming PWA
+  const [deviceHour, setDeviceHour] = React.useState<number>(() =>
+    typeof window !== "undefined" ? new Date().getHours() : 9
+  );
+
+  const resolvedTheme: ResolvedTheme = React.useMemo(
+    () => resolveThemeAtHour(theme, deviceHour, isLandingPage),
+    [theme, deviceHour, isLandingPage]
+  );
 
   React.useEffect(() => {
-    if (isLandingPage) {
-      document.documentElement.classList.remove("dark");
-      return;
-    }
-    if (resolvedTheme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  }, [resolvedTheme, isLandingPage]);
+    applyDocumentTheme(resolvedTheme);
+  }, [resolvedTheme]);
 
   React.useEffect(() => {
-    if (theme !== "auto" || isLandingPage) return;
-    const interval = setInterval(() => {
-      const computed = getAutoTheme();
-      if (computed === "dark") {
-        document.documentElement.classList.add("dark");
-      } else {
-        document.documentElement.classList.remove("dark");
+    if (isLandingPage) return;
+
+    const refreshHour = () => {
+      const nextHour = new Date().getHours();
+      setDeviceHour(nextHour);
+      applyDocumentTheme(resolveThemeAtHour(getStoredTheme(), nextHour, false));
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        refreshHour();
       }
-    }, 60000);
-    return () => clearInterval(interval);
-  }, [theme, isLandingPage]);
+    };
+
+    const interval = window.setInterval(refreshHour, 30000);
+    window.addEventListener("focus", refreshHour);
+    window.addEventListener("pageshow", refreshHour);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshHour);
+      window.removeEventListener("pageshow", refreshHour);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [isLandingPage]);
 
   const setTheme = React.useCallback((newMode: ThemeMode) => {
     try {
-      localStorage.setItem(STORAGE_KEY, newMode);
+      localStorage.setItem(THEME_STORAGE_KEY, newMode);
       window.dispatchEvent(new Event("storage"));
     } catch {
       // Ignore storage errors

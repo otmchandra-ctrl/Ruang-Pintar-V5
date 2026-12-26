@@ -88,7 +88,7 @@ export function Topbar({
     <header
       className={`${
         isTeacherHomeMobile ? "hidden md:flex" : "flex"
-      } sticky top-0 z-40 min-h-16 md:h-20 w-full items-center justify-between bg-[#E6EFF9]/75 dark:bg-[#090D16]/85 md:bg-[#F8FAFC]/85 backdrop-blur-xl px-4 sm:px-6 lg:px-8 border-b border-white/60 md:border-slate-200/50 dark:border-white/5 transition-colors duration-200`}
+      } sticky top-0 z-40 min-h-16 md:h-20 w-full items-center justify-between bg-[#E6EFF9]/85 dark:bg-[#0B1120]/90 md:bg-[#F8FAFC]/85 md:dark:bg-[#0B1120]/90 backdrop-blur-xl px-4 sm:px-6 lg:px-8 border-b border-white/60 md:border-slate-200/50 dark:border-slate-800/80 transition-colors duration-200`}
     >
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         {mobileSubpage ? (

@@ -47,7 +47,7 @@ export function AcademicShell({
     <ThemeProvider>
       <WorkspaceToastProvider>
         <div
-          className={`flex h-screen w-full overflow-hidden bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 transition-colors duration-200 ${
+          className={`flex h-screen w-full overflow-hidden bg-[#F8FAFC] dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 transition-colors duration-200 ${
             isTeacherWorkspace ? "teacher-workspace" : ""
           }`}
         >
@@ -60,7 +60,7 @@ export function AcademicShell({
             isSuperAdmin={Boolean(user.is_super_admin)}
           />
 
-          <div className="flex flex-1 flex-col overflow-hidden relative rp-canvas-light dark:bg-[#090D16]">
+          <div className="flex flex-1 flex-col overflow-hidden relative rp-canvas-light">
             <Topbar
               user={user}
               breadcrumbItems={breadcrumbItems}

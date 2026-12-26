@@ -38,7 +38,7 @@ export function TimePicker24H({
       >
         {label}
       </label>
-      <div className="flex items-center gap-1 h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-600 transition-colors">
+      <div className="flex items-center gap-1 h-10 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0F172A] focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-600 transition-colors">
         <Clock className="size-3.5 text-slate-500 shrink-0 mr-0.5" aria-hidden="true" />
         <select
           id={`${id}-hour`}

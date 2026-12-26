@@ -56,10 +56,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#2563EB" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B1221" },
-  ],
+  colorScheme: "light",
+  themeColor: "#2563EB",
 };
 
 export const metadata: Metadata = {
@@ -81,9 +79,15 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var p=window.location.pathname;var m=localStorage.getItem("rp-theme");var h=new Date().getHours();var d=p!=="/"&&(m==="dark"||((m==="auto"||!m)&&(h>=18||h<6)));var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"only light";var cs=document.querySelector('meta[name="color-scheme"]');if(cs){cs.setAttribute("content",d?"dark":"only light");}var tc=document.querySelector('meta[name="theme-color"]');if(tc){tc.setAttribute("content",d?"#0B1120":"#2563EB");}}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className="h-full antialiased">
+    <html lang="id" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <meta name="color-scheme" content="only light" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body
         className={`${timesNewRoman.variable} ${playfairDisplay.variable} ${jetbrainsMono.variable} min-h-full flex flex-col bg-[#F8FAFC] text-[#0F172A] font-sans text-base leading-normal selection:bg-blue-100 selection:text-blue-900`}
       >

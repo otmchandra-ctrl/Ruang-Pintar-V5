@@ -16,9 +16,9 @@
   - Vercel Alias Branch: `https://ruang-pintarv5-git-main-chandra-f87a.vercel.app`
   - Referensi Desain Lama (V4): `https://ruang-pintar.otmchandra.workers.dev`
   - Supabase Project Ref: `owupuhtjbigbixtgltiz`
-- **Status Terakhir Sesi Ini (`2026-12-25`):**
-  - **Status Online & Sinkronisasi:** Fitur **PWA Installable (`/manifest.webmanifest`, `public/sw.js`, ikon 192/512/Apple Touch)**, **Mobile Teacher Cockpit dengan latar biru-ke-putih & hero gradien es-ke-kobalt + 8 ikon duotone custom + Guided Tour `Panduan`**, **Navigasi Bawah Lengkung Dinamis (curved-notch + medali biru-putih)**, serta **Presensi Cepat v2 (avatar lingkaran, tombol bulat `H/T/S/I/A`, modal alasan `T/S/I`, paginasi 10 siswa, SweetAlert2 `Hadir Semua` & `Simpan`, serta `Pilih dari Materi` & `Lanjut sesi lalu`)** telah diimplementasikan dan diverifikasi penuh.
-  - **Bukti Verifikasi Lokal Terakhir:** Unit Test **`113/113` lulus** (`51` suite termasuk `src/lib/auth/*.test.ts`, `src/lib/teacher/*.test.ts`, `src/lib/admin/*.test.ts`, `src/lib/student/*.test.ts`), `npx tsc --noEmit` **PASS**, `npm run lint` **PASS**, dan `npm run build` **PASS** (`35/35` rute statis/manifest + seluruh rute dinamis).
+- **Status Terakhir Sesi Ini (`2026-12-26`):**
+  - **Status Online & Sinkronisasi:** Selain PWA & Mobile Teacher Cockpit, sesi ini menambahkan **Ekspor Excel Resmi `.xlsx` ala V4 (`exceljs` + `/api/export/presensi`: kop identitas, matriks tanggal berwarna `H/T/S/I/A`, total akumulasi, sheet `Jurnal Mengajar`, dan ekspor semua kelas)**, tombol **Salin WA + Buka WA (`wa.me`)** di Presensi, perbaikan bug **Mode Siang otomatis jam 06.00–17.59** (`color-scheme: only light` agar Android/Chrome tidak Force-Dark + sinkronisasi jam saat PWA kembali aktif) + **rombak Mode Malam `#0B1120`/`#131C31` (popover solid, lekukan notch bawah seragam, input gelap)**, serta **8 ikon vektor *faux-3D* berlapis** di Menu Mengajar.
+  - **Bukti Verifikasi Lokal Terakhir:** Unit Test **`122/122` lulus** (`54` suite via `node --test src/lib/*/*.test.ts`), `npx tsc --noEmit` **PASS**, `npm run lint` **PASS**, dan `npm run build` **PASS** (`35/35` rute statis/manifest + `/api/export/presensi`).
 
 ---
 

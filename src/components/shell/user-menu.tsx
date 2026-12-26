@@ -98,7 +98,7 @@ export function UserMenu({ user }: { user: ShellUser }) {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] origin-top-right rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl p-1.5 shadow-2xl border border-slate-200/80 dark:border-slate-800 z-50">
+        <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] origin-top-right rounded-2xl bg-white dark:bg-[#131C31] p-1.5 shadow-[0_24px_60px_rgba(2,6,23,0.4)] border border-slate-200 dark:border-slate-700/80 z-50">
           <div className="p-3 border-b border-slate-100 dark:border-slate-800 mb-1 flex items-center gap-2.5">
             <div
               className={`size-10 rounded-full bg-gradient-to-br ${avatar.bgGradient} text-white text-base flex items-center justify-center shrink-0 ring-1 ring-slate-200 dark:ring-slate-700`}

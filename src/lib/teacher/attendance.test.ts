@@ -5,6 +5,7 @@ import {
   buildAttendanceRecapCsv,
   buildAttendanceWhatsAppRecap,
   buildClassAttendanceBreakdown,
+  buildWhatsAppShareUrl,
   computeAttendanceDashboardSummary,
   computeAttendanceRate,
   computeAttendanceTally,
@@ -310,5 +311,19 @@ describe("mobile attendance tally, WhatsApp recap, and per-class recap", () => {
       { id: "3", class_id: "c2", tanggal: "2026-12-24", jam_mulai: "09:00", jam_selesai: "10:30", topik_jurnal: "Biologi Sel", status: "SELESAI" },
     ]);
     assert.equal(lastTopic, "Bab 2: Persamaan Kuadrat");
+  });
+
+  it("membangun URL WhatsApp (wa.me) untuk buka langsung di aplikasi WA", () => {
+    const genericUrl = buildWhatsAppShareUrl("*Rekap Presensi*\nHadir: 30");
+    assert.equal(
+      genericUrl,
+      `https://wa.me/?text=${encodeURIComponent("*Rekap Presensi*\nHadir: 30")}`
+    );
+
+    const directUrl = buildWhatsAppShareUrl("Halo wali murid", "0812-3456-7890");
+    assert.equal(
+      directUrl,
+      `https://wa.me/6281234567890?text=${encodeURIComponent("Halo wali murid")}`
+    );
   });
 });

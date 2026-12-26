@@ -448,7 +448,7 @@ export function MobileTeacherCockpit({
 
       {/* 3-Column Summary Strip (Crisp Icons + JetBrains Mono Numbers) */}
       <div className="grid grid-cols-3 gap-2.5">
-        <div className="rounded-xl bg-white/85 dark:bg-[#131C31] border border-white/90 dark:border-slate-800 p-3">
+        <div className="rounded-xl bg-white/85 dark:bg-[#131C31] border border-white/90 dark:border-slate-700/70 p-3">
           <div className="flex items-center justify-between gap-1">
             <p className="text-xs text-slate-500 dark:text-slate-400 truncate">Kehadiran</p>
             <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -461,7 +461,7 @@ export function MobileTeacherCockpit({
           </p>
         </div>
 
-        <div className="rounded-xl bg-white/85 dark:bg-[#131C31] border border-white/90 dark:border-slate-800 p-3">
+        <div className="rounded-xl bg-white/85 dark:bg-[#131C31] border border-white/90 dark:border-slate-700/70 p-3">
           <div className="flex items-center justify-between gap-1">
             <p className="text-xs text-slate-500 dark:text-slate-400 truncate">Perlu Nilai</p>
             <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -474,7 +474,7 @@ export function MobileTeacherCockpit({
           </p>
         </div>
 
-        <div className="rounded-xl bg-white/85 dark:bg-[#131C31] border border-white/90 dark:border-slate-800 p-3">
+        <div className="rounded-xl bg-white/85 dark:bg-[#131C31] border border-white/90 dark:border-slate-700/70 p-3">
           <div className="flex items-center justify-between gap-1">
             <p className="text-xs text-slate-500 dark:text-slate-400 truncate">Kelas Aktif</p>
             <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -492,7 +492,7 @@ export function MobileTeacherCockpit({
       <div
         ref={menuCardRef}
         id="rp-tour-menu"
-        className="rounded-xl bg-white/85 dark:bg-[#131C31] border border-white/90 dark:border-slate-800 p-4 space-y-3.5 relative transition-all"
+        className="rounded-xl bg-white/85 dark:bg-[#131C31] border border-white/90 dark:border-slate-700/70 p-4 space-y-3.5 relative transition-all"
       >
         <div
           ref={spotlightRef}
@@ -535,7 +535,7 @@ export function MobileTeacherCockpit({
       </div>
 
       {/* Today's Schedule Card */}
-      <div className="rounded-xl bg-white/85 dark:bg-[#131C31] border border-white/90 dark:border-slate-800 p-4 space-y-3">
+      <div className="rounded-xl bg-white/85 dark:bg-[#131C31] border border-white/90 dark:border-slate-700/70 p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-sm font-bold text-slate-900 dark:text-white">
             Jadwal Hari Ini
